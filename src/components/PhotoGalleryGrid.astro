@@ -8,7 +8,8 @@
  *
  * A video thumbnail shows the YouTube thumbnail image with a play-button
  * overlay; clicking it opens the same lightbox, which embeds the actual
- * player. Photos still use their cropped-to-fill thumbnail; the lightbox
+ * player. A directly-hosted video file (design log #086) has no thumbnail
+ * image, so its tile shows the video's own first frame instead. Photos still use their cropped-to-fill thumbnail; the lightbox
  * itself gets each photo's uncropped `fullSrc` so a portrait shot isn't
  * clipped when blown up full-size.
  */
@@ -22,9 +23,16 @@ interface Props {
 const { items, label = "" } = Astro.props;
 
 // What the Lightbox reads: a plain URL string for a photo, matching its
-// existing gallery-mode contract, or a `{ type: "youtube", videoId }` slide.
+// existing gallery-mode contract, a `{ type: "youtube", videoId }` slide, or a
+// `{ type: "file", src }` slide for a directly-hosted video (#086).
 const galleryJson = JSON.stringify(
-	items.map((it) => (it.type === "image" ? it.fullSrc : { type: "youtube", videoId: it.videoId })),
+	items.map((it) =>
+		it.type === "image"
+			? it.fullSrc
+			: it.type === "youtube"
+				? { type: "youtube", videoId: it.videoId }
+				: { type: "file", src: it.src },
+	),
 );
 
 const alt = (i: number) => (label ? `${label} — photo ${i + 1}` : `Photo ${i + 1}`);
@@ -46,11 +54,16 @@ const alt = (i: number) => (label ? `${label} — photo ${i + 1}` : `Photo ${i +
 					<img src={it.src} alt={alt(i)} loading="lazy" />
 				) : (
 					<>
-						<img
-							src={`https://img.youtube.com/vi/${it.videoId}/hqdefault.jpg`}
-							alt={label ? `${label} — video` : "Video"}
-							loading="lazy"
-						/>
+						{it.type === "youtube" ? (
+							<img
+								src={`https://img.youtube.com/vi/${it.videoId}/hqdefault.jpg`}
+								alt={label ? `${label} — video` : "Video"}
+								loading="lazy"
+							/>
+						) : (
+							/* #t=0.1 nudges mobile Safari into painting the first frame */
+							<video src={`${it.src}#t=0.1`} muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+						)}
 						<span class="rck-gal-play" aria-hidden="true">
 							<svg viewBox="0 0 24 24" class="rck-gal-play-icon" fill="currentColor">
 								<path d="M8 5v14l11-7L8 5Z" />
@@ -88,7 +101,8 @@ const alt = (i: number) => (label ? `${label} — photo ${i + 1}` : `Photo ${i +
 		transform: translateY(-2px);
 		box-shadow: 0 16px 34px -16px rgb(from var(--color-navy-700) r g b / 0.6);
 	}
-	.rck-gal-grid-item img {
+	.rck-gal-grid-item img,
+	.rck-gal-grid-item video {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;

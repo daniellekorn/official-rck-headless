@@ -34,18 +34,17 @@ function caption(d: PastEvent["eventDate"]): string | undefined {
 }
 
 // Videos first, then photos — one continuous swipe-through sequence in the
-// lightbox (design log #050). Direct video files from `videoUrls` aren't
-// shown here yet — no event has needed one, and the lightbox only knows how
-// to embed YouTube slides so far.
+// lightbox (design log #050). Both YouTube links and directly-hosted video
+// files (Wix Media .mp4) from `videoUrls` are shown — design log #086.
 function mediaItems(e: PastEvent): GalleryMediaItem[] {
 	const photos: GalleryMediaItem[] = e.galleryUrls.map((src, i) => ({
 		type: "image",
 		src,
 		fullSrc: e.galleryFullUrls[i] ?? src,
 	}));
-	const videos: GalleryMediaItem[] = e.videos
-		.filter((v): v is Extract<typeof v, { kind: "youtube" }> => v.kind === "youtube")
-		.map((v) => ({ type: "youtube", videoId: v.id }));
+	const videos: GalleryMediaItem[] = e.videos.map((v) =>
+		v.kind === "youtube" ? { type: "youtube", videoId: v.id } : { type: "file", src: v.src },
+	);
 	return [...videos, ...photos];
 }
 ---

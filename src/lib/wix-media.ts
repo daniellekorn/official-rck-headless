@@ -13,7 +13,8 @@ export type VideoItem = { kind: "youtube"; id: string } | { kind: "file"; src: s
  */
 export type GalleryMediaItem =
 	| { type: "image"; src: string; fullSrc: string }
-	| { type: "youtube"; videoId: string };
+	| { type: "youtube"; videoId: string }
+	| { type: "file"; src: string }; // directly-hosted video (Wix Media .mp4) — design log #086
 
 /**
  * Accept either a bare YouTube video ID or any full YouTube URL form

@@ -1,6 +1,6 @@
 # 050 — Past Events: mixed photo/video gallery + scrubber restyle
 
-**Status:** implemented
+**Status:** implemented - the "direct video files aren't rendered" trade-off is superseded by [#086](086-past-events-uploaded-video-files.md)
 **Date:** 2026-07-12
 **Author:** claude-session (danielle directing)
 **Related:** [#027](027-past-events-gallery.md) (original archive design), [#044](044-whatsapp-groups-collection.md) (origin of the YouTube-parsing utility reused here)
@@ -33,3 +33,7 @@ The "photo-to-photo" navigation for a past event happens inside the site-wide `L
 ## Verification
 
 `astro check` clean (same 3 pre-existing, unrelated `index.astro` errors). Confirmed via the dev server that `/events` renders the RCK Dinner 2025 video as a thumbnail (YouTube poster + play icon) after its photos, that the lightbox's gallery JSON payload correctly includes the mixed `{"type":"youtube","videoId":"TUAYUbxZCHY"}` slide, and that the page no longer 500s (the frontmatter-type-export bug above was caught and fixed before shipping).
+
+## Addendum (2026-11-28)
+
+Direct video files in `videoUrls` are now rendered in the Past Events gallery and lightbox - see [#086](086-past-events-uploaded-video-files.md).

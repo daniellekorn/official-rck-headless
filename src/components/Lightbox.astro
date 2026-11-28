@@ -12,8 +12,9 @@
  *     independent galleries on one page (e.g. one per Past Event) never
  *     cross-navigate into each other. Each gallery item is either a plain
  *     image URL string, or `{ type: "youtube", videoId }` for a YouTube slide
- *     mixed in among the photos (see design log #050) — the slide swaps
- *     between the <img> and a YouTube <iframe> depending on which it is.
+ *     mixed in among the photos (see design log #050), or `{ type: "file", src }`
+ *     for a directly-hosted video (#086) — the slide swaps between the <img>,
+ *     a YouTube <iframe>, and a native <video> depending on which it is.
  *   - [data-download] + data-download-src (+ optional -name) → downloads the
  *     file. The HTML `download` attr is ignored cross-origin and Wix media is
  *     cross-origin, so we fetch → blob → save, and fall back to opening the
@@ -36,6 +37,7 @@
 			allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
 			allowfullscreen
 		></iframe>
+		<video data-lightbox-file class="lightbox-file" controls playsinline preload="metadata" hidden></video>
 		<figcaption data-lightbox-caption class="lightbox-caption"></figcaption>
 	</figure>
 
@@ -120,6 +122,18 @@
 		aspect-ratio: 16 / 9;
 		max-height: 84vh;
 		border: 0;
+		border-radius: 0.375rem;
+		background: var(--color-navy-800);
+		box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.7);
+	}
+	/* A directly-hosted video file (#086) — sizes to its own aspect ratio
+	   (phone clips are often portrait), capped like a photo. */
+	.lightbox-file {
+		display: block;
+		max-width: 100%;
+		max-height: 84vh;
+		width: auto;
+		height: auto;
 		border-radius: 0.375rem;
 		background: var(--color-navy-800);
 		box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.7);
@@ -211,6 +225,12 @@
 		if (!dialog) return;
 		const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
 		const video = dialog.querySelector<HTMLIFrameElement>("[data-lightbox-video]")!;
+		const fileVideo = dialog.querySelector<HTMLVideoElement>("[data-lightbox-file]")!;
+		const stopFile = () => {
+			fileVideo.pause();
+			fileVideo.removeAttribute("src");
+			fileVideo.load();
+		};
 		const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
 		const dlBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-dl]")!;
 		const closeBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-close]")!;
@@ -220,7 +240,7 @@
 
 		// A gallery item is a plain image URL, or a YouTube slide mixed in
 		// among the photos (see design log #050).
-		type GalleryItem = string | { type: "youtube"; videoId: string };
+		type GalleryItem = string | { type: "youtube"; videoId: string } | { type: "file"; src: string };
 
 		// Gallery mode: prev/next cycle through just this array (one event's
 		// photos, never another's). Empty/null = single-image (flyer) mode.
@@ -287,14 +307,25 @@
 					: `${galleryTitle} — full size`
 				: "Image, full size";
 
-			if (isVideo) {
+			if (isVideo && item.type === "file") {
 				img.hidden = true;
 				img.removeAttribute("src");
+				video.hidden = true;
+				video.src = "";
+				fileVideo.hidden = false;
+				if (fileVideo.getAttribute("src") !== item.src) fileVideo.src = item.src;
+			} else if (isVideo) {
+				img.hidden = true;
+				img.removeAttribute("src");
+				fileVideo.hidden = true;
+				stopFile();
 				video.hidden = false;
 				video.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?rel=0`;
 			} else {
 				video.hidden = true;
 				video.src = ""; // stop playback if a video was previously showing
+				fileVideo.hidden = true;
+				stopFile();
 				img.hidden = false;
 				img.src = item;
 				img.alt = label;
@@ -397,6 +428,7 @@
 			img.removeAttribute("src");
 			delete img.dataset.singleSrc;
 			video.src = "";
+			stopFile();
 			gallery = null;
 		});
 	})();
