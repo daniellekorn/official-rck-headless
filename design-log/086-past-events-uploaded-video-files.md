@@ -19,3 +19,7 @@ Yosef wanted a phone video from the Pre-Selichos Kumzitz (an .mp4 in Google Driv
 ## Verification
 
 Built and checked on Yosef's Mac (2026-11-28). `astro check`: only the old, unrelated `index.astro` error. `npm run build` clean. On the dev server, `/events` -> Pre-Selichos Kumzitz shows the Wix Media video tile with its first frame and play icon; it opens in the lightbox at its own 1280x592 size, plays, and is paused with its `src` cleared when the lightbox closes. That event has only the one video, so moving from the video to a photo wasn't tested on real content.
+
+## Implementation Results
+
+- `9951379` - shipped and released to rckollel.com on 2026-11-28.
