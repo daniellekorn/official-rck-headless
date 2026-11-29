@@ -1,6 +1,6 @@
 # 083 — Site-wide promo pop-up (weekly featured shiur + campaign)
 
-**Status:** accepted — the "once per browsing session" rule (Q&A below) was superseded 2026-11-29 by first-visit-anywhere + home-page-once-per-visit; see the addendum at the end
+**Status:** accepted — the "once per browsing session" rule (Q&A below) was superseded 2026-11-29 by first-visit-anywhere + every home-page load; see the addendum at the end
 **Date:** 2026-10-14
 **Author:** claude-session (Yosef directing)
 **Related:** [#010](010-flyers-cms-collection.md), [#012](012-learn-page.md), [#031](031-flyer-image-lightbox.md), [#045](045-flyer-image-cdn-scaling.md)
@@ -128,10 +128,11 @@ out.
 **Default flyer (`popupDefaultUntil`, Date).** Lowest priority; added so the
 Gala Dinner fills every gap until the dinner without beating explicit picks.
 
-**Frequency (supersedes the session-only Q&A above).** First-ever visit
-(`localStorage["rck-popup-visited"]` unset): opens on whatever page they land
-on. After that: once per visit (`sessionStorage`, key still
-`rck-popup-<kind>-<rowId>`) and only on the home page. A campaign shows its
+**Frequency (supersedes the session-only Q&A above).** Opens **every time the
+home page loads** (Yosef's call — it was briefly once per visit, but he wants
+everyone landing on or returning to `/` to see it, even if they closed it a
+moment ago). Elsewhere, only on a visitor's first-ever visit
+(`localStorage["rck-popup-visited"]` unset), once, on whatever page they land
+on (`sessionStorage` key `rck-popup-<kind>-<rowId>`). A campaign shows its
 "Donate" tab wherever the full pop-up isn't due. Landing on the button's own
-page records nothing, so the next page still counts as first. "Every home-page
-load" was rejected as too repetitive (clicking the logo would reopen it).
+page records nothing, so the next page still counts as first.

@@ -307,11 +307,11 @@ const isVideo = config?.media.type === "youtube";
 </style>
 
 <script>
-	// When it opens (design-log #083): a visitor's first-ever visit opens it on
-	// whatever page they land on; after that, once per visit (browser session)
-	// on the home page. A campaign shows its "Donate" tab wherever the full
-	// pop-up isn't due. The per-visit key includes the row id, so a new flyer
-	// or campaign counts as unseen.
+	// When it opens (design-log #083): every time the home page loads, and —
+	// on a visitor's first-ever visit — once on whatever page they land on. A
+	// campaign shows its "Donate" tab wherever the full pop-up isn't due. The
+	// per-visit key includes the row id, so a new flyer or campaign counts as
+	// unseen.
 	const root = document.querySelector<HTMLElement>("[data-promo]");
 	const VISITED_KEY = "rck-popup-visited";
 
@@ -406,7 +406,7 @@ const isVideo = config?.media.type === "youtube";
 		const firstEverVisit = !read(local, VISITED_KEY);
 		const isHome = location.pathname === "/" || location.pathname === "";
 		const shownThisVisit = Boolean(read(session, key));
-		const due = !shownThisVisit && (firstEverVisit || isHome);
+		const due = isHome || (firstEverVisit && !shownThisVisit);
 
 		if (root.dataset.suppress === "true") {
 			// Landed on the button's own page — they're already here. Record
