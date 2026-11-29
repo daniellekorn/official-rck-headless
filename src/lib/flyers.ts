@@ -70,6 +70,19 @@ export interface Flyer {
 	 */
 	featuredFrom?: Date | string;
 	featuredUntil?: Date | string;
+	/**
+	 * `events` rows only: keep this flyer out of the automatic event run-up
+	 * (`autoFeaturedEvent`) — for flyers whose `removeAfter` isn't really the
+	 * event's day, like a season overview. See design-log #083.
+	 */
+	noAutoPopup?: boolean;
+	/**
+	 * Make this flyer the default pop-up through this date (inclusive, Israel
+	 * time) — shown only when nothing else applies: no timed window, no event
+	 * in its run-up, no `featuredWeekOf` pick. E.g. the Gala Dinner until the
+	 * dinner. See design-log #083.
+	 */
+	popupDefaultUntil?: Date | string;
 }
 
 /** Both language versions are uploaded, so the card flips between them. */
@@ -127,6 +140,36 @@ export function israelWeekStart(now: Date): string {
 	return addDays(today, -weekday);
 }
 
+/**
+ * First day (Israel time) of an event's automatic pop-up run-up: the Sunday of
+ * the event's week, or — for a Sunday or Monday event, whose own week has
+ * barely started — 3 days before it (Thursday / Friday).
+ */
+export function eventRunUpStart(eventDay: string): string {
+	const weekday = new Date(`${eventDay}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+	return weekday <= 1 ? addDays(eventDay, -3) : addDays(eventDay, -weekday);
+}
+
+/**
+ * The event flyer the pop-up shows automatically right now, or null. An
+ * `events` row's `removeAfter` is its event day; from `eventRunUpStart` through
+ * that day it's in its run-up. Several in their run-up → the soonest event, so
+ * the slot hands over to the next event the morning after each one. Opt out
+ * per flyer with `noAutoPopup`. Expired rows never reach here (`getFlyers`).
+ */
+function autoFeaturedEvent(flyers: Flyer[], now: Date): Flyer | null {
+	const today = israelDateStr(now);
+	let best: { flyer: Flyer; day: string } | null = null;
+	for (const flyer of flyers) {
+		if (flyer.category !== "events" || flyer.noAutoPopup) continue;
+		const day = cmsDateStr(flyer.removeAfter);
+		if (!day || day < today || eventRunUpStart(day) > today) continue;
+		// Strict `<` keeps the earlier row on a tie — flyers arrive in displayOrder.
+		if (!best || day < best.day) best = { flyer, day };
+	}
+	return best?.flyer ?? null;
+}
+
 /** A CMS date-time as epoch ms, or undefined when empty/unparseable. */
 function cmsInstant(value: Date | string | undefined): number | undefined {
 	if (!value) return undefined;
@@ -135,9 +178,10 @@ function cmsInstant(value: Date | string | undefined): number | undefined {
 }
 
 /**
- * The featured flyer right now among already-fetched flyers, or null if the
- * office hasn't picked one. A flyer whose `featuredFrom`–`featuredUntil`
- * window covers `now` wins; otherwise this week's `featuredWeekOf` pick. Ties
+ * The featured flyer right now among already-fetched flyers, or null. In
+ * order: a flyer whose `featuredFrom`–`featuredUntil` window covers `now`;
+ * else an upcoming event in its automatic run-up (`autoFeaturedEvent`); else
+ * this week's `featuredWeekOf` pick; else a default flyer (`popupDefaultUntil`). Ties
  * go to the lowest `displayOrder` — `getFlyers` already returns them in that
  * order. See design-log #083.
  */
@@ -151,12 +195,22 @@ export function pickFeaturedFlyer(flyers: Flyer[], now = new Date()): Flyer | nu
 	});
 	if (timed) return timed;
 
+	const event = autoFeaturedEvent(flyers, now);
+	if (event) return event;
+
 	const start = israelWeekStart(now);
 	const end = addDays(start, 6);
+	const weekPick = flyers.find((f) => {
+		const d = cmsDateStr(f.featuredWeekOf);
+		return d !== undefined && d >= start && d <= end;
+	});
+	if (weekPick) return weekPick;
+
+	const today = israelDateStr(now);
 	return (
 		flyers.find((f) => {
-			const d = cmsDateStr(f.featuredWeekOf);
-			return d !== undefined && d >= start && d <= end;
+			const d = cmsDateStr(f.popupDefaultUntil);
+			return d !== undefined && d >= today;
 		}) ?? null
 	);
 }

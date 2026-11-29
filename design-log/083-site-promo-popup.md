@@ -1,6 +1,6 @@
 # 083 — Site-wide promo pop-up (weekly featured shiur + campaign)
 
-**Status:** accepted
+**Status:** accepted — the "once per browsing session" rule (Q&A below) was superseded 2026-11-29 by first-visit-anywhere + home-page-once-per-visit; see the addendum at the end
 **Date:** 2026-10-14
 **Author:** claude-session (Yosef directing)
 **Related:** [#010](010-flyers-cms-collection.md), [#012](012-learn-page.md), [#031](031-flyer-image-lightbox.md), [#045](045-flyer-image-cdn-scaling.md)
@@ -102,3 +102,36 @@ switch on time.
 
 To be filled in after ship: shiur mode, campaign (flyer + video), mobile
 full-screen, empty-CMS (no pop-up, no errors), Hebrew-titled deep link.
+
+## Addendum (2026-11-29) — automatic event run-up, default flyer, new frequency
+
+**Order of precedence** in `pickFeaturedFlyer` (`src/lib/flyers.ts`), first match wins:
+1. a `featuredFrom`–`featuredUntil` window covering now;
+2. **an upcoming event in its automatic run-up** (`autoFeaturedEvent`);
+3. this week's `featuredWeekOf` pick;
+4. **a default flyer** (`popupDefaultUntil` ≥ today).
+A campaign (`PopupCampaigns`) still beats all four.
+
+**Automatic event run-up (Yosef).** An `events` row's `removeAfter` is taken
+as its event day (the upload skill already sets it that way). The run-up
+starts on the Sunday of the event's week — or, for a Sunday or Monday event,
+3 days before it (`eventRunUpStart`) — and ends with the event day. Several
+in their run-up → the soonest event, so the slot hands over the morning after
+each one. Weighed and rejected: one "biggest event" per week (small events get
+nothing) and a random event per visit (inconsistent, needs per-visit state).
+Done in the site rather than the Sunday reminder so it needs no one online.
+Event runs-ups beat the weekly shiur pick on purpose. Risk: a `removeAfter`
+that isn't the event day features it at the wrong time (the Gala Dinner was
+set to Jan 1 for a Dec 20 dinner — corrected) — `noAutoPopup` opts a flyer
+out.
+
+**Default flyer (`popupDefaultUntil`, Date).** Lowest priority; added so the
+Gala Dinner fills every gap until the dinner without beating explicit picks.
+
+**Frequency (supersedes the session-only Q&A above).** First-ever visit
+(`localStorage["rck-popup-visited"]` unset): opens on whatever page they land
+on. After that: once per visit (`sessionStorage`, key still
+`rck-popup-<kind>-<rowId>`) and only on the home page. A campaign shows its
+"Donate" tab wherever the full pop-up isn't due. Landing on the button's own
+page records nothing, so the next page still counts as first. "Every home-page
+load" was rejected as too repetitive (clicking the logo would reopen it).

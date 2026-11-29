@@ -307,26 +307,32 @@ const isVideo = config?.media.type === "youtube";
 </style>
 
 <script>
-	// Session rule (design-log #083): the full pop-up opens on the first page of
-	// a browsing session only. Shiur → nothing after that. Campaign → the
-	// "Donate" tab on every later page. The key includes the row id, so a new
-	// week's flyer or a new campaign counts as unseen.
+	// When it opens (design-log #083): a visitor's first-ever visit opens it on
+	// whatever page they land on; after that, once per visit (browser session)
+	// on the home page. A campaign shows its "Donate" tab wherever the full
+	// pop-up isn't due. The per-visit key includes the row id, so a new flyer
+	// or campaign counts as unseen.
 	const root = document.querySelector<HTMLElement>("[data-promo]");
+	const VISITED_KEY = "rck-popup-visited";
 
-	const read = (key: string): string | null => {
+	// Storage can be blocked (private mode, strict settings) — then the pop-up
+	// just can't remember, and every page counts as a first visit.
+	const read = (store: () => Storage, key: string): string | null => {
 		try {
-			return sessionStorage.getItem(key);
+			return store().getItem(key);
 		} catch {
 			return null;
 		}
 	};
-	const write = (key: string, value: string) => {
+	const write = (store: () => Storage, key: string, value: string) => {
 		try {
-			sessionStorage.setItem(key, value);
+			store().setItem(key, value);
 		} catch {
-			/* storage blocked — the pop-up just can't remember being seen */
+			/* storage blocked */
 		}
 	};
+	const session = () => sessionStorage;
+	const local = () => localStorage;
 
 	if (root) {
 		const key = root.dataset.key ?? "";
@@ -397,20 +403,20 @@ const isVideo = config?.media.type === "youtube";
 			unmuteBtn.setAttribute("aria-pressed", String(!muted));
 		});
 
-		const seen = read(key);
+		const firstEverVisit = !read(local, VISITED_KEY);
+		const isHome = location.pathname === "/" || location.pathname === "";
+		const shownThisVisit = Boolean(read(session, key));
+		const due = !shownThisVisit && (firstEverVisit || isHome);
+
 		if (root.dataset.suppress === "true") {
-			// Landed on the button's own page — counts as the first page, show nothing.
-			write(key, "shown");
-		} else if (kind === "campaign") {
-			if (seen) {
-				if (pill) pill.hidden = false;
-			} else {
-				write(key, "minimized");
-				setTimeout(open, 800);
-			}
-		} else if (!seen) {
-			write(key, "shown");
+			// Landed on the button's own page — they're already here. Record
+			// nothing, so the next page they open still gets it.
+		} else if (due) {
+			write(local, VISITED_KEY, "1");
+			write(session, key, kind === "campaign" ? "minimized" : "shown");
 			setTimeout(open, 800);
+		} else if (kind === "campaign" && pill) {
+			pill.hidden = false;
 		}
 	}
 </script>
