@@ -77,7 +77,10 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 <Layout>
 	<Nav />
 	<main>
-		<PageHeader titleNavy="Welcome to Our Community" />
+		<PageHeader
+			titleNavy="Welcome to Our Community"
+			subtitle={"Help for families in Ra'anana: meals for newcomers, aliyah advice,\ntaharas hamishpacha shaalos with English and Hebrew rabbonim,\nand a beis din for halachic wills, contracts and disputes."}
+		/>
 
 		<!-- FAQ topics -->
 		<section class="bg-white py-4 sm:py-6">
@@ -87,7 +90,7 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 					<!-- 1. Meals -->
 					<details id="meals" class={detailsClass}>
 						<summary class={summaryClass}>
-							<span class={questionClass}>New to the community? Let us set you up with meals</span>
+							<h2 class={questionClass}>New to the community? Let us set you up with meals</h2>
 							<svg viewBox="0 0 24 24" class={chevronClass} fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 								<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>
@@ -141,7 +144,7 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 					<!-- 2. Aliya -->
 					<details id="aliya" class={detailsClass}>
 						<summary class={summaryClass}>
-							<span class={questionClass}>Just made Aliya? Questions?</span>
+							<h2 class={questionClass}>Just made Aliya? Questions?</h2>
 							<svg viewBox="0 0 24 24" class={chevronClass} fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 								<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>
@@ -163,7 +166,7 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 					<!-- 3. Gabbai -->
 					<details id="gabbai" class={detailsClass}>
 						<summary class={summaryClass}>
-							<span class={questionClass}>Yahrtzeit? Special Simcha? Contact our gabbai.</span>
+							<h2 class={questionClass}>Yahrtzeit? Special Simcha? Contact our gabbai.</h2>
 							<svg viewBox="0 0 24 24" class={chevronClass} fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 								<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>
@@ -226,7 +229,7 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 					<!-- 4. Taharas HaMishpacha -->
 					<details id="taharas" class={detailsClass}>
 						<summary class={summaryClass}>
-							<span class={questionClass}>Taharas HaMishpacha</span>
+							<h2 class={questionClass}>Taharas HaMishpacha</h2>
 							<svg viewBox="0 0 24 24" class={chevronClass} fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 								<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>
@@ -328,7 +331,7 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 					<!-- 5. Beis Din -->
 					<details id="beis-din" class={detailsClass}>
 						<summary class={summaryClass}>
-							<span class={questionClass}>Our Beis Din and Dayanim</span>
+							<h2 class={questionClass}>Our Beis Din and Dayanim</h2>
 							<svg viewBox="0 0 24 24" class={chevronClass} fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 								<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>

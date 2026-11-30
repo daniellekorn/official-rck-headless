@@ -105,8 +105,14 @@ const singleVideo = slides.length === 1 && slides[0].kind === "video";
 					alt="RCK"
 					class="block h-[3.83rem] w-auto sm:h-[4.6rem] md:h-[5.75rem] lg:h-[6.9rem]"
 				/>
+				{/* The logo alone gave Google an <h1> of just "RCK". The full name
+				    lives in the heading for search engines and screen readers;
+				    the visible line below carries it for sighted visitors, so
+				    it's hidden from assistive tech to avoid reading it twice.
+				    See design-log #087. */}
+				<span class="sr-only"> – The Ra'anana Community Kollel, an English-speaking Torah community in Ra'anana</span>
 			</h1>
-			<p class="mt-4 font-display text-xl sm:text-2xl md:text-3xl text-gold-300 font-medium" data-reveal="up" data-reveal-delay="150">
+			<p aria-hidden="true" class="mt-4 font-display text-xl sm:text-2xl md:text-3xl text-gold-300 font-medium" data-reveal="up" data-reveal-delay="150">
 				The Ra'anana Community Kollel
 			</p>
 			<div class="mt-8 flex max-w-xl gap-4" data-reveal="up" data-reveal-delay="300">
