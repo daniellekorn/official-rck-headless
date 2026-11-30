@@ -1,6 +1,6 @@
 # 087 - Search visibility: keyword copy, real headings, own sitemap
 
-**Status:** accepted
+**Status:** implemented
 **Date:** 2026-11-30
 **Author:** claude-session (yosef directing)
 **Related:** [#062](062-legacy-wordpress-301-redirects.md) (old-site URLs already 301 here)
@@ -28,10 +28,15 @@ Titles and meta descriptions were already good and stay owned by the Wix dashboa
 
 ## Still to do outside the code
 
-- After release: add `Sitemap: https://www.rckollel.com/sitemap-index.xml` to robots.txt, submit it in Search Console, and request indexing.
+- Done 2026-11-30: robots.txt now lists `sitemap-index.xml` next to Wix's `sitemap.xml` (set through the Wix Robots.txt API). Wix's Submit Sitemap call can only submit its own `/sitemap.xml`, which Google logs with 1 error while it 404s. Request Indexing failed with `GOOGLE_INDEXING_PERMISSION_MISSING`: the Google account linked to Wix never granted that permission.
+- Still open: add `sitemap-index.xml` and request indexing in Search Console itself.
 - Report the `/sitemap.xml` 404 to Wix.
 - A Google Business Profile for the map results.
 
 ## Verification
 
 Checked on the dev server on 2026-11-30. `/sitemap-index.xml` lists the 10 real pages on `https://www.rckollel.com`, with `/programming` left out. The home `<h1>` now reads "RCK – The Ra'anana Community Kollel…", and the five community topics are `<h2>`s that look the same as before. The new intro lines show under the Learn, Daven and Community headings. `npm run build` is clean, and `check:design-log` is clean. The site rename shows up live as `og:site_name`.
+
+## Implementation Results
+
+- `222a2b2` - shipped and released to rckollel.com on 2026-11-30.
