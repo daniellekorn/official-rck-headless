@@ -193,6 +193,10 @@ The header is now Yosef's photo of Rabbi Stohl's shiur around the table under th
 - Breakfast's name card shows a cereal box, Mincha's an open book (by label; other cards keep the sun / sunset / moon by time).
 - New photos from Yosef: 9:15 morning seder (`photos/morning-seder.jpg`, a full beis medrash with bachurim, community and kids) and 3:00 second seder (`photos/second-seder.jpg`), and 8:20 chavrusas with community members (`photos/evening-chavrusa.jpg`).
 
+### Seventeenth round (Yosef): the photo strip glitched while scrolling past
+
+The strip was moved by a script every frame (and measured the layout each time); phones pause scripts during a scroll, so it froze and jumped. It is now a CSS animation (the track's two identical halves slide by half, looping), which the browser keeps running smoothly during scrolling; a small script only sets the duration from the strip's width (~28px/s), and only when the width really changes. Still no touch or mouse interaction; off for reduced motion.
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?

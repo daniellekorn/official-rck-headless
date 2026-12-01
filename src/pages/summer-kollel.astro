@@ -1311,10 +1311,27 @@ const email = page.contactEmail?.trim();
 		user-select: none;
 		-webkit-user-select: none;
 	}
+	/* A CSS animation, not a script: the browser keeps it smooth while the
+	   page scrolls (phones pause scripts mid-scroll, which made it jump). The
+	   track is two identical halves, so sliding by half is a seamless loop.
+	   --skl-dur is set from the strip's width so the speed stays ~28px/s. */
 	.skl-track {
 		display: flex;
 		width: max-content;
-		will-change: transform;
+		animation: skl-run var(--skl-dur, 90s) linear infinite;
+	}
+	@keyframes skl-run {
+		from {
+			transform: translate3d(0, 0, 0);
+		}
+		to {
+			transform: translate3d(-50%, 0, 0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.skl-track {
+			animation: none;
+		}
 	}
 	.skl-half {
 		display: flex;
@@ -1770,24 +1787,21 @@ const email = page.contactEmail?.trim();
 		show(0);
 	}
 
-	// ── Photo strip: always drifting slowly; no touch or mouse interaction.
+	// ── Photo strip: a CSS loop; set its duration from the width (~28px/s).
 	const strip = document.querySelector<HTMLElement>("[data-skl]");
-	const stripTrack = strip?.querySelector<HTMLElement>("[data-skl-track]");
-	const stripHalf = stripTrack?.firstElementChild as HTMLElement | null;
-	if (strip && stripTrack && stripHalf && !reduced) {
-		const SPEED = 28; // px per second
-		let x = 0;
-		let prev = performance.now();
-		const tick = (now: number) => {
-			const dt = Math.min(0.05, (now - prev) / 1000);
-			prev = now;
-			const w = stripHalf.getBoundingClientRect().width;
-			x += SPEED * dt;
-			if (w > 0) x %= w;
-			stripTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-			requestAnimationFrame(tick);
+	const stripHalf = strip?.querySelector<HTMLElement>("[data-skl-track]")?.firstElementChild as HTMLElement | null;
+	if (strip && stripHalf) {
+		let lastW = 0;
+		const setDur = () => {
+			const w = stripHalf.offsetWidth;
+			// Only when the width really changes: a new duration restarts the loop.
+			if (w > 0 && Math.abs(w - lastW) > 40) {
+				lastW = w;
+				strip.style.setProperty("--skl-dur", `${(w / 28).toFixed(1)}s`);
+			}
 		};
-		requestAnimationFrame(tick);
+		setDur();
+		new ResizeObserver(setDur).observe(stripHalf);
 	}
 
 	// ── Apply pill: on screen from the end of the hero down.
