@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Lightbox from "../components/Lightbox.astro";
 import PromoPopup from "../components/PromoPopup.astro";
+import PageLoader from "../components/PageLoader.astro";
 import { getThemeSettings, buildThemeStyle } from "../lib/theme";
 
 interface Props {
@@ -76,6 +77,7 @@ const orgJsonLd = {
 		<slot name="seo-tags" />
 	</head>
 	<body class="bg-paper text-ink">
+		<PageLoader />
 		<slot />
 		<Lightbox />
 		<PromoPopup pathname={Astro.url.pathname} />

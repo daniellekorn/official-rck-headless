@@ -1,0 +1,248 @@
+---
+// Page-to-page loader: the RCK logo over a see-through navy veil, with gold
+// pages turning quickly over the book until the next page arrives. See
+// design-log/088-page-loader.md.
+//
+// How it runs (this is a multi-page site, so there is no client router):
+//   1. Clicking an internal link starts a short timer. If the next page has
+//      not replaced this one by then, the loader fades in over the old page
+//      ("leaving"), so fast navigations never flash it.
+//   2. The browser's cross-document view transition fades from the old page
+//      (loader and all) into the new one once the new page is fully drawn.
+//      It runs only when the loader was showing; otherwise it is skipped.
+//      An earlier version redrew the loader on the new page's first frame
+//      instead, but the page streams in, so that frame could be the veil over
+//      a still-blank page: a flash of solid colour. Don't bring it back.
+//
+// Layers are cut from public/logo-vertical-light.png (white letters, gold
+// pages) and stacked on one canvas centred on the book's spine, so turning
+// the right-hand page 180° about the centre lands it exactly on the left one.
+// In Hebrew (dir=rtl) the page turns the other way, as a Hebrew book does.
+---
+
+<div id="rck-loader" class="rck-loader" aria-hidden="true">
+	<div class="rck-loader__stage">
+		<img class="rck-loader__layer" src="/loader/pages-left.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer" src="/loader/pages-right.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer rck-loader__leaf" src="/loader/leaf.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer rck-loader__leaf" src="/loader/leaf.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer rck-loader__leaf" src="/loader/leaf.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer rck-loader__letters" src="/loader/letters.webp" alt="" decoding="async" fetchpriority="low" />
+		<img class="rck-loader__layer rck-loader__wordmark" src="/loader/wordmark.webp" alt="" decoding="async" fetchpriority="low" />
+	</div>
+	<span class="rck-loader__sr" role="status">Loading…</span>
+</div>
+
+<style is:global>
+	.rck-loader {
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
+		display: grid;
+		place-items: center;
+		/* See-through veil: the current page stays visible behind the logo
+		   until the next one replaces it. Denser in the middle so the white
+		   letters keep their contrast over a light page. */
+		background: radial-gradient(
+			38% 30% at 50% 48%,
+			color-mix(in srgb, var(--color-navy-700) 82%, transparent) 0%,
+			color-mix(in srgb, var(--color-navy-700) 58%, transparent) 100%
+		);
+		-webkit-backdrop-filter: blur(3px);
+		backdrop-filter: blur(3px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition:
+			opacity 240ms cubic-bezier(0.4, 0, 0.2, 1),
+			visibility 0s linear 240ms;
+	}
+
+	.rck-loader__stage {
+		position: relative;
+		width: min(213px, 43vw);
+		aspect-ratio: 720 / 428;
+		perspective: 1100px;
+		transform: scale(0.97);
+		transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+
+	.rck-loader__layer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		user-select: none;
+		-webkit-user-drag: none;
+	}
+
+	.rck-loader__wordmark {
+		opacity: 0.82;
+	}
+
+	.rck-loader__leaf {
+		opacity: 0;
+		transform-origin: 50% 50%;
+		backface-visibility: visible;
+		will-change: transform, opacity;
+	}
+
+	[dir="rtl"] .rck-loader__leaf {
+		scale: -1 1;
+	}
+
+	.rck-loader__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* ---- Leaving: shown over the old page while the next one loads ---- */
+	.rck-loader.is-leaving {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transition: opacity 240ms cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	.rck-loader.is-leaving .rck-loader__stage {
+		transform: scale(1);
+	}
+
+	.rck-loader.is-leaving .rck-loader__leaf {
+		animation: rck-page-turn 720ms cubic-bezier(0.45, 0.05, 0.3, 1) infinite;
+	}
+
+	/* Three leaves, 240ms apart: the first turns the moment it appears. */
+	.rck-loader.is-leaving .rck-loader__leaf:nth-of-type(4) {
+		animation-delay: 240ms;
+	}
+	.rck-loader.is-leaving .rck-loader__leaf:nth-of-type(5) {
+		animation-delay: 480ms;
+	}
+
+	@keyframes rck-page-turn {
+		0% {
+			transform: rotateY(0deg);
+			opacity: 0;
+			filter: brightness(1.1);
+		}
+		10% {
+			opacity: 1;
+		}
+		50% {
+			filter: brightness(0.72);
+		}
+		88% {
+			opacity: 1;
+			filter: brightness(1.05);
+		}
+		100% {
+			transform: rotateY(-180deg);
+			opacity: 0;
+			filter: brightness(1);
+		}
+	}
+
+	/* ---- Hand-off: fade from the old page into the new one ----
+	   Opt-in for same-site navigations; the script skips it unless the
+	   loader was up, so fast page changes look exactly as before. */
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 380ms;
+		animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rck-loader__stage {
+			transform: none;
+			transition: none;
+		}
+		.rck-loader.is-leaving .rck-loader__leaf {
+			animation: none;
+			opacity: 0;
+		}
+		.rck-loader.is-leaving .rck-loader__wordmark {
+			animation: rck-breathe 1800ms ease-in-out infinite alternate;
+		}
+	}
+
+	@keyframes rck-breathe {
+		from {
+			opacity: 0.82;
+		}
+		to {
+			opacity: 0.4;
+		}
+	}
+</style>
+
+<script>
+	const SHOW_AFTER_MS = 220; // fast navigations never see the loader
+	const FAILSAFE_MS = 15000; // a cancelled navigation must not leave it up
+	const loader = document.getElementById("rck-loader");
+
+	if (loader) {
+		let showTimer: number | undefined;
+		let failsafe: number | undefined;
+
+		const hide = () => {
+			clearTimeout(showTimer);
+			clearTimeout(failsafe);
+			loader.classList.remove("is-leaving");
+			loader.setAttribute("aria-hidden", "true");
+		};
+
+		const show = () => {
+			loader.classList.add("is-leaving");
+			loader.removeAttribute("aria-hidden");
+			failsafe = window.setTimeout(hide, FAILSAFE_MS);
+		};
+
+		const FILE_LINK = /\.(pdf|jpe?g|png|webp|gif|mp4|mov|zip|docx?|xlsx?)$/i;
+
+		document.addEventListener("click", (e) => {
+			if (e.defaultPrevented || e.button !== 0) return;
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+			if (!a || a.hasAttribute("download") || a.hasAttribute("data-no-loader")) return;
+			if (a.target && a.target !== "_self") return;
+			const url = new URL(a.href, location.href);
+			if (url.origin !== location.origin) return;
+			if (url.pathname === location.pathname && url.search === location.search) return;
+			if (FILE_LINK.test(url.pathname)) return;
+
+			clearTimeout(showTimer);
+			showTimer = window.setTimeout(() => {
+				// Another listener may have cancelled the navigation after us.
+				if (!e.defaultPrevented) show();
+			}, SHOW_AFTER_MS);
+		});
+
+		// Dev only: add ?loader to any page URL to watch the loader for 10s,
+		// since local pages load too fast for it ever to appear on its own.
+		if (import.meta.env.DEV && new URLSearchParams(location.search).has("loader")) {
+			loader.classList.add("is-leaving");
+			setTimeout(() => loader.classList.remove("is-leaving"), 10000);
+		}
+
+		// Cross-fade into the next page only when the loader was showing.
+		window.addEventListener("pageswap", (e: Event) => {
+			const vt = (e as Event & { viewTransition?: { skipTransition(): void } }).viewTransition;
+			if (vt && !loader.classList.contains("is-leaving")) vt.skipTransition();
+		});
+
+		// Back/forward cache restores this page exactly as it was left — with
+		// the loader up. Take it down.
+		window.addEventListener("pageshow", (e) => {
+			if (e.persisted) hide();
+		});
+	}
+</script>
