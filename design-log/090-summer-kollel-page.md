@@ -214,7 +214,7 @@ The strip was moved by a script every frame (and measured the layout each time);
 
 ## Open before release
 
-- ~~Confirm the 2027 dates~~ June 22 – July 21 (Yosef, 2026-12-01; set in the CMS). Still open: the application deadline, and the two flyers (application and chavrusa) still show the 2026 dates.
+- ~~Confirm the 2027 dates~~ June 22 – July 21 (Yosef, 2026-12-01; set in the CMS). Both flyers re-exported from Canva with the new dates (page 1 of each) as `flyer-2027.jpg` and `chavrusa-flyer-2027.jpg`, new names so browsers don't show the cached old ones; the old files are removed. Still open: the application deadline.
 - The second testimonial quote.
 - Wix dashboard SEO for /summer-kollel, set right after release (the page has no SEO entry in Wix before that). Text:
   - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"
