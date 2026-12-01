@@ -95,3 +95,6 @@ Local dev (`npm run dev -- --port 4322`), phone and desktop sizes:
 - A form can have no `flyer` when another page hosts it (the Summer Kollel application). Its own `/events/<slug>` link then goes to /events, and it closes only by `isOpen` or `closesAt`.
 - The thank-you line shows the head count only when the form has a `people` question.
 
+## Implementation Results
+
+- `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").

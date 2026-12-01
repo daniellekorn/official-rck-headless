@@ -178,3 +178,7 @@ Local dev at 1280×800 and 375×812:
 - the Learn dropdown, and both banners
 
 No console errors. Not checked on a real phone: autoplay of the background video under Low Power Mode, and the sticky section on iOS Safari.
+
+## Implementation Results
+
+- `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").
