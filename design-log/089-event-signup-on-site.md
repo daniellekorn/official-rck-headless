@@ -108,9 +108,9 @@ Local dev (`npm run dev -- --port 4322`), phone and desktop sizes:
 - The skill (2026-12-02b) no longer asks who gets the emails; it asks only whether anyone besides RCKollel should get them too.
 - Recipients set (Yosef): the community chavrusa form → also issbern@gmail.com; the Summer Kollel application → also rabbistohl@gmail.com (both rows keep rckollel@gmail.com written in too; harmless).
 
-### Addendum: drafts expire after 30 minutes (2026-12-02, Yosef)
+### Addendum: drafts expire after 10 minutes (2026-12-02, Yosef)
 
-Yosef came back an hour later and his unsent answers were still in the form; he wanted a cap. A draft now carries the time of its last change and is cleared when the form opens more than 30 minutes later (`DRAFT_TTL_MS` in `EventSignup.astro`); drafts saved before this change (undated) are cleared too. Minimizing to look at the flyer, closing and reopening within the half hour still keeps everything. Separate, unchanged: after a sign-up is actually sent, name / phone / email are remembered on that device to prefill the next form (`rck-signup-me`).
+Yosef came back an hour later and his unsent answers were still in the form; he wanted a cap. A draft now carries the time of its last change and is cleared when the form opens more than 10 minutes later (`DRAFT_TTL_MS` in `EventSignup.astro`; first set to 30, then 10 at Yosef's request); drafts saved before this change (undated) are cleared too. Minimizing to look at the flyer, closing and reopening within the 10 minutes still keeps everything. Separate, unchanged: after a sign-up is actually sent, name / phone / email are remembered on that device to prefill the next form (`rck-signup-me`).
 
 ## Implementation Results
 
