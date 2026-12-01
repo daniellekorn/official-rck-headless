@@ -30,10 +30,7 @@ const copies = 4;
 					{Array.from({ length: copies }, () => (
 						<span class="skb-item">
 							<span class="skb-text">{text}</span>
-							<span class="skb-more">
-								Learn more
-								<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-							</span>
+							<span class="skb-more">Learn more</span>
 						</span>
 					))}
 				</span>
@@ -43,15 +40,17 @@ const copies = 4;
 )}
 
 <style>
+	/* The Summer Kollel page's sky blue, white type. */
 	.skb {
 		display: block;
 		overflow: hidden;
-		background: var(--color-gold-500);
-		color: var(--color-navy-700);
+		background: #3fa2dc;
+		color: #fff;
+		text-shadow: 0 1px 2px rgb(7 23 58 / 0.25);
 		transition: background-color 0.18s;
 	}
 	.skb:hover {
-		background: var(--color-gold-400);
+		background: #3597d1;
 	}
 	.skb-track {
 		display: flex;
@@ -88,10 +87,6 @@ const copies = 4;
 		font-size: 0.9rem;
 		text-decoration: underline;
 		text-underline-offset: 4px;
-	}
-	.skb-more svg {
-		width: 1rem;
-		height: 1rem;
 	}
 	@keyframes skb-run {
 		to {

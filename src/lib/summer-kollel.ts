@@ -21,6 +21,11 @@ export interface Quote {
 	name?: string;
 	detail?: string;
 }
+export interface ChavrusaSlot {
+	time: string;
+	days?: string;
+	who?: string;
+}
 export interface LifePhoto {
 	photo: string;
 	caption?: string;
@@ -55,6 +60,15 @@ export interface SummerKollelPage {
 	shabbosText?: string;
 	shabbosPhoto?: string;
 	contactEmail?: string;
+	/** "Learn with a bachur": community chavrusas with the kollel (#090). */
+	chavrusaTitle?: string;
+	chavrusaText?: string;
+	chavrusaSlots?: ChavrusaSlot[];
+	chavrusaNote?: string;
+	chavrusaClosedNote?: string;
+	chavrusaContact?: string;
+	chavrusaSlug?: string;
+	chavrusaFlyer?: string;
 	flyerImage?: string;
 	bannerText?: string;
 	bannerOnHome?: boolean;

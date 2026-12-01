@@ -123,7 +123,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 										<div class="su-q" data-q={q.id} data-type={q.type}>
 											{q.type === "people" ? (
 												<div class="flex items-center justify-between gap-4">
-													<span class={label} id={`${id}-l`} {...he(q.label, q.labelHebrew)}>{q.label}</span>
+													<span class={label} id={`${id}-l`}><span {...he(q.label, q.labelHebrew)}>{q.label}</span>{req && <span class="su-req" aria-hidden="true"> *</span>}</span>
 													<div class="su-stepper" role="group" aria-labelledby={`${id}-l`} data-min={q.min ?? 1} data-max={q.max ?? MAX_PEOPLE_DEFAULT}>
 														<button type="button" data-su-step="-1" aria-label="One fewer">−</button>
 														<output data-su-count aria-live="polite">{q.min ?? 1}</output>
@@ -132,7 +132,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 												</div>
 											) : q.type === "choice" || q.type === "multi" || q.type === "yesno" ? (
 												<fieldset>
-													<legend class={label} {...he(q.label, q.labelHebrew)}>{q.label}</legend>
+													<legend class={label}><span {...he(q.label, q.labelHebrew)}>{q.label}</span>{req && <span class="su-req" aria-hidden="true"> *</span>}</legend>
 													<div class:list={["mt-1.5 gap-2", q.type === "yesno" ? "grid grid-cols-2" : "flex flex-col"]}>
 														{(q.type === "yesno"
 															? [
@@ -164,7 +164,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 												<>
 													<label class={label} for={id}>
 														<span {...he(q.label, q.labelHebrew)}>{q.label}</span>
-														{!req && <span class="font-normal text-navy-400" data-t="optional"> (optional)</span>}
+														{req && <span class="su-req" aria-hidden="true"> *</span>}
 													</label>
 													{q.type === "longtext" ? (
 														<textarea class={field} id={id} name={q.id} rows="3" maxlength="2000"></textarea>
@@ -191,17 +191,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 
 								{paid && (
 									<fieldset class="su-q" data-su-paybox>
-										<legend class={label} data-t="payQ">Payment</legend>
-										<div class="mt-1.5 grid grid-cols-2 gap-2">
-											<label class="su-choice su-choice--compact">
-												<input type="radio" name="__payment" value="card" checked={cardReady} disabled={!cardReady} />
-												<span data-t="payCard">Pay now by card</span>
-											</label>
-											<label class="su-choice su-choice--compact">
-												<input type="radio" name="__payment" value="door" checked={!cardReady} />
-												<span data-t="payDoor">Pay at the event</span>
-											</label>
-										</div>
+										<legend class={label}><span data-t="payQ">Payment</span><span class="su-req" aria-hidden="true"> *</span></legend>
 										{cardReady && (
 											<div class="mt-3" data-su-card>
 												<div class="overflow-hidden rounded-sm border border-navy-200 bg-white px-2 py-1">
@@ -453,6 +443,10 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 		text-decoration-color: var(--color-gold-400);
 		text-underline-offset: 4px;
 	}
+	.su-req {
+		color: #b91c1c;
+		font-weight: 700;
+	}
 	.su-err {
 		margin-top: 0.25rem;
 		font-size: 0.8125rem;
@@ -617,7 +611,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			perPerson: " / person",
 			free: "Free",
 			optional: " (optional)",
-			payQ: "Payment",
+			payQ: "Payment by card",
 			payCard: "Pay now by card",
 			payDoor: "Pay at the event",
 			cardWait: "Connecting to the secure payment server…",
@@ -655,7 +649,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			perPerson: " / לאדם",
 			free: "ללא עלות",
 			optional: " (לא חובה)",
-			payQ: "תשלום",
+			payQ: "תשלום בכרטיס",
 			payCard: "תשלום עכשיו בכרטיס",
 			payDoor: "תשלום באירוע",
 			cardWait: "מתחבר לשרת התשלום המאובטח…",
@@ -754,8 +748,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			}
 			return per * people();
 		};
-		const payment = () =>
-			amount() > 0 && form?.querySelector<HTMLInputElement>('input[name="__payment"]:checked')?.value === "card" ? "card" : "door";
+		// Paid choices are paid by card in the form (no "pay at the event").
+		const payment = () => (amount() > 0 && root.dataset.mosad ? "card" : "door");
 		const setCount = (q: Question, n: number) => {
 			const box = qEl(q.id)?.querySelector<HTMLElement>(".su-stepper");
 			if (!box) return;
@@ -837,7 +831,6 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			if (!form) return;
 			store.set(draftKey, {
 				answers: answers(),
-				payment: form.querySelector<HTMLInputElement>('input[name="__payment"]:checked')?.value,
 				lang,
 			});
 		};
@@ -885,8 +878,6 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				const remembered = q.type === "name" ? me.name : q.type === "phone" ? me.phone : q.type === "email" ? me.email : undefined;
 				writeAnswer(q, d?.answers?.[q.id] ?? remembered);
 			}
-			const pay = d?.payment && form.querySelector<HTMLInputElement>(`input[name="__payment"][value="${d.payment}"]:not(:disabled)`);
-			if (pay) pay.checked = true;
 			if (d?.lang === "he") {
 				lang = "he";
 				setFlyerView("hebrew", root.dataset.flyerId);

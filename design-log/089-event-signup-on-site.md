@@ -42,7 +42,7 @@ Event sign-ups go through Google Forms: people leave the site, land on a plain f
   - The root is a `data-bilingual` card with the flyer's id, so a two-language flyer (rendered with `FlyerFlip`) turns with it.
 - **Payment** inside the panel uses the Nedarim Plus card iframe and `FinishTransaction2`, the same protocol and `DonatePage` credentials as #042.
   - `Comment` carries the event name and head count and `Param1` the slug, so payments can be told apart in the Nedarim dashboard.
-  - "Pay at the event" is the other choice.
+  - ~~"Pay at the event" is the other choice.~~ Removed 2026-12-01: card only (see the addendum below).
   - The card is charged first, then the sign-up is saved with the returned reference.
 - **Organizer emails** (Yosef asked): `SignupForms.notifyEmails` (comma-separated). After each saved sign-up, `/api/signup` sends one email through Resend (`src/lib/signup-email.ts`, same service and `RESEND_API_KEY` as `/api/contact`, #014). The email holds the new sign-up, everyone so far with totals (people, ₪ by card, ₪ to collect; "TEST…" rows left out), and the full list as a UTF-8 CSV attachment with a BOM so Excel shows Hebrew. One email per sign-up carries both the individual sign-up and the running summary, so no scheduled digest is needed. A failed email never fails the sign-up. The skill asks for the address(es) when it creates a form.
 - **Background:** the flyer's own colors, blurred and faded behind the page (a 48px CDN variant, like #085). It is `position: fixed; z-index: -1`. The root must *not* be `isolation: isolate`, or the phone sheet drops under the footer.
@@ -94,6 +94,13 @@ Local dev (`npm run dev -- --port 4322`), phone and desktop sizes:
 - `SignupForms` gained four optional fields: `submitLabel` / `submitLabelHebrew` (the button, the panel heading and the minimized bar, instead of "Sign up") and `doneTitle` / `doneTitleHebrew` (instead of "You're signed up").
 - A form can have no `flyer` when another page hosts it (the Summer Kollel application). Its own `/events/<slug>` link then goes to /events, and it closes only by `isOpen` or `closesAt`.
 - The thank-you line shows the head count only when the form has a `people` question.
+
+### Addendum: card only, required stars, chavrusa form (2026-12-01, Yosef)
+
+- **No "pay at the event".** A priced form takes the card in the form; the payment radios are gone and the legend reads "Payment by card *". (Without a Nedarim Plus mosad configured the sign-up is still saved, unpaid.)
+- **Required questions carry a red star** after the label; the "(optional)" tags are gone.
+- The skill (version 2026-12-02a) asks which questions are required before building a form.
+- A second form lives on /summer-kollel: `summer-kollel-chavrusa` (community members asking for a chavrusa with a bachur), created switched off (`isOpen: false`). See #090.
 
 ## Implementation Results
 

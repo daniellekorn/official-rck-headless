@@ -5,7 +5,7 @@ description: "Creates and manages on-site sign-up (RSVP) forms for events on the
 
 # RCK event sign-up
 
-**Version:** 2026-12-01c
+**Version:** 2026-12-02a
 
 Report that version if asked — installed copies drift.
 
@@ -72,7 +72,9 @@ Then turn it into the site's questions with `reference/form-schema.md` → *From
 | Contact details inside a question ("…reach out to Devorah on 053…") | move them to the contact line (`contactNote`) |
 | A price on the flyer but not in the form | put it on the option it belongs to; ask which one if it's unclear |
 
-Prices are per person and multiply by the `people` answer. If the flyer's price doesn't work that way ("₪100 per family"), make the people question count families, or ask.
+Prices are per person and multiply by the `people` answer. If the flyer's price doesn't work that way ("₪100 per family"), make the people question count families, or ask. Paid choices are paid by card in the form; there is no "pay at the event".
+
+**Then ask which questions are required** (must be answered for the form to go through): one multi-select click listing the questions, with your best guess ticked — the Google Form's starred questions, or for a list, name and phone plus any question that sets the price. Name and phone are always required. Required questions show a red star on the site.
 
 ### 3 · Who gets the emails
 
@@ -104,7 +106,8 @@ Questions:
  4. How many people are you signing up?                    1 to 10
  5. Any other questions or comments about the event?       optional
 
-Payment: card now (Nedarim Plus) or pay at the event
+Payment: by card in the form (Nedarim Plus)
+Required: 1, 2, 3 (starred on the site)
 Contact line: Questions? WhatsApp Devorah Cornick at +1 516-761-5889 or call 053-471-6864.
 
 Changed from the Google Form:

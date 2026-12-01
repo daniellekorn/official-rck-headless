@@ -54,7 +54,9 @@ Each question is an object:
 
 ### Payment
 
-If any option has a `price`, the form adds a payment choice: **card now** (Nedarim Plus, inside the form) or **pay at the event**. Total = sum of the chosen options' prices × the `people` answer (× 1 with no `people` question). Nothing to set — don't add a payment question.
+If any option has a `price`, the form takes payment **by card** inside the form (Nedarim Plus). There is no "pay at the event". Total = sum of the chosen options' prices × the `people` answer (× 1 with no `people` question). Nothing to set — don't add a payment question.
+
+`required: true` questions show a red star (*) and must be answered before the form sends.
 
 ## From a Google Form or a list
 

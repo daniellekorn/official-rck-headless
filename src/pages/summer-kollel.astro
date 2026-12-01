@@ -33,6 +33,20 @@ const flyer = {
 	category: "events",
 } as Flyer;
 
+// Community chavrusas with the bachurim: the section always shows (it builds
+// interest); its sign-up only once that form is switched on. On the dev
+// server, ?chavrusa shows the open state.
+const chForm = page.chavrusaSlug ? await getSignupFormBySlug(page.chavrusaSlug) : null;
+const chOpen =
+	chForm !== null && (import.meta.env.DEV ? Astro.url.searchParams.has("chavrusa") || !isClosed(chForm, null) : !isClosed(chForm, null));
+const chFlyer = {
+	_id: "summer-kollel-chavrusa-flyer",
+	title: chForm?.title ?? "Learn with a Summer Kollel bachur",
+	imageUrl: page.chavrusaFlyer,
+	category: "events",
+} as Flyer;
+const chSlots = (page.chavrusaSlots ?? []).filter((s) => s?.time?.trim());
+
 const schedule = sortedSchedule(page);
 // "Summer Kollel" in the day's heading gets the site's yellow highlight.
 const dayTitleText = page.scheduleTitle ?? "A day in the RCK Summer Kollel";
@@ -75,8 +89,8 @@ const email = page.contactEmail?.trim();
 				<img class="skh-logo" src="/summer-kollel/logo.png" alt="RCK Ra'anana Community Kollel: Summer Kollel" width="1400" height="357" />
 				{page.dates && <p class="skh-dates">{page.dates}</p>}
 				<h1 class="skh-title">
-					<span>{page.heroLine1}</span>
-					<span class="skh-title-gold">{page.heroLine2}</span>
+					<span data-skh-line1>{page.heroLine1}</span>
+					<span class="skh-title-gold" data-skh-line2>{page.heroLine2}</span>
 				</h1>
 				{page.heroIntro && <p class="skh-intro">{page.heroIntro}</p>}
 				<div class="skh-actions">
@@ -288,6 +302,39 @@ const email = page.contactEmail?.trim();
 			)}
 		</section>
 
+		{/* ── Learn with a bachur: community chavrusas ─────────────────── */}
+		{page.chavrusaTitle && (
+			<section id="chavrusa-section" class="skc">
+				<div class="skc-inner container-page">
+					<div class="skc-head" data-reveal="up">
+						<p class="skc-kicker">For the community</p>
+						<h2 class="skc-title">{page.chavrusaTitle}</h2>
+						{page.chavrusaText && <p class="skc-text">{page.chavrusaText}</p>}
+					</div>
+					<div class="skc-side" data-reveal="up" data-reveal-delay="160">
+						{chSlots.length > 0 && (
+							<ul class="skc-slots">
+								{chSlots.map((s) => (
+									<li class="skc-slot">
+										<span class="skc-time">{s.time}</span>
+										{s.days && <span class="skc-days">{s.days}</span>}
+										{s.who && <span class="skc-who">{s.who}</span>}
+									</li>
+								))}
+							</ul>
+						)}
+						{page.chavrusaNote && <p class="skc-note">{page.chavrusaNote}</p>}
+						{chOpen ? (
+							<a href="#chavrusa" data-signup-open={chForm!.slug} class="skc-btn">Sign up for a chavrusa</a>
+						) : (
+							page.chavrusaClosedNote && <p class="skc-closed">{page.chavrusaClosedNote}</p>
+						)}
+						{page.chavrusaContact && <p class="skc-contact">{page.chavrusaContact}</p>}
+					</div>
+				</div>
+			</section>
+		)}
+
 		{/* ── Life: photos only, an endless loop ──────────────────────── */}
 		{life.length > 0 && (
 			<section class="skl" aria-label="Summer Kollel photos" data-skl>
@@ -314,6 +361,7 @@ const email = page.contactEmail?.trim();
 	</main>
 	<Footer />
 
+	{chOpen && <SignupLayer form={chForm!} flyer={chFlyer} payment={null} backLabel="Summer Kollel" url="#chavrusa" />}
 	{open && (
 		<>
 			<a href="#apply" data-signup-open={form!.slug} class="sk-pill" data-sk-pill>{applyLabel}</a>
@@ -444,9 +492,12 @@ const email = page.contactEmail?.trim();
 	}
 	.skh-title span {
 		display: block;
+		width: fit-content;
+		white-space: nowrap;
 	}
+	/* The script sizes this line so it ends where line one ends. */
 	.skh-title-gold {
-		margin-top: 0.2em;
+		margin-top: 0.28em;
 		font-size: 0.6em;
 		color: var(--sk-yellow);
 	}
@@ -979,19 +1030,126 @@ const email = page.contactEmail?.trim();
 
 	/* ── Life: an endless strip of photos ───────────────────────── */
 	/* Two identical halves; the script slides the track and wraps it by one
-	   half, so the loop has no seam. pan-y: a vertical swipe is always the
-	   page's; a sideways drag moves the strip. It isn't a scroll box. */
+	   half, so the loop has no seam. */
+	/* Learn with a bachur: a pale-sky band, the times as tags. */
+	.skc {
+		background: var(--sk-sky-pale);
+		padding-block: var(--sk-pad);
+	}
+	.skc-inner {
+		display: grid;
+		gap: 2rem;
+		align-items: center;
+	}
+	.skc-head {
+		display: grid;
+		gap: 0.9rem;
+		max-width: 38rem;
+	}
+	.skc-kicker {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--sk-sky-deep);
+	}
+	.skc-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		line-height: 1.02;
+		color: var(--color-navy-700);
+		font-size: var(--sk-h2);
+	}
+	.skc-text {
+		font-size: 1.15rem;
+		line-height: 1.55;
+		color: var(--color-navy-600);
+	}
+	.skc-side {
+		display: grid;
+		gap: 1rem;
+	}
+	.skc-slots {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.skc-slot {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: 1rem;
+		align-items: baseline;
+		padding: 1rem 1.25rem;
+		border-radius: 0.4rem;
+		background: #fff;
+		border-left: 4px solid var(--sk-sky);
+	}
+	.skc-time {
+		grid-row: span 2;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 1.45rem;
+		color: var(--color-navy-700);
+		white-space: nowrap;
+	}
+	.skc-days {
+		font-weight: 700;
+		color: var(--sk-sky-deep);
+	}
+	.skc-who {
+		color: var(--color-navy-600);
+		font-size: 0.95rem;
+	}
+	.skc-note,
+	.skc-contact {
+		color: var(--color-navy-600);
+		font-size: 0.98rem;
+	}
+	.skc-closed {
+		justify-self: start;
+		padding: 0.45rem 0.9rem;
+		border-radius: 999px;
+		border: 1.5px dashed var(--sk-sky-deep);
+		color: var(--color-navy-700);
+		font-weight: 700;
+		text-wrap: balance;
+	}
+	.skc-btn {
+		justify-self: start;
+		padding: 0.6rem 1.1rem;
+		border-radius: 0.125rem;
+		background: var(--sk-yellow);
+		color: var(--sk-navy);
+		font-weight: 700;
+		font-size: 1.05rem;
+		transition: background-color 0.18s;
+	}
+	.skc-btn:hover {
+		background: var(--sk-yellow-hover);
+	}
+	@media (min-width: 900px) {
+		.skc-inner {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 4rem;
+		}
+	}
+	@media (max-width: 420px) {
+		.skc-slot {
+			grid-template-columns: 1fr;
+		}
+		.skc-time {
+			grid-row: auto;
+		}
+	}
 	.skl {
 		background: linear-gradient(180deg, var(--sk-sky-light) 0%, var(--sk-sky) 100%);
 		padding-block: clamp(2.5rem, 5vw, 4rem);
 		overflow: hidden;
-		touch-action: pan-y;
-		cursor: grab;
+		/* Just pictures going by: no touch or mouse interaction, so every
+		   swipe and scroll is the page's. */
+		pointer-events: none;
 		user-select: none;
 		-webkit-user-select: none;
-	}
-	.skl.is-dragging {
-		cursor: grabbing;
 	}
 	.skl-track {
 		display: flex;
@@ -1196,6 +1354,21 @@ const email = page.contactEmail?.trim();
 	// ── Invitation: planes move at different rates as the hero scrolls away.
 	const hero = document.querySelector<HTMLElement>("[data-skh]");
 	const planes = hero ? [...hero.querySelectorAll<HTMLElement>("[data-depth]")] : [];
+
+	// ── Header: the yellow line is sized to end exactly where line one ends.
+	const line1 = document.querySelector<HTMLElement>("[data-skh-line1]");
+	const line2 = document.querySelector<HTMLElement>("[data-skh-line2]");
+	const fitLine2 = () => {
+		if (!line1 || !line2) return;
+		line2.style.fontSize = "";
+		const base = parseFloat(getComputedStyle(line2).fontSize);
+		const w1 = line1.getBoundingClientRect().width;
+		const w2 = line2.getBoundingClientRect().width;
+		if (w1 > 0 && w2 > 0) line2.style.fontSize = `${((base * w1) / w2).toFixed(2)}px`;
+	};
+	document.fonts?.ready.then(fitLine2);
+	fitLine2();
+	addEventListener("resize", fitLine2);
 
 	// ── Words and wipes that arrive once.
 	// A wipe starts fully clipped, which the observer counts as invisible, so it
@@ -1437,77 +1610,24 @@ const email = page.contactEmail?.trim();
 		show(0);
 	}
 
-	// ── Photo strip: drifts slowly; drag it sideways with a finger or mouse.
-	// Vertical swipes are left to the browser (touch-action: pan-y), so the
-	// page always scrolls; if a touch turns into a page scroll the browser
-	// cancels the drag and the strip just carries on.
+	// ── Photo strip: always drifting slowly; no touch or mouse interaction.
 	const strip = document.querySelector<HTMLElement>("[data-skl]");
 	const stripTrack = strip?.querySelector<HTMLElement>("[data-skl-track]");
 	const stripHalf = stripTrack?.firstElementChild as HTMLElement | null;
-	if (strip && stripTrack && stripHalf) {
-		const SPEED = reduced ? 0 : 28; // px per second, the slow drift
+	if (strip && stripTrack && stripHalf && !reduced) {
+		const SPEED = 28; // px per second
 		let x = 0;
-		let fling = 0; // extra speed after a flick, fading out
-		let dragging = false;
-		let hovering = false;
-		let startX = 0;
-		let startOffset = 0;
-		let lastX = 0;
-		let lastT = 0;
-		let velocity = 0;
 		let prev = performance.now();
-		const half = () => stripHalf.getBoundingClientRect().width;
-		const draw = () => {
-			const w = half();
-			if (w > 0) x = ((x % w) + w) % w;
-			stripTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-		};
 		const tick = (now: number) => {
 			const dt = Math.min(0.05, (now - prev) / 1000);
 			prev = now;
-			if (!dragging) {
-				x += ((hovering ? 0 : SPEED) + fling) * dt;
-				fling *= Math.pow(0.04, dt); // a flick fades out over about a second
-				if (Math.abs(fling) < 1) fling = 0;
-			}
-			draw();
+			const w = stripHalf.getBoundingClientRect().width;
+			x += SPEED * dt;
+			if (w > 0) x %= w;
+			stripTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
 			requestAnimationFrame(tick);
 		};
 		requestAnimationFrame(tick);
-
-		const end = () => {
-			if (!dragging) return;
-			dragging = false;
-			strip.classList.remove("is-dragging");
-			// Only a flick that was still moving when released carries on.
-			const moving = performance.now() - lastT < 80;
-			fling = moving ? Math.max(-2500, Math.min(2500, -velocity)) : 0;
-		};
-		strip.addEventListener("pointerdown", (e) => {
-			if (e.pointerType === "mouse" && e.button !== 0) return;
-			dragging = true;
-			fling = 0;
-			velocity = 0;
-			startX = lastX = e.clientX;
-			startOffset = x;
-			lastT = performance.now();
-			strip.classList.add("is-dragging");
-		});
-		addEventListener("pointermove", (e) => {
-			if (!dragging) return;
-			const now = performance.now();
-			const dt = Math.max(1, now - lastT) / 1000;
-			velocity = (e.clientX - lastX) / dt;
-			lastX = e.clientX;
-			lastT = now;
-			x = startOffset - (e.clientX - startX);
-		});
-		addEventListener("pointerup", end);
-		addEventListener("pointercancel", end);
-		strip.addEventListener("pointerenter", (e) => {
-			if (e.pointerType === "mouse") hovering = true;
-		});
-		strip.addEventListener("pointerleave", () => (hovering = false));
 	}
 
 	// ── Apply pill: on screen from the end of the hero down.

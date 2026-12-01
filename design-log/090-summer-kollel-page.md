@@ -145,6 +145,16 @@ The semicircle area, and only it, takes scroll gestures for the time:
 
 Everywhere else, the picture included, keeps normal page scrolling.
 
+### Ninth round (Yosef)
+
+- **Header:** "GROWING. LEARNING. IN ISRAEL." is sized by script to end where "SPEND YOUR SUMMER" ends, with a little more space between the lines.
+- **Header video:** Yosef tried an HD clip from June 4 and preferred the original night-seder clip. Only a 1280px WhatsApp copy of it exists, so it is now the fullest first 7 seconds, slowed to 11.6 s, lightly denoised, scaled to 1920 with lanczos and sharpened, at crf 18 (`lab/cut-videos.sh`).
+- **Photo strip:** no interaction at all. It always drifts slowly; touch and drag don't move it (`pointer-events: none`), so it can never catch a scroll.
+- **Banners** (home, Learn): flyer sky blue with white words, no arrow.
+- **Schedule:** "Mussar chabura with Rabbi Stohl" (CMS).
+- **Learn with a bachur** (new section, before the photo strip): community members can ask for a chavrusa with one of the bachurim. Wording from the 2026 flyer ("Community Chavrusos Summer Kollel", page 1) and its Google Form. The section shows all year to build interest. Its sign-up (`SignupForms` `summer-kollel-chavrusa`, flyer beside it, `#chavrusa`) stays off until 1–2 months before the kollel: the section shows `chavrusaClosedNote` instead of the button. On the dev server, `?chavrusa` shows the open state. New `SummerKollelPage` fields: `chavrusaTitle`, `chavrusaText`, `chavrusaSlots`, `chavrusaNote`, `chavrusaClosedNote`, `chavrusaContact`, `chavrusaSlug`, `chavrusaFlyer` (CONTRIBUTING).
+- **SEO:** Yosef asked to set it now. The Wix SEO API only lists the homepage and Wix's built-in pages; the headless pages get their entry when released, so the title and description below go in at release (Dashboard → SEO & GEO → SEO Settings).
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?
@@ -158,10 +168,11 @@ Everywhere else, the picture included, keeps normal page scrolling.
 
 - Confirm the 2027 dates (Yosef will update; June 16 – July 15 for now) and the application deadline.
 - The second testimonial quote.
-- Wix dashboard SEO for /summer-kollel, set at release (Yosef: "once done"). Proposed:
+- Wix dashboard SEO for /summer-kollel, set right after release (the page has no SEO entry in Wix before that). Text:
   - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"
   - Description: "Spend your summer growing and learning in Israel. RCK's Summer Kollel in Ra'anana: two sedarim a day, shiurim with Rabbi Raphael Stohl, chavrusas with the community, tiyulim and Shabbos in Ra'anana. All expenses paid. For bachurim post-shana aleph and above."
 - Email sending (#089: Resend) for the application emails.
+- Switch on the chavrusa form (`summer-kollel-chavrusa` → `isOpen`) 1–2 months before the kollel.
 - Turn the banners off after applications close (`bannerOnHome`, `bannerOnLearn`, or `registrationOpen`).
 
 ## Verification
@@ -171,7 +182,7 @@ Local dev at 1280×800 and 375×812:
 - every section renders
 - the day runs 8:15 am → 9:45 pm with photo changes, the dusk regrade and the moon
 - the testimonial wipes in
-- the photo strip drifts on desktop and swipes on phones
+- the photo strip drifts on its own and ignores touch (ninth round)
 - the Apply pill shows between the opening and the close
 - Apply and `#apply` open the layer with "Apply" wording and the eight questions
 - a test application saved (`EventSignups`, "TEST application (delete me)"), with the email skipped because Resend isn't configured

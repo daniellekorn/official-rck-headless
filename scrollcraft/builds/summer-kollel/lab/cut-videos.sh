@@ -5,14 +5,17 @@ B=scrollcraft/builds/summer-kollel
 OUT=public/summer-kollel
 mkdir -p "$OUT"
 
-# Background: crop off the burned-in badge/label strip, 30fps, no audio.
-ffmpeg -v error -y -i "$B/src/bg.mp4" -an -vf "crop=1280:480:0:108,setpts=1.65*PTS,fps=30,format=yuv420p" \
-  -c:v libx264 -preset slow -crf 22 -movflags +faststart -g 60 "$OUT/hero.mp4"
-# Phone: a square crop from the middle.
-ffmpeg -v error -y -i "$B/src/bg.mp4" -an -vf "crop=480:480:400:108,setpts=1.65*PTS,fps=30,format=yuv420p" \
-  -c:v libx264 -preset slow -crf 22 -movflags +faststart -g 60 "$OUT/hero-m.mp4"
-ffmpeg -v error -y -ss 4 -i "$OUT/hero.mp4" -frames:v 1 -q:v 4 "$OUT/hero-poster.jpg"
-ffmpeg -v error -y -ss 4 -i "$OUT/hero-m.mp4" -frames:v 1 -q:v 4 "$OUT/hero-m-poster.jpg"
+# Background: the night-seder clip (only a 1280px WhatsApp copy exists).
+# Its fullest first 7 seconds, badges cropped off, slowed, lightly denoised,
+# scaled up with lanczos and sharpened, encoded at high quality. No audio.
+VF="trim=0:7,setpts=1.65*(PTS-STARTPTS),fps=30,hqdn3d=1.5:1.5:3:3"
+ffmpeg -v error -y -i "$B/src/bg.mp4" -an -vf "$VF,crop=1280:480:0:108,scale=1920:720:flags=lanczos,unsharp=5:5:0.6,format=yuv420p" \
+  -c:v libx264 -preset slow -crf 18 -profile:v high -movflags +faststart -g 60 "$OUT/hero.mp4"
+# Phone: a square from the middle.
+ffmpeg -v error -y -i "$B/src/bg.mp4" -an -vf "$VF,crop=480:480:400:108,scale=810:810:flags=lanczos,unsharp=5:5:0.6,format=yuv420p" \
+  -c:v libx264 -preset slow -crf 19 -movflags +faststart -g 60 "$OUT/hero-m.mp4"
+ffmpeg -v error -y -ss 2 -i "$OUT/hero.mp4" -frames:v 1 -q:v 3 "$OUT/hero-poster.jpg"
+ffmpeg -v error -y -ss 2 -i "$OUT/hero-m.mp4" -frames:v 1 -q:v 3 "$OUT/hero-m-poster.jpg"
 
 # Testimonial: four soundbites, cut at pauses, short audio fades.
 ffmpeg -v error -y -i "$B/src/testimonial.mp4" -filter_complex "$(cat "$B/lab/testimonial.filter")" \

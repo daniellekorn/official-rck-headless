@@ -537,8 +537,13 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `roshKollelName` / `roshKollelRoles` / `roshKollelPhoto` | Text | Shown as a card beside "We're back". Roles one per line; the first line ("Rosh Kollel, …") is replaced by the card's own "Rosh Kollel" label, the rest are listed. |
 | `shabbosTitle` / `shabbosText` | Text | The yellow Shabbos card under "what's included". `shabbosPhoto` exists but isn't shown. |
 | `contactEmail` | Text | "Questions?" line at the end. |
+| `chavrusaTitle` / `chavrusaText` | Text | The "Learn with a Summer Kollel bachur" section for the community. No title = no section. |
+| `chavrusaSlots` | Array | Its learning times: `[{ "time", "days", "who" }]`, e.g. `{ "time": "8:20 – 9:20 PM", "days": "Sun – Thurs", "who": "For everyone" }`. |
+| `chavrusaNote` / `chavrusaContact` | Text | A line under the times, and the "for more info" line. |
+| `chavrusaClosedNote` | Text | Shown instead of the Sign up button while the form is off. |
+| `chavrusaSlug` / `chavrusaFlyer` | Text | The `SignupForms` row (`summer-kollel-chavrusa`) and the flyer shown beside it. **To open sign-up, switch that form's `isOpen` on.** |
 | `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
-| `bannerText` | Text | The gold strip on the home and Learn pages; it scrolls in an endless loop. |
+| `bannerText` | Text | The sky-blue strip (white words) on the home and Learn pages; it scrolls in an endless loop. |
 | `bannerOnHome` / `bannerOnLearn` | Boolean | Show the strip on that page (only while `registrationOpen`). |
 
 #### `SignupForms` — one row per event that takes sign-ups
@@ -556,7 +561,7 @@ The form is built from `questions`, so a new sign-up needs no code. Private
 | `flyer` | Reference → `Flyers` | The event's flyer row. The page shows that flyer; no flyer (or a switched-off one) sends the link to /events. Leave it empty for a form another page hosts (the Summer Kollel application). |
 | `isOpen` | Boolean | Untick to close sign-ups by hand. |
 | `closesAt` | Date and time (opt) | When sign-ups close. Empty = at the end of the flyer's `removeAfter` day. |
-| `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name and phone are always asked, first unless placed. Any priced option adds a payment choice: card now (Nedarim Plus) or pay at the event. |
+| `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name and phone are always asked, first unless placed. Any priced option makes the form take payment by card (Nedarim Plus); there is no pay-at-the-event choice. Required questions show a red star. |
 | `contactNote` / `contactNoteHebrew` | Text (opt) | The "Questions? Contact…" line under the questions. |
 | `notifyEmails` | Text (opt) | Who gets an email for every sign-up, comma-separated. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment. Needs `RESEND_API_KEY` on the site (as the contact form, #014); the sender is `SIGNUP_FROM_EMAIL`, else `CONTACT_FROM_EMAIL`. |
 | `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button, the form's heading and the minimized bar instead of "Sign up", e.g. `Apply`. |
