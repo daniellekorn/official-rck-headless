@@ -510,11 +510,9 @@ const email = page.contactEmail?.trim();
 		position: absolute;
 		inset: 0;
 		background:
-			/* the flyer's dotted screen */
-			radial-gradient(rgb(from var(--color-navy-700) r g b / 0.55) 1.1px, transparent 1.6px) 0 0 / 7px 7px,
-			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.88) 0%, rgb(from var(--color-navy-700) r g b / 0.5) 38%, rgb(from var(--color-navy-700) r g b / 0.2) 75%),
-			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.55) 0%, transparent 60%),
-			rgb(from var(--color-navy-700) r g b / 0.22);
+			/* navy, deepest at the bottom, fading out toward the top */
+			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.9) 0%, rgb(from var(--color-navy-700) r g b / 0.6) 35%, rgb(from var(--color-navy-700) r g b / 0.25) 75%, rgb(from var(--color-navy-700) r g b / 0.08) 100%),
+			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.45) 0%, transparent 60%);
 		pointer-events: none;
 	}
 	.skh-title,
@@ -525,7 +523,6 @@ const email = page.contactEmail?.trim();
 	@media (max-width: 700px) {
 		.skh-scrim {
 			background:
-				radial-gradient(rgb(from var(--color-navy-700) r g b / 0.55) 1.1px, transparent 1.6px) 0 0 / 7px 7px,
 				linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.88) 0%, rgb(from var(--color-navy-700) r g b / 0.6) 55%, rgb(from var(--color-navy-700) r g b / 0.35) 100%);
 		}
 	}

@@ -186,7 +186,7 @@ After applications close the strip should go, then come back when community chav
 
 ### Sixteenth round (Yosef): header photo
 
-The header is now Yosef's photo of Rabbi Stohl's shiur around the table under the RCK sign (2000×923, `lab/hero-photo.py`; phones crop a 5:6 slice centred on Rabbi Stohl). It replaces "Full Beis Medrish.jpg" from the tenth round. Yosef found it grainy and dark: the source is denoised and lifted first (ffmpeg nlmeans + gamma 1.12, in `hero-photo.py`'s note), the photo is no longer dimmed to 85%, the heading and intro get a soft shadow. Yosef then asked for the navy overlay back, or a dotted one like the flyer's: the header now has a light navy tint over the whole photo, the navy wash at the bottom and left, and a navy dot screen (7px grid) over it all, as on the flyer. Phones get a steadier wash with the same dots.
+The header is now Yosef's photo of Rabbi Stohl's shiur around the table under the RCK sign (2000×923, `lab/hero-photo.py`; phones crop a 5:6 slice centred on Rabbi Stohl). It replaces "Full Beis Medrish.jpg" from the tenth round. Yosef found it grainy and dark: the source is denoised and lifted first (ffmpeg nlmeans + gamma 1.12, in `hero-photo.py`'s note), the photo is no longer dimmed to 85%, the heading and intro get a soft shadow. Yosef then asked for the navy overlay back, or a dotted one like the flyer's: dots were tried and dropped (Yosef: "remove dots - just do the fading navy overlay"). The header now has a navy overlay deepest at the bottom and fading out toward the top, plus a light navy wash on the left behind the words. Phones get a steadier wash.
 
 ### Fifteenth round (Yosef): day section pictures
 
