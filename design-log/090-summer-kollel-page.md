@@ -205,7 +205,7 @@ The strip was moved by a script every frame (and measured the layout each time);
 
 ### Nineteenth round (Yosef): scrolling stalled at the chavrusa section (Chrome)
 
-Yosef (Chrome, trackpad): scrolling stops with the chavrusa cards on screen and needs a second swipe. Not reproducible headless, but two things there fit: the "Sign-up coming soon!" button's pulse animated `box-shadow` (repainted every frame on the main thread), and the day section's non-passive `wheel` listener on the semicircle, always attached, which can make Chrome hold every wheel event on the page for the main thread. Fixes: the pulse is removed (Yosef agreed; the button is plain), and the semicircle's wheel listener is attached only while a mouse is over it (`pointerenter` / `pointerleave`). Checked: over the semicircle the wheel still turns the clock without moving the page; elsewhere the page scrolls. The strip's photos also decode off the main thread (`decoding="async"`).
+Yosef (Chrome, trackpad): scrolling stops with the chavrusa cards on screen and needs a second swipe. Not reproducible headless, but two things there fit: the "Sign-up coming soon!" button's pulse animated `box-shadow` (repainted every frame on the main thread), and the day section's non-passive `wheel` listener on the semicircle, always attached, which can make Chrome hold every wheel event on the page for the main thread. Fixes: the pulse is removed (Yosef agreed; the button is plain), and the semicircle's wheel listener is attached only while a mouse is over it (`pointerenter` / `pointerleave`). Checked: over the semicircle the wheel still turns the clock without moving the page; elsewhere the page scrolls. Confirmed by Yosef in Chrome (2026-12-02): scrolling no longer catches. The strip's photos also decode off the main thread (`decoding="async"`).
 
 ### Twentieth round (Yosef): the marker on the semicircle turns from sun to moon
 
@@ -214,6 +214,10 @@ The marker starts as a sun with rays and, as the day goes on, becomes a half sun
 ### Twenty-first round (Yosef): the Mussar chabura moves to the evening break
 
 The day section's 7:55 slot, between Mincha and Maariv, is now "Mussar chabura with Rabbi Stohl" (it was "Shiur Machshava with Rabbi Stohl"); the separate 9:30 pm Mussar chabura is gone, and the chavrusas with community members run 8:20 until 9:30. The semicircle still ends at "9:30 pm": its right-hand label now shows the last item's "Until H:MM" when it has one (else its start time). The chavrusa section's Daily schedule card is unchanged (Shiur Machshava 7:55).
+
+### Notes (2026-12-02)
+
+- The day keeps both Mincha entries, 2:45 pm and 7:40 pm (Yosef).
 
 ## Questions and Answers
 
