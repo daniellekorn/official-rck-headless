@@ -102,6 +102,12 @@ Local dev (`npm run dev -- --port 4322`), phone and desktop sizes:
 - The skill (version 2026-12-02a) asks which questions are required before building a form.
 - A second form lives on /summer-kollel: `summer-kollel-chavrusa` (community members asking for a chavrusa with a bachur), created switched off (`isOpen: false`). See #090.
 
+### Addendum: the office always gets the emails (2026-12-02, Yosef)
+
+- RCKollel@gmail.com gets every sign-up email from every form: `OFFICE_EMAIL` in `src/lib/signup-email.ts` is always added to the recipients (deduplicated). `notifyEmails` now only adds people. So a form with no `notifyEmails` (the sourdough trial) still emails the office.
+- The skill (2026-12-02b) no longer asks who gets the emails; it asks only whether anyone besides RCKollel should get them too.
+- Recipients set (Yosef): the community chavrusa form → also issbern@gmail.com; the Summer Kollel application → also rabbistohl@gmail.com (both rows keep rckollel@gmail.com written in too; harmless).
+
 ## Implementation Results
 
 - `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").

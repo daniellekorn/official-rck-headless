@@ -1,11 +1,11 @@
 ---
 name: "rck-event-signup"
-description: "Creates and manages on-site sign-up (RSVP) forms for events on the RCK website (Ra'anana Community Kollel, a Wix headless site), replacing Google Forms. Given an event (a flyer already on the site, a Canva link, or an attached flyer) plus either a Google Form link or a list of what to ask, it builds the form people fill in on the event's page, including prices paid by card or at the event, and returns the link to send out. Also: change or close an existing form, and pull the list of who signed up. Use whenever someone wants people to sign up, register, or RSVP for an RCK event, sends a Google Form (docs.google.com/forms or forms.gle) for an event, or asks who signed up. Hebrew triggers: \"הרשמה\", \"טופס הרשמה\", \"להירשם\", \"מי נרשם\", \"רשימת נרשמים\"."
+description: "Creates and manages on-site sign-up (RSVP) forms for events on the RCK website (Ra'anana Community Kollel, a Wix headless site), replacing Google Forms. Given an event (a flyer already on the site, a Canva link, or an attached flyer) plus either a Google Form link or a list of what to ask, it builds the form people fill in on the event's page, including prices paid by card, and returns the link to send out. Also: change or close an existing form, and pull the list of who signed up. Use whenever someone wants people to sign up, register, or RSVP for an RCK event, sends a Google Form (docs.google.com/forms or forms.gle) for an event, or asks who signed up. Hebrew triggers: \"הרשמה\", \"טופס הרשמה\", \"להירשם\", \"מי נרשם\", \"רשימת נרשמים\"."
 ---
 
 # RCK event sign-up
 
-**Version:** 2026-12-02a
+**Version:** 2026-12-02b
 
 Report that version if asked — installed copies drift.
 
@@ -78,9 +78,9 @@ Prices are per person and multiply by the `people` answer. If the flyer's price 
 
 ### 3 · Who gets the emails
 
-Every sign-up emails the people running the event: the new sign-up, everyone so far with totals, and the full list as a spreadsheet attachment. Ask who should get them, as one click with your best guess: *"Send the sign-ups to devorah@example.com?"* Take the address from the flyer or the Google Form when one is there. Several addresses are fine. A phone number is not an email address; if there's no address to guess, ask them to type one.
+Every sign-up emails the new sign-up, everyone so far with totals, and the full list as a spreadsheet attachment. **RCKollel@gmail.com always gets them** (the site adds it to every form, so don't ask about it and don't write it in). Only ask whether anyone else should get them too, as one click: *"Besides RCKollel@gmail.com, should anyone else get the sign-ups?"* (**No, just RCKollel** · **Also someone else**). If the flyer or Google Form names an organizer's email, offer it as the extra address. A phone number is not an email address; if they want someone else and there's no address to offer, ask them to type it.
 
-Write them comma-separated in `notifyEmails`. If they don't want emails, leave it empty: sign-ups are still saved.
+Write only the extra addresses, comma-separated, in `notifyEmails`; leave it empty when it's just RCKollel.
 
 ### 4 · The link and closing time
 
@@ -95,7 +95,7 @@ Show the form in plain words, not JSON, then "Go ahead?" (**Yes, create it** · 
 Event:   Women's Sourdough Making Workshop  (סדנת לחם מחמצת לנשים)
 Link:    rckollel.com/events/sourdough-workshop
 Closes:  end of Tuesday 1 December
-Emails:  devorah@example.com — each sign-up, with the full list attached
+Emails:  RCKollel@gmail.com + devorah@example.com — each sign-up, with the full list attached
 
 Questions:
  1. What is your name?                                    required

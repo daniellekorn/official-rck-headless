@@ -21,6 +21,12 @@ export interface SignupRow {
 	_createdDate?: Date | string;
 }
 
+/**
+ * The office gets every sign-up from every form (Yosef, design-log #089). A
+ * form's `notifyEmails` only adds people on top of it.
+ */
+export const OFFICE_EMAIL = "rckollel@gmail.com";
+
 /** Comma, semicolon, space or newline separated; only real-looking addresses. */
 export function parseEmails(raw: string | undefined): string[] {
 	return [...new Set((raw ?? "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()))].filter((e) =>
@@ -144,7 +150,7 @@ export async function sendSignupEmail(
 	latest: SignupRow,
 	opts: { apiKey?: string; from?: string; siteUrl: string },
 ): Promise<"sent" | "no-recipients" | "not-configured" | "failed"> {
-	const to = parseEmails(form.notifyEmails);
+	const to = parseEmails(`${OFFICE_EMAIL}, ${form.notifyEmails ?? ""}`);
 	if (!to.length) return "no-recipients";
 	if (!opts.apiKey) {
 		console.warn(`[signup] email to ${to.length} recipient(s) skipped: RESEND_API_KEY not set`);
