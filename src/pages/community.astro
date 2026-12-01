@@ -63,15 +63,16 @@ const TEAM_ANCHOR = {
 const rabbiLinkClass = "font-medium text-gold-600 transition-colors hover:text-gold-500";
 
 // Accordion chrome shared by all five FAQ topics — native <details>/<summary>
-// so each opens/closes independently with zero JS and keyboard support for
-// free (see design log #047 for why this beats a custom aria-expanded toggle
-// here, unlike the team page's hover+pin card).
-const detailsClass = "group border-b border-navy-100 last:border-b-0 scroll-mt-28";
+// so each opens/closes independently, with keyboard support for free (see
+// design log #047 for why this beats a custom aria-expanded toggle here,
+// unlike the team page's hover+pin card). A small script at the bottom adds
+// a smooth height animation on top; without JS it still opens instantly.
+const detailsClass = "faq-item group border-b border-navy-100 last:border-b-0 scroll-mt-28";
 const summaryClass =
 	"flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-left [&::-webkit-details-marker]:hidden";
 const questionClass = "font-display text-xl sm:text-2xl font-medium text-navy-600 pr-4";
-const chevronClass = "h-5 w-5 shrink-0 text-gold-500 transition-transform duration-300 group-open:rotate-180";
-const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
+const chevronClass = "faq-chevron h-5 w-5 shrink-0 text-gold-500 transition-transform duration-300 group-open:rotate-180";
+const panelClass = "faq-panel pb-8 pt-1 text-navy-500 leading-relaxed";
 ---
 
 <Layout>
@@ -83,9 +84,68 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 		/>
 
 		<!-- FAQ topics -->
-		<section class="bg-white py-4 sm:py-6">
+		<section data-faq-section class="relative isolate -mt-px overflow-hidden bg-navy-700 py-14 sm:py-20">
+			<!-- Aerial of Ra'anana behind the FAQ, kept clearly visible under a
+			     rich navy tint (like the RCK flyers), with the accordion on a white
+			     card so its navy text keeps full contrast. Source: Wikimedia
+			     Commons "File:רעננה 6.JPG" by Dvirraz, CC BY-SA 3.0 — the license
+			     requires the credit line at the bottom of this section; keep it
+			     if the photo stays. -->
+			<!-- Background box is pinned to the section's height with every
+			     question closed (--faq-bg-h, set by the script below), so opening
+			     a question doesn't stretch and re-zoom the photo; the extra room
+			     is plain navy-700 that the photo's bottom edge fades into. -->
+			<div data-faq-bg class="absolute inset-x-0 top-0 -z-10" style="height: var(--faq-bg-h, 100%);" aria-hidden="true">
+				<img
+					src="/raanana-aerial.webp"
+					alt=""
+					loading="lazy"
+					class="h-full w-full object-cover object-[50%_70%]"
+				/>
+				<!-- No color-blend tint: the photo keeps its own warm roofs and
+				     light, and the navy comes from a see-through gradient that
+				     starts at the header's navy-700 so the header flows straight
+				     into this section. -->
+				<div
+					class="absolute inset-0"
+					style="background-image:
+						radial-gradient(1000px 500px at 50% 100%, rgb(from var(--color-gold-500) r g b / 0.16), transparent 70%),
+						linear-gradient(180deg,
+							var(--color-navy-700) 0%,
+							rgb(from var(--color-navy-700) r g b / 0.92) 5%,
+							rgb(from var(--color-navy-700) r g b / 0.70) 12%,
+							rgb(from var(--color-navy-700) r g b / 0.50) 20%,
+							rgb(from var(--color-navy-650) r g b / 0.40) 40%,
+							rgb(from var(--color-navy-600) r g b / 0.35) 62%,
+							rgb(from var(--color-navy-650) r g b / 0.50) 75%,
+							rgb(from var(--color-navy-700) r g b / 0.78) 88%,
+							var(--color-navy-700) 100%);"
+				></div>
+				<!-- Sunrise sky: a warm band (plum → coral → gold) laid over the
+				     photo's hazy horizon, plus a soft sun glow, so the top of the
+				     section reads as early-morning light rather than grey haze. -->
+				<div
+					class="absolute inset-0 mix-blend-screen"
+					style="background-image:
+						radial-gradient(60% 24% at 50% 19%, rgb(255 200 120 / 0.65), rgb(255 140 80 / 0.22) 55%, transparent 85%),
+						linear-gradient(180deg,
+							transparent 0%,
+							rgb(140 60 140 / 0.12) 4%,
+							rgb(150 65 140 / 0.35) 9%,
+							rgb(245 105 70 / 0.52) 15%,
+							rgb(255 170 80 / 0.48) 21%,
+							rgb(255 200 120 / 0.20) 30%,
+							transparent 44%);"
+				></div>
+			</div>
+			<a
+				href="https://commons.wikimedia.org/wiki/File:%D7%A8%D7%A2%D7%A0%D7%A0%D7%94_6.JPG"
+				target="_blank"
+				rel="noopener"
+				class="absolute bottom-2 right-3 text-[10px] text-white/40 hover:text-white/70"
+			>Photo: Dvirraz, CC BY-SA 3.0</a>
 			<div class="container-page">
-				<div class="mx-auto max-w-3xl">
+				<div class="mx-auto max-w-3xl rounded-lg bg-white/90 backdrop-blur-sm px-6 py-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.55)] ring-1 ring-white/10 sm:px-10 sm:py-4">
 
 					<!-- 1. Meals -->
 					<details id="meals" class={detailsClass}>
@@ -642,6 +702,11 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 </Layout>
 
 <style>
+	/* FAQ chevron points back down as soon as an item starts closing (the
+	   `open` attribute stays on until the fold-up animation ends). */
+	.faq-item[data-closing] .faq-chevron {
+		rotate: 0deg;
+	}
 	/* Same hover/tap-reveal mechanics as the team page's card (see design log
 	   #007/#008), just relabeled "Read about us!" for this context. Kept as a
 	   local copy rather than a shared component since the two cards diverge in
@@ -714,6 +779,74 @@ const panelClass = "pb-8 pt-1 text-navy-500 leading-relaxed";
 </style>
 
 <script>
+	// FAQ accordion: smooth open/close on top of the native <details>. Clicking
+	// the summary animates the item's height (Web Animations API) instead of
+	// letting the browser snap it open. While closing, `data-closing` turns
+	// the chevron back right away (see the style block) — `open` itself is
+	// only removed once the panel has finished folding up. Skipped for people
+	// who prefer reduced motion: they keep the instant native toggle.
+	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+	// Pin the FAQ background to the section's all-closed height, so opening a
+	// question doesn't stretch (and re-zoom) the photo. Re-measured on resize
+	// only while everything is closed — with an item open the height would
+	// include its answer.
+	const faqSection = document.querySelector<HTMLElement>("[data-faq-section]");
+	const pinFaqBackground = () => {
+		if (!faqSection || faqSection.querySelector("details.faq-item[open]")) return;
+		faqSection.style.setProperty("--faq-bg-h", `${faqSection.offsetHeight}px`);
+	};
+	pinFaqBackground();
+	// Web fonts can change line wrapping (and so the height) after first paint.
+	document.fonts?.ready.then(pinFaqBackground);
+	window.addEventListener("resize", pinFaqBackground, { passive: true });
+	document.querySelectorAll<HTMLDetailsElement>("details.faq-item").forEach((item) => {
+		const summary = item.querySelector("summary");
+		const panel = item.querySelector<HTMLElement>(".faq-panel");
+		if (!summary || !panel) return;
+		let anim: Animation | null = null;
+
+		const run = (from: number, to: number, opening: boolean) => {
+			anim?.cancel();
+			item.style.overflow = "hidden";
+			anim = item.animate({ height: [`${from}px`, `${to}px`] }, {
+				duration: Math.min(520, 260 + Math.abs(to - from) * 0.35),
+				easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+				// Hold the end height until onfinish has run, so there's no
+				// one-frame flash back to full height before `open` comes off.
+				fill: "forwards",
+			});
+			panel.animate({ opacity: opening ? [0, 1] : [1, 0] }, {
+				duration: opening ? 380 : 220,
+				easing: "ease-out",
+				fill: "forwards",
+			});
+			anim.onfinish = () => {
+				if (!opening) item.open = false;
+				item.removeAttribute("data-closing");
+				item.style.overflow = "";
+				panel.getAnimations().forEach((a) => a.cancel());
+				anim?.cancel();
+				anim = null;
+			};
+		};
+
+		summary.addEventListener("click", (e) => {
+			if (reduceMotion.matches) return;
+			e.preventDefault();
+			const from = item.getBoundingClientRect().height;
+			const border = parseFloat(getComputedStyle(item).borderBottomWidth) || 0;
+			if (!item.open || item.hasAttribute("data-closing")) {
+				item.removeAttribute("data-closing");
+				item.open = true;
+				run(from, item.scrollHeight + border, true);
+			} else {
+				item.setAttribute("data-closing", "");
+				run(from, summary.getBoundingClientRect().height + border, false);
+			}
+		});
+	});
+
 	// Member Spotlight carousel: infinite loop. Clone the full card set (video
 	// tile + family cards) once before and once after the real cards, so
 	// there's always more (visually identical) content to scroll into in
