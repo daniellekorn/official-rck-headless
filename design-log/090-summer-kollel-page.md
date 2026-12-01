@@ -201,7 +201,7 @@ The strip was moved by a script every frame (and measured the layout each time);
 
 - **Strip still caught the scroll on phones** after the CSS change. Now a finger lands on the strip itself (no `pointer-events: none`), with `touch-action: pan-y` so vertical swipes are always the page's, `contain: paint`, and the loop pauses while the strip is off screen (IntersectionObserver, 200px margin). Desktop wheel scrolling over it was already normal. Not yet confirmed on a real phone. Yosef: still catches, on the computer too. Chrome (simulated trackpad) scrolls past cleanly, so likely Safari latching the trackpad gesture onto the strip's `overflow: hidden` box (a locked scroll container with content far wider than it). The strip and the chavrusa band (its photo is 118% wide) now use `overflow: clip`, which clips without making a scroll container.
 - **"All expenses paid" tags on phones:** two to a row, equal width (Housing + Food, Tiyulim + Seforim).
-- The header's pink bag and takeaway cups: an in-code clean-up was tried and dropped; Yosef will supply an edited photo.
+- The header's pink bag and takeaway cups: an in-code clean-up was tried and dropped. Yosef supplied his own edit of the same photo (`src/hero-edited.jpg`, 2000×960 once the empty area below it was cropped off), now the header.
 
 ## Questions and Answers
 
