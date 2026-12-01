@@ -46,10 +46,15 @@ const chFlyer = {
 	category: "events",
 } as Flyer;
 const chSlots = (page.chavrusaSlots ?? []).filter((s) => s?.time?.trim());
-// The last word of the heading ("bachur") gets the site's yellow highlight.
+// The heading's chavrusaHighlight word is yellow, as "LEARN" on the flyer.
 const chTitleText = page.chavrusaTitle ?? "";
-const chCut = chTitleText.trimEnd().lastIndexOf(" ");
-const chTitle = chCut < 0 ? ["", chTitleText, ""] : [chTitleText.slice(0, chCut + 1), chTitleText.slice(chCut + 1).trimEnd(), ""];
+const chWord = page.chavrusaHighlight?.trim() ?? "";
+const chAt = chWord ? chTitleText.toLowerCase().indexOf(chWord.toLowerCase()) : -1;
+const chTitle =
+	chAt < 0
+		? [chTitleText, "", ""]
+		: [chTitleText.slice(0, chAt), chTitleText.slice(chAt, chAt + chWord.length), chTitleText.slice(chAt + chWord.length)];
+const chEvening = (page.chavrusaEvening ?? []).filter((e) => e?.label?.trim());
 
 const schedule = sortedSchedule(page);
 // "Summer Kollel" in the day's heading gets the site's yellow highlight.
@@ -306,45 +311,77 @@ const email = page.contactEmail?.trim();
 			)}
 		</section>
 
-		{/* ── Learn with a bachur: community chavrusas ─────────────────── */}
+		{/* ── Learn with a bachur: the flyer as a section ─────────────── */}
 		{page.chavrusaTitle && (
-			<section id="chavrusa-section" class="skc container-page">
+			<section id="chavrusa-section" class="skc">
 				{page.chavrusaPhoto && (
-					<figure class="skc-photo" data-reveal="right">
-						<img
-							src={small(page.chavrusaPhoto)}
-							srcset={page.chavrusaPhoto.startsWith("/summer-kollel/photos/") ? `${small(page.chavrusaPhoto)} 900w, ${page.chavrusaPhoto} 1800w` : undefined}
-							sizes="(min-width: 900px) 46vw, 92vw"
-							alt="A Summer Kollel bachur learning with a father and his son"
-							loading="lazy"
-						/>
-					</figure>
+					<img class="skc-bg" src={small(page.chavrusaPhoto)} alt="" loading="lazy" aria-hidden="true" />
 				)}
-				<div class="skc-body" data-reveal="up" data-reveal-delay="120">
-					<p class="skc-kicker">For the community</p>
-					<h2 class="skc-title">
-						{chTitle[0]}{chTitle[1] && <Highlight duration={1400} delay={300}>{chTitle[1]}</Highlight>}{chTitle[2]}
-					</h2>
-					{page.chavrusaText && <p class="skc-text">{page.chavrusaText}</p>}
-					{chSlots.length > 0 && (
-						<ul class="skc-slots">
-							{chSlots.map((s) => (
-								<li class="skc-slot">
-									<span class="skc-time">{s.time}</span>
-									{s.days && <span class="skc-days">{s.days}</span>}
-									{s.who && <span class="skc-who">{s.who}</span>}
-								</li>
-							))}
-						</ul>
-					)}
-					{page.chavrusaNote && <p class="skc-note">{page.chavrusaNote}</p>}
-					<div class="skc-actions">
-						{chOpen ? (
-							<a href="#chavrusa" data-signup-open={chForm!.slug} class="skc-btn">Sign up for a chavrusa</a>
-						) : (
-							page.chavrusaClosedNote && <p class="skc-closed">{page.chavrusaClosedNote}</p>
+				<div class="skc-inner container-page">
+					<header class="skc-head" data-reveal="up">
+						<p class="skc-kicker">For the community</p>
+						<h2 class="skc-title">
+							{chTitle[0]}{chTitle[1] && <span class="skc-gold">{chTitle[1]}</span>}{chTitle[2]}
+						</h2>
+						{page.chavrusaText && <p class="skc-tag">{page.chavrusaText}</p>}
+					</header>
+
+					<div class="skc-cards">
+						{/* 1. The chavrusa: dates, times, sign-up */}
+						<div class="skc-card skc-card--main" data-reveal="up">
+							{page.dates && <p class="skc-dates">{page.dates}</p>}
+							{page.chavrusaLead && <h3 class="skc-lead">{page.chavrusaLead}</h3>}
+							{page.chavrusaWho && <p class="skc-who">{page.chavrusaWho}</p>}
+							{chSlots.length > 0 && (
+								<ul class="skc-slots">
+									{chSlots.map((s) => (
+										<li class="skc-slot">
+											<span class="skc-time">{s.time}</span>
+											{s.days && <span class="skc-days">({s.days})</span>}
+											{s.who && <span class="skc-slot-who">{s.who}</span>}
+										</li>
+									))}
+								</ul>
+							)}
+							{chOpen ? (
+								<a href="#chavrusa" data-signup-open={chForm!.slug} class="skc-btn">Sign up for a chavrusa</a>
+							) : (
+								page.chavrusaClosedNote && <p class="skc-closed">{page.chavrusaClosedNote}</p>
+							)}
+							{page.chavrusaContact && <p class="skc-contact">{page.chavrusaContact}</p>}
+						</div>
+
+						{/* 2. The Shiur Machshava with the Rosh Kollel */}
+						{page.chavrusaShiurTitle && (
+							<div class="skc-card skc-card--shiur" data-reveal="up" data-reveal-delay="120">
+								<h3 class="skc-shiur-title">{page.chavrusaShiurTitle}</h3>
+								{page.chavrusaShiurText && <p class="skc-shiur-time">{page.chavrusaShiurText}</p>}
+								<div class="skc-rk">
+									{page.roshKollelPhoto && <img src={page.roshKollelPhoto} alt="" loading="lazy" class="skc-rk-photo" />}
+									<p class="skc-rk-name">
+										<span class="skc-rk-with">With</span>
+										{page.roshKollelName}
+										<span class="skc-rk-role">Rosh Kollel</span>
+									</p>
+								</div>
+							</div>
 						)}
-						{page.chavrusaContact && <p class="skc-contact">{page.chavrusaContact}</p>}
+
+						{/* 3. The evening schedule */}
+						{chEvening.length > 0 && (
+							<div class="skc-card skc-card--evening" data-reveal="up" data-reveal-delay="240">
+								<h3 class="skc-eve-title">Evening schedule</h3>
+								<ul class="skc-eve">
+									{chEvening.map((e) => (
+										<li>
+											<span class="skc-eve-label">{e.label}</span>
+											<span class="skc-eve-dots" aria-hidden="true"></span>
+											<span class="skc-eve-time">{e.time}</span>
+										</li>
+									))}
+								</ul>
+							</div>
+						)}
 					</div>
 				</div>
 			</section>
@@ -1064,71 +1101,108 @@ const email = page.contactEmail?.trim();
 	/* ── Life: an endless strip of photos ───────────────────────── */
 	/* Two identical halves; the script slides the track and wraps it by one
 	   half, so the loop has no seam. */
-	/* Learn with a bachur: the photo with a sky block behind it (as the Rosh
-	   Kollel card), the times side by side in one split panel (as the flyer). */
+	/* Learn with a bachur, built from its flyer: navy over a learning photo,
+	   "LEARN" in yellow, then three cards: the chavrusa (white), the Shiur
+	   Machshava with Rabbi Stohl (sky), and the yellow evening schedule. */
 	.skc {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		background: linear-gradient(180deg, #1f4f8f 0%, var(--color-navy-700) 70%);
+		color: #fff;
 		padding-block: var(--sk-pad);
+	}
+	.skc-bg {
+		position: absolute;
+		inset: 0 0 auto;
+		width: 100%;
+		height: 30rem;
+		object-fit: cover;
+		object-position: 60% 40%;
+		opacity: 0.32;
+		z-index: -1;
+		mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+	}
+	.skc-inner {
 		display: grid;
 		gap: 2.5rem;
-		align-items: center;
 	}
-	.skc-photo {
-		position: relative;
-		margin: 0 0.9rem 0.9rem 0;
-	}
-	.skc-photo::before {
-		content: "";
-		position: absolute;
-		inset: 0.9rem -0.9rem -0.9rem 0.9rem;
-		border-radius: 0.5rem;
-		background: var(--sk-sky);
-	}
-	.skc-photo img {
-		position: relative;
-		display: block;
-		width: 100%;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
-		object-position: 60% 50%;
-		border-radius: 0.5rem;
-	}
-	.skc-body {
+	.skc-head {
 		display: grid;
-		gap: 1rem;
-		max-width: 36rem;
+		gap: 0.6rem;
+		justify-items: center;
+		text-align: center;
 	}
 	.skc-kicker {
 		font-size: 0.8rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--sk-sky-deep);
+		color: var(--sk-sky-light);
 	}
 	.skc-title {
 		font-family: var(--font-display);
 		font-weight: 500;
 		text-transform: uppercase;
-		line-height: 1.05;
-		color: var(--color-navy-700);
+		line-height: 1.02;
 		font-size: var(--sk-h2);
+		max-width: 22ch;
+		text-wrap: balance;
 	}
-	.skc-text {
-		font-size: 1.12rem;
-		line-height: 1.55;
+	.skc-gold {
+		color: var(--sk-yellow);
+	}
+	.skc-tag {
+		font-style: italic;
+		font-weight: 600;
+		font-size: 1.15rem;
+		color: rgb(255 255 255 / 0.9);
+	}
+	.skc-cards {
+		display: grid;
+		gap: 1.25rem;
+		align-items: stretch;
+	}
+	.skc-card {
+		border-radius: 0.6rem;
+		padding: 1.5rem;
+		display: grid;
+		align-content: start;
+		gap: 0.75rem;
+	}
+	/* 1. the chavrusa */
+	.skc-card--main {
+		background: #fff;
+		color: var(--color-navy-700);
+	}
+	.skc-dates {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: 1.35rem;
+		color: var(--sk-sky-deep);
+	}
+	.skc-lead {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: 1.6rem;
+		line-height: 1.05;
+	}
+	.skc-who {
 		color: var(--color-navy-600);
 	}
 	.skc-slots {
-		margin-top: 0.5rem;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-		border-radius: 0.5rem;
+		grid-template-columns: 1fr 1fr;
+		border-radius: 0.4rem;
 		background: var(--sk-sky-pale);
-		overflow: hidden;
 	}
 	.skc-slot {
 		display: grid;
-		gap: 0.15rem;
-		padding: 1rem 1.25rem;
+		gap: 0.1rem;
+		padding: 0.85rem 1rem;
+		text-align: center;
 	}
 	.skc-slot + .skc-slot {
 		border-left: 2px solid #fff;
@@ -1136,38 +1210,20 @@ const email = page.contactEmail?.trim();
 	.skc-time {
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 1.5rem;
-		line-height: 1.1;
-		color: var(--color-navy-700);
+		font-size: 1.3rem;
 		white-space: nowrap;
 	}
 	.skc-days {
 		font-weight: 700;
+		font-size: 0.92rem;
 		color: var(--sk-sky-deep);
 	}
-	.skc-who {
+	.skc-slot-who {
+		font-size: 0.85rem;
 		color: var(--color-navy-600);
-		font-size: 0.95rem;
-	}
-	.skc-note {
-		color: var(--color-navy-600);
-		font-size: 0.95rem;
-	}
-	.skc-actions {
-		margin-top: 0.4rem;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 1.25rem;
-	}
-	.skc-closed {
-		padding: 0.45rem 0.9rem;
-		border-radius: 999px;
-		border: 1.5px dashed var(--sk-sky-deep);
-		color: var(--color-navy-700);
-		font-weight: 700;
 	}
 	.skc-btn {
+		justify-self: start;
 		padding: 0.6rem 1.1rem;
 		border-radius: 0.125rem;
 		background: var(--sk-yellow);
@@ -1179,20 +1235,124 @@ const email = page.contactEmail?.trim();
 	.skc-btn:hover {
 		background: var(--sk-yellow-hover);
 	}
-	.skc-contact {
-		color: var(--color-navy-600);
+	.skc-closed {
+		justify-self: start;
+		padding: 0.5rem 0.9rem;
+		border-radius: 0.4rem;
+		border: 1.5px dashed var(--sk-sky-deep);
+		font-weight: 700;
 		font-size: 0.95rem;
 	}
-	@media (min-width: 900px) {
-		.skc {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			gap: 4rem;
+	.skc-contact {
+		text-wrap: balance;
+		font-size: 0.92rem;
+		color: var(--color-navy-600);
+	}
+	/* 2. the Shiur Machshava */
+	.skc-card--shiur {
+		position: relative;
+		overflow: hidden;
+		background: linear-gradient(160deg, var(--sk-sky) 0%, var(--sk-sky-deep) 100%);
+		padding-bottom: 0;
+		grid-template-rows: auto auto 1fr;
+	}
+	.skc-shiur-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: 1.6rem;
+		line-height: 1.05;
+		color: var(--sk-yellow);
+	}
+	.skc-shiur-time {
+		font-weight: 600;
+		font-size: 1.05rem;
+	}
+	.skc-rk {
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		min-height: 13rem;
+	}
+	.skc-rk-photo {
+		position: absolute;
+		right: -0.5rem;
+		bottom: 0;
+		height: 100%;
+		max-height: 15rem;
+		width: auto;
+	}
+	.skc-rk-name {
+		position: relative;
+		display: grid;
+		max-width: 52%;
+		margin-bottom: 1.25rem;
+		font-weight: 700;
+		font-size: 1.1rem;
+		text-shadow: 0 1px 3px rgb(7 23 58 / 0.45);
+	}
+	.skc-rk-with {
+		font-weight: 600;
+		font-style: italic;
+		font-size: 0.9rem;
+		opacity: 0.9;
+	}
+	.skc-rk-role {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		color: var(--sk-yellow);
+		font-size: 1.15rem;
+	}
+	/* 3. the evening schedule */
+	.skc-card--evening {
+		background: var(--sk-yellow);
+		color: var(--sk-navy);
+	}
+	.skc-eve-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: 1.6rem;
+		line-height: 1.05;
+	}
+	.skc-eve {
+		display: grid;
+		gap: 0.7rem;
+		margin-top: 0.25rem;
+	}
+	.skc-eve li {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		font-size: 1.02rem;
+	}
+	.skc-eve-label {
+		font-weight: 700;
+	}
+	.skc-eve-dots {
+		flex: 1;
+		border-bottom: 2px dotted rgb(7 23 58 / 0.45);
+		transform: translateY(-0.25em);
+	}
+	.skc-eve-time {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	@media (min-width: 768px) {
+		.skc-cards {
+			grid-template-columns: 1fr 1fr;
+		}
+		.skc-card--main {
+			grid-column: 1 / -1;
 		}
 	}
-	@media (max-width: 420px) {
-		.skc-slot + .skc-slot {
-			border-left: 0;
-			border-top: 2px solid #fff;
+	@media (min-width: 1100px) {
+		.skc-cards {
+			grid-template-columns: 1.25fr 1fr 1fr;
+		}
+		.skc-card--main {
+			grid-column: auto;
 		}
 	}
 	.skl {

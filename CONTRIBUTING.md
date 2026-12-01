@@ -537,11 +537,14 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `roshKollelName` / `roshKollelRoles` / `roshKollelPhoto` | Text | Shown as a card beside "We're back". Roles one per line; the first line ("Rosh Kollel, …") is replaced by the card's own "Rosh Kollel" label, the rest are listed. |
 | `shabbosTitle` / `shabbosText` | Text | The yellow Shabbos card under "what's included". `shabbosPhoto` exists but isn't shown. |
 | `contactEmail` | Text | "Questions?" line at the end. |
-| `chavrusaTitle` / `chavrusaText` | Text | The "Learn with a Summer Kollel bachur" section for the community. No title = no section. |
-| `chavrusaSlots` | Array | Its learning times: `[{ "time", "days", "who" }]`, e.g. `{ "time": "8:20 – 9:20 PM", "days": "Sun – Thurs", "who": "For everyone" }`. |
-| `chavrusaNote` / `chavrusaContact` | Text | A line under the times, and the "for more info" line. |
+| `chavrusaTitle` / `chavrusaHighlight` / `chavrusaText` | Text | The community chavrusa section, built from its flyer: the heading ("Come learn with the RCK Summer Kollel"), the word in it shown yellow ("learn"), and the line under it ("Just one hour can change your day!"). No title = no section. |
+| `chavrusaLead` / `chavrusaWho` | Text | The white card: "Let us set you up with a chavrusa!" and who it's for. The card also shows `dates`. |
+| `chavrusaShiurTitle` / `chavrusaShiurText` | Text | The blue card: "Join a Shiur Machshava" and its time. It shows the Rosh Kollel's name and `roshKollelPhoto`. |
+| `chavrusaEvening` | Array | The yellow "Evening schedule" card: `[{ "time", "label" }]` in order, e.g. `{ "time": "7:40 PM", "label": "Mincha" }`. |
+| `chavrusaSlots` | Array | The two learning times in the white card: `[{ "time", "days" }]`, e.g. `{ "time": "8:20 – 9:20 PM", "days": "Sun – Thurs" }` (`who` optional). |
+| `chavrusaContact` | Text | The "for more info" line. (`chavrusaNote` is no longer shown.) |
 | `chavrusaClosedNote` | Text | Shown instead of the Sign up button while the form is off. |
-| `chavrusaPhoto` | Text | The photo beside it (a site path or Wix URL). |
+| `chavrusaPhoto` | Text | The photo behind the heading (a site path or Wix URL). |
 | `chavrusaSlug` / `chavrusaFlyer` | Text | The `SignupForms` row (`summer-kollel-chavrusa`) and the flyer shown beside it. **To open sign-up, switch that form's `isOpen` on.** |
 | `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
 | `bannerText` | Text | The sky-blue strip (white words) on the home and Learn pages; it scrolls in an endless loop. |

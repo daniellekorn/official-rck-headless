@@ -159,9 +159,18 @@ Everywhere else, the picture included, keeps normal page scrolling.
 
 Yosef didn't love the video as the header. It is now the still "Full Beis Medrish.jpg" from the Summer Kollel folder (16320×7532): a bright, full beis medrash with bachurim, community and kids. Desktop gets the whole frame at 2400 wide; phones get a 5:6 crop from the middle-right tables (`lab/hero-photo.py`). It keeps the parallax plane and a very slow 28 s push in and out (off for reduced motion). The hero videos are deleted.
 
-### Eleventh round (Yosef): the chavrusa section, redone
+### Eleventh round (Yosef): the chavrusa section, redone (superseded by the twelfth round)
 
 Yosef: it "could look better, match better and flow better". Now white like its neighbours. On the left, `kids-chavrusa.jpg` (a bachur learning with a father and son) with a sky block offset behind it, as the Rosh Kollel card. On the right: the kicker; the heading with the site's yellow highlight on its last word ("bachur"); the text; both times side by side in one pale-sky split panel, as the flyer sets them; the Shiur Machshava line; then the button (or the closed note) and the contact on one row. New CMS field `chavrusaPhoto`.
+
+### Twelfth round (Yosef): the chavrusa section from its flyer
+
+Yosef wanted the section to carry the flyer's schedule and information. It is now the flyer as a section. A navy band, with the chavrusa photo faded in behind the heading: "Come LEARN with the RCK Summer Kollel" ("learn" yellow, as on the flyer) and "Just one hour can change your day!". Then three cards, as the flyer's panels:
+- **White:** dates, "Let us set you up with a chavrusa!", "For men, teenagers and kids", both times split side by side, the sign-up button (or closed note), and Rabbi Bernstein's contact.
+- **Sky:** "Join a Shiur Machshava", 7:55 PM every night between Mincha & Maariv, with Rabbi Stohl's cut-out photo and "Rosh Kollel".
+- **Yellow:** "Evening schedule" with dotted leaders: Mincha 7:40, Shiur Machshava 7:55, Maariv 8:05, Chavrusa learning 8:20, Maariv 9:20.
+
+Three across on wide screens, the white card full-width over the other two on tablets, stacked on phones. New CMS fields: `chavrusaHighlight`, `chavrusaLead`, `chavrusaWho`, `chavrusaShiurTitle`, `chavrusaShiurText`, `chavrusaEvening`. This supersedes the eleventh round's layout (white, photo beside the text).
 
 ## Questions and Answers
 

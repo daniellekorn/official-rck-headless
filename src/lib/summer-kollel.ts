@@ -70,6 +70,12 @@ export interface SummerKollelPage {
 	chavrusaSlug?: string;
 	chavrusaFlyer?: string;
 	chavrusaPhoto?: string;
+	chavrusaHighlight?: string;
+	chavrusaLead?: string;
+	chavrusaWho?: string;
+	chavrusaShiurTitle?: string;
+	chavrusaShiurText?: string;
+	chavrusaEvening?: { time: string; label: string }[];
 	flyerImage?: string;
 	bannerText?: string;
 	bannerOnHome?: boolean;
