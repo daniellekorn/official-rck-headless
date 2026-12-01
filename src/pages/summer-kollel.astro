@@ -1158,7 +1158,9 @@ const email = page.contactEmail?.trim();
 	}
 	/* 1. the chavrusa */
 	.skc-card--main {
-		background: #fff;
+		background: rgb(255 255 255 / 0.86);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
 		color: var(--color-navy-700);
 	}
 	.skc-lead {
@@ -1175,7 +1177,7 @@ const email = page.contactEmail?.trim();
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		border-radius: 0.4rem;
-		background: var(--sk-sky-pale);
+		background: rgb(217 239 251 / 0.85);
 	}
 	.skc-slot {
 		display: grid;
