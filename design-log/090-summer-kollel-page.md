@@ -132,7 +132,7 @@ Yosef: "the entire page is a mess… too many images… the words all over the p
 
 - **Day section colors:**
   - The background goes from white (8:00) through pale and flyer sky blue to navy (21:30), blues only. The text turns white once it's dark.
-  - "Summer Kollel" in the heading uses the site's offset `Highlight`, in solid flyer yellow. The default translucent wash turned lime over light blue. Until sunset its words are navy on the bar. As the sky goes deep blue (`--skd-dark`, 0 → 1 over a short band of background brightness), the bar fades out and the words turn yellow, so the in-between moment is brief and never khaki.
+  - "Summer Kollel" in the heading uses the site's offset `Highlight` in its default color, the same as "Year 2!" (Yosef). It was briefly solid flyer yellow, because the translucent wash tints toward lime over light blue. Until sunset its words are navy on the bar. As the sky goes deep blue (`--skd-dark`, 0 → 1 over a short band of background brightness), the bar fades out and the words turn yellow, so the in-between moment is brief and never khaki.
   - The arrows are yellow with navy chevrons; the arc track follows the text color.
 - The heading lines up with the arc's left edge, over the centred arc + picture, with more space below it.
 
