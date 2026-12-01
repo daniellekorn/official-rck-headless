@@ -1,0 +1,1093 @@
+---
+/**
+ * An event's flyer with its sign-up panel — design-log #089.
+ *
+ * Used as the whole of /events/<slug> (the link that gets shared), and inside
+ * a full-screen layer on /events when someone taps "Sign up" on the card.
+ * The questions come from the event's `SignupForms` row, so the panel builds
+ * itself; see QUESTION_TYPES in ../lib/event-signup for what it can ask.
+ *
+ * - Phones: the flyer fills the page and the panel is a sheet over its lower
+ *   part. The sheet minimizes to a bar naming the event; what was typed stays
+ *   (kept in localStorage per event until the sign-up is sent).
+ * - Computers: flyer on the left, panel on the right.
+ * - English/Hebrew: the same flip button and turn as a two-language flyer.
+ * - Priced choices can be paid right in the panel through Nedarim Plus's card
+ *   box (the same one /donate uses, #042), or left to pay at the event.
+ */
+import Flyer from "./Flyer.astro";
+import FlyerFlip from "./FlyerFlip.astro";
+import FlipToggle from "./FlipToggle.astro";
+import { scaleFlyerImage } from "../lib/wix-media";
+import { isBilingual, type Flyer as FlyerRow } from "../lib/flyers";
+import { MAX_PEOPLE_DEFAULT, type SignupForm } from "../lib/event-signup";
+import type { DonateConfig } from "../lib/donate";
+
+interface Props {
+	form: SignupForm;
+	flyer: FlyerRow & { expired?: boolean };
+	payment: DonateConfig | null;
+	/** Sign-ups are closed: the flyer still shows, with a note instead of the form. */
+	closed?: boolean;
+}
+
+const { form, flyer, payment, closed = false } = Astro.props;
+const slug = form.slug;
+const paid = form.questions.some((q) => q.options?.some((o) => (o.price ?? 0) > 0));
+const mosad = payment?.mosadId?.trim();
+const apiValid = payment?.apiValid?.trim();
+const cardReady = paid && Boolean(mosad && apiValid);
+const bilingual = isBilingual(flyer);
+// The page behind takes on the flyer's own colors, blurred (like #085's frames).
+const backdrop = scaleFlyerImage(flyer.imageUrl, 48);
+
+const clientConfig = JSON.stringify({
+	slug,
+	name: form.title,
+	nameHebrew: form.titleHebrew ?? "",
+	questions: form.questions,
+	// Optional per-form wording, e.g. "Apply" for an application (#090).
+	words: {
+		en: { kicker: form.submitLabel, barStart: form.submitLabel, submitFree: form.submitLabel, doneTitle: form.doneTitle },
+		he: { kicker: form.submitLabelHebrew, barStart: form.submitLabelHebrew, submitFree: form.submitLabelHebrew, doneTitle: form.doneTitleHebrew },
+	},
+});
+
+const field =
+	"mt-1 w-full rounded-sm border border-navy-200 bg-white px-3 py-2.5 text-[16px] text-navy-700 placeholder-navy-300 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-200";
+const label = "block text-sm font-medium text-navy-600";
+const he = (en: string, heb?: string) => ({ "data-en": en, "data-he": heb || en });
+const inputType = { name: "text", phone: "tel", email: "email", text: "text", number: "number", date: "date" } as const;
+const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<string, string>;
+---
+
+<div
+	class="su"
+	data-signup
+	data-config={clientConfig}
+	data-mosad={cardReady ? mosad : undefined}
+	data-apivalid={cardReady ? apiValid : undefined}
+	data-closed={closed ? "true" : undefined}
+	data-bilingual
+	data-flyer-id={flyer._id}
+	data-view="english"
+>
+	{backdrop && <img src={backdrop} alt="" aria-hidden="true" class="su-backdrop" />}
+	<div class="su-grid container-page">
+		<div class="su-flyer">
+			<div class="su-flyer-card">
+				{bilingual ? (
+					<FlyerFlip imageUrl={flyer.imageUrl!} imageUrlHebrew={flyer.imageUrlHebrew!} title={flyer.title} titleHebrew={flyer.titleHebrew} />
+				) : (
+					<Flyer imageUrl={flyer.imageUrl} pdfUrl={flyer.pdfUrl} title={flyer.title} eager />
+				)}
+			</div>
+			<p class="mt-3 text-center text-sm text-navy-400 lg:hidden" data-t="zoomHint">Tap the flyer to see it full size</p>
+		</div>
+
+		<section class="su-sheet" aria-labelledby={`su-title-${slug}`}>
+			{/* Same button and turn as a two-language flyer (#084); it stays put while the panel turns. */}
+			<FlipToggle />
+			<div class="su-flip">
+				<header class="su-head">
+					<button type="button" class="su-grab lg:hidden" data-su-minimize aria-label="Minimize the sign-up form">
+						<span></span>
+					</button>
+					<div class="flex items-start justify-between gap-3" style="padding-right: 6.5rem;">
+						<div class="min-w-0">
+							<p class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-600" data-t="kicker">Sign up</p>
+							<h2 id={`su-title-${slug}`} class="font-display text-xl font-medium text-navy-700 leading-tight" {...he(form.title, form.titleHebrew)}>
+								{form.title}
+							</h2>
+						</div>
+						<button type="button" class="su-icon shrink-0 lg:hidden" data-su-minimize aria-label="Minimize the sign-up form">
+							<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+						</button>
+					</div>
+				</header>
+
+				<div class="su-body">
+					{closed ? (
+						<div class="py-6">
+							<p class="font-display text-xl font-medium text-navy-700" data-t="closedTitle">Sign-ups are closed</p>
+							<p class="mt-1 text-navy-500" data-t="closed">This event isn't taking sign-ups anymore.</p>
+							<a href="/events" class="mt-4 inline-block text-sm font-medium text-navy-600 underline decoration-gold-400 underline-offset-4" data-t="seeEvents">See upcoming events</a>
+						</div>
+					) : (
+						<>
+							<form class="su-form" id={`su-form-${slug}`} data-su-form novalidate>
+								{form.questions.map((q) => {
+									const id = `su-${slug}-${q.id}`;
+									const req = q.required;
+									return (
+										<div class="su-q" data-q={q.id} data-type={q.type}>
+											{q.type === "people" ? (
+												<div class="flex items-center justify-between gap-4">
+													<span class={label} id={`${id}-l`} {...he(q.label, q.labelHebrew)}>{q.label}</span>
+													<div class="su-stepper" role="group" aria-labelledby={`${id}-l`} data-min={q.min ?? 1} data-max={q.max ?? MAX_PEOPLE_DEFAULT}>
+														<button type="button" data-su-step="-1" aria-label="One fewer">−</button>
+														<output data-su-count aria-live="polite">{q.min ?? 1}</output>
+														<button type="button" data-su-step="1" aria-label="One more">+</button>
+													</div>
+												</div>
+											) : q.type === "choice" || q.type === "multi" || q.type === "yesno" ? (
+												<fieldset>
+													<legend class={label} {...he(q.label, q.labelHebrew)}>{q.label}</legend>
+													<div class:list={["mt-1.5 gap-2", q.type === "yesno" ? "grid grid-cols-2" : "flex flex-col"]}>
+														{(q.type === "yesno"
+															? [
+																	{ value: "yes", label: "Yes", labelHebrew: "כן", price: 0 },
+																	{ value: "no", label: "No", labelHebrew: "לא", price: 0 },
+																]
+															: q.options ?? []
+														).map((o, i) => (
+															<label class:list={["su-choice", { "su-choice--compact": q.type === "yesno" }]}>
+																<input
+																	type={q.type === "multi" ? "checkbox" : "radio"}
+																	name={q.id}
+																	value={o.value}
+																	checked={q.type === "choice" && req && i === 0}
+																/>
+																<span class="flex-1" {...he(o.label, o.labelHebrew)}>{o.label}</span>
+																{q.type !== "yesno" && paid && (
+																	o.price ? (
+																		<span class="su-price">₪{o.price}<span class="font-normal text-navy-400" data-t="perPerson"> / person</span></span>
+																	) : (
+																		<span class="su-price font-normal text-navy-400" data-t="free">Free</span>
+																	)
+																)}
+															</label>
+														))}
+													</div>
+												</fieldset>
+											) : (
+												<>
+													<label class={label} for={id}>
+														<span {...he(q.label, q.labelHebrew)}>{q.label}</span>
+														{!req && <span class="font-normal text-navy-400" data-t="optional"> (optional)</span>}
+													</label>
+													{q.type === "longtext" ? (
+														<textarea class={field} id={id} name={q.id} rows="3" maxlength="2000"></textarea>
+													) : (
+														<input
+															class={field}
+															id={id}
+															name={q.id}
+															type={inputType[q.type as keyof typeof inputType] ?? "text"}
+															inputmode={q.type === "phone" ? "tel" : q.type === "number" ? "numeric" : undefined}
+															autocomplete={autocomplete[q.type] ?? "off"}
+															maxlength={q.type === "text" ? 300 : 100}
+															min={q.type === "number" ? q.min : undefined}
+															max={q.type === "number" ? q.max : undefined}
+														/>
+													)}
+												</>
+											)}
+											{q.help && <p class="mt-1 text-xs text-navy-400" {...he(q.help, q.helpHebrew)}>{q.help}</p>}
+											<p class="su-err" data-err={q.id}></p>
+										</div>
+									);
+								})}
+
+								{paid && (
+									<fieldset class="su-q" data-su-paybox>
+										<legend class={label} data-t="payQ">Payment</legend>
+										<div class="mt-1.5 grid grid-cols-2 gap-2">
+											<label class="su-choice su-choice--compact">
+												<input type="radio" name="__payment" value="card" checked={cardReady} disabled={!cardReady} />
+												<span data-t="payCard">Pay now by card</span>
+											</label>
+											<label class="su-choice su-choice--compact">
+												<input type="radio" name="__payment" value="door" checked={!cardReady} />
+												<span data-t="payDoor">Pay at the event</span>
+											</label>
+										</div>
+										{cardReady && (
+											<div class="mt-3" data-su-card>
+												<div class="overflow-hidden rounded-sm border border-navy-200 bg-white px-2 py-1">
+													<iframe
+														class="su-frame block w-full"
+														title="Secure card form (Nedarim Plus)"
+														scrolling="no"
+														style="height:0;border:0;"
+														src="about:blank"></iframe>
+													<p class="px-2 py-5 text-center text-sm text-navy-400" data-su-frame-wait data-t="cardWait">Connecting to the secure payment server…</p>
+												</div>
+												<p class="mt-1.5 text-xs text-navy-400" data-t="cardNote">Card details go straight to Nedarim Plus and never touch our site.</p>
+												<p class="mt-1.5 hidden rounded-sm bg-gold-50 px-3 py-2 text-xs text-gold-700" data-su-testmode>
+													Test mode: Nedarim Plus only works on the live site, not on this computer. Tapping the button will pretend the card went through.
+												</p>
+											</div>
+										)}
+									</fieldset>
+								)}
+
+								{form.contactNote && (
+									<p class="su-q text-sm text-navy-400" {...he(form.contactNote, form.contactNoteHebrew)}>{form.contactNote}</p>
+								)}
+
+								<input type="text" name="__company" tabindex="-1" autocomplete="off" class="su-hp" aria-hidden="true" />
+							</form>
+
+							<div class="hidden py-4 text-center" data-su-done tabindex="-1">
+								<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+									<svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+								</div>
+								<p class="mt-3 font-display text-2xl font-medium text-navy-700" data-t="doneTitle">You're signed up</p>
+								<p class="mt-1 text-navy-500" data-su-done-line></p>
+								<button type="button" class="mt-4 text-sm font-medium text-navy-500 underline decoration-gold-400 underline-offset-4" data-su-again data-t="again">Sign up someone else</button>
+							</div>
+						</>
+					)}
+					{/* Fades out the last lines while there's more to scroll. */}
+					<div class="su-fade" aria-hidden="true"></div>
+				</div>
+				{!closed && (
+					<div class="su-foot" data-su-foot>
+						<p class="su-err mb-2" data-err="__form" role="alert"></p>
+						<button type="submit" form={`su-form-${slug}`} class="su-submit" data-su-submit>Sign up</button>
+					</div>
+				)}
+			</div>
+		</section>
+	</div>
+
+	{!closed && (
+		<button type="button" class="su-bar lg:hidden" data-su-restore>
+			<span class="su-bar-text">
+				<span class="su-bar-kicker" data-su-bar-label>Sign up</span>
+				<span class="su-bar-name" {...he(form.title, form.titleHebrew)}>{form.title}</span>
+			</span>
+			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+		</button>
+	)}
+</div>
+
+<style>
+	/* The flyer's colors, blurred soft behind the whole page. z-index -1 puts
+	   it under everything (the page or the /events layer has no other
+	   background on top). Don't isolate .su: the phone sheet's z-index must
+	   reach above the footer. */
+	.su-backdrop {
+		position: fixed;
+		inset: -10%;
+		width: 120%;
+		height: 120%;
+		max-width: none;
+		z-index: -1;
+		object-fit: cover;
+		filter: blur(48px) saturate(1.3);
+		opacity: 0.6;
+		pointer-events: none;
+	}
+	.su-flyer-card {
+		border-radius: 0.375rem;
+		overflow: hidden;
+		background: #fff;
+		box-shadow: 0 24px 50px -28px rgba(7, 23, 58, 0.55);
+	}
+	/* The language turn: the panel's contents rotate; the button stays still. */
+	.su-sheet {
+		perspective: 1400px;
+		/* Keep the pinned button strip and header inside the rounded corners. */
+		overflow: hidden;
+	}
+	.su-flip {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		flex: 1;
+		transition: transform 0.3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+		backface-visibility: hidden;
+	}
+	.su-flip[data-turn="out"] {
+		transform: rotateY(90deg);
+	}
+	.su-flip[data-turn="in"] {
+		transform: rotateY(-90deg);
+		transition: none;
+	}
+	.su-sheet :global(.flip-toggle) {
+		top: 1.6rem;
+		right: 1.25rem;
+	}
+	.su-grid {
+		display: grid;
+		gap: 2rem;
+		padding-top: 1.25rem;
+		/* Room under the flyer so its bottom can scroll clear of the bar. */
+		padding-bottom: 6rem;
+	}
+	.su-flyer {
+		max-width: 34rem;
+		width: 100%;
+		margin-inline: auto;
+	}
+	.su-sheet {
+		background: #fff;
+		display: flex;
+		flex-direction: column;
+	}
+	.su-head {
+		padding: 0.75rem 1.25rem 0.75rem;
+		border-bottom: 1px solid var(--color-navy-50);
+	}
+	.su-body {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		padding: 1rem 1.25rem 1.25rem;
+		overflow-y: auto;
+		/* Let a swipe carry on to the page once the panel reaches its end,
+		   so a finger never gets stuck in it. */
+		overscroll-behavior: auto;
+	}
+	/* The sign-up button stays in view at the bottom; the questions scroll above it. */
+	.su-foot {
+		padding: 0.75rem 1.25rem 1rem;
+		border-top: 1px solid var(--color-navy-50);
+		background: #fff;
+		transition: box-shadow 0.2s;
+	}
+	.su[data-more] .su-foot {
+		box-shadow: 0 -10px 18px -12px rgba(7, 23, 58, 0.35);
+	}
+	.su-fade {
+		position: sticky;
+		bottom: -1.25rem;
+		height: 2.5rem;
+		margin: -2.5rem -1.25rem -1.25rem;
+		background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	.su[data-more] .su-fade {
+		opacity: 1;
+	}
+	.su-grab {
+		display: block;
+		width: 100%;
+		padding: 0 0 0.5rem;
+	}
+	.su-grab span {
+		display: block;
+		margin: 0 auto;
+		width: 2.5rem;
+		height: 0.3rem;
+		border-radius: 9999px;
+		background: var(--color-navy-100);
+	}
+	.su-icon {
+		display: inline-flex;
+		height: 2.25rem;
+		width: 2.25rem;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.25rem;
+		color: var(--color-navy-500);
+		background: var(--color-navy-50);
+	}
+	.su-choice {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		border: 1px solid var(--color-navy-100);
+		border-radius: 0.25rem;
+		padding: 0.7rem 0.8rem;
+		font-size: 0.9375rem;
+		line-height: 1.3;
+		color: var(--color-navy-700);
+		cursor: pointer;
+		transition: border-color 0.15s, background-color 0.15s;
+	}
+	.su-choice--compact {
+		padding: 0.6rem 0.7rem;
+		font-size: 0.875rem;
+	}
+	.su-choice:has(input:checked) {
+		border-color: var(--color-gold-500);
+		background: var(--color-gold-50);
+	}
+	.su-choice:has(input:disabled) {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	.su-choice input {
+		accent-color: var(--color-gold-600);
+		width: 1.1rem;
+		height: 1.1rem;
+		flex-shrink: 0;
+	}
+	.su-price {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.su-stepper {
+		display: inline-flex;
+		align-items: center;
+		border: 1px solid var(--color-navy-200);
+		border-radius: 0.25rem;
+		overflow: hidden;
+	}
+	.su-stepper button {
+		width: 2.75rem;
+		height: 2.75rem;
+		font-size: 1.35rem;
+		color: var(--color-navy-600);
+		background: var(--color-mist);
+	}
+	.su-stepper output {
+		min-width: 2.5rem;
+		text-align: center;
+		font-weight: 600;
+		font-size: 1.125rem;
+		color: var(--color-navy-700);
+	}
+	.su-q + .su-q {
+		margin-top: 1.1rem;
+	}
+	.su-more summary {
+		cursor: pointer;
+		text-decoration: underline;
+		text-decoration-color: var(--color-gold-400);
+		text-underline-offset: 4px;
+	}
+	.su-err {
+		margin-top: 0.25rem;
+		font-size: 0.8125rem;
+		color: #b91c1c;
+	}
+	.su-err:empty {
+		display: none;
+	}
+	.su-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+	.su-submit {
+		width: 100%;
+		border-radius: 0.25rem;
+		background: var(--color-gold-500);
+		padding: 0.9rem 1rem;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: var(--color-navy-700);
+		transition: background-color 0.15s;
+	}
+	.su-submit:hover {
+		background: var(--color-gold-400);
+	}
+	.su-submit:disabled {
+		opacity: 0.6;
+		cursor: progress;
+	}
+	.su-bar {
+		display: none;
+	}
+	.su-bar-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		text-align: start;
+		line-height: 1.2;
+	}
+	.su-bar-kicker {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-gold-600);
+	}
+	.su-bar-name {
+		margin-top: 0.15rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 1.0625rem;
+		font-weight: 600;
+	}
+	.su[data-lang="he"] .su-flip {
+		font-family: "Heebo", var(--font-sans);
+	}
+
+	/* Phones and tablets: the panel is a sheet over the flyer. */
+	@media (max-width: 1023px) {
+		.su-sheet {
+			position: fixed;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 60;
+			max-height: 72svh;
+			border-radius: 14px 14px 0 0;
+			box-shadow: 0 -16px 40px -16px rgba(7, 23, 58, 0.45);
+			transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+		.su[data-min] .su-sheet {
+			transform: translateY(calc(100% + 24px));
+		}
+		.su-bar {
+			position: fixed;
+			left: 0.75rem;
+			right: 0.75rem;
+			bottom: max(0.75rem, env(safe-area-inset-bottom));
+			z-index: 60;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			/* White with navy text (Yosef): navy disappeared against the flyer. */
+			max-width: 32rem;
+			margin-inline: auto;
+			border-radius: 0.375rem;
+			background: #fff;
+			color: var(--color-navy-700);
+			padding: 0.9rem 1.1rem;
+			font-size: 1.0625rem;
+			font-weight: 600;
+			box-shadow: 0 0 0 1px var(--color-navy-100), 0 14px 30px -8px rgba(7, 23, 58, 0.5);
+		}
+		.su[data-min] .su-bar {
+			display: flex;
+		}
+		.su-foot {
+			padding-bottom: max(1rem, env(safe-area-inset-bottom));
+		}
+	}
+
+	/* Computers: flyer left, panel right, both in view. */
+	@media (min-width: 1024px) {
+		.su-grid {
+			grid-template-columns: minmax(0, 1fr) 26rem;
+			align-items: start;
+			padding-top: 2.5rem;
+			padding-bottom: 3.5rem;
+		}
+		.su-sheet {
+			position: sticky;
+			top: 6rem;
+			border-radius: 0.375rem;
+			box-shadow: 0 0 0 1px var(--color-navy-100), 0 20px 40px -24px rgba(7, 23, 58, 0.35);
+			max-height: calc(100vh - 7.5rem);
+		}
+		/* Nothing to minimize side by side. (Scoped styles outrank lg:hidden.) */
+		.su-icon,
+		.su-grab {
+			display: none;
+		}
+		.su-sheet :global(.flip-toggle) {
+			top: 0.9rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.su-sheet,
+		.su-flip {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { setFlyerView } from "../lib/flyer-flip";
+
+	type Option = { value: string; label: string; labelHebrew?: string; price?: number };
+	type Question = { id: string; type: string; label: string; labelHebrew?: string; required?: boolean; options?: Option[]; min?: number; max?: number };
+	type Config = {
+		slug: string;
+		name: string;
+		nameHebrew: string;
+		questions: Question[];
+		words?: Record<"en" | "he", Record<string, string | undefined>>;
+	};
+	type Lang = "en" | "he";
+
+	// Words that belong to the panel itself; the event's own words come from
+	// the CMS row on data-en / data-he attributes.
+	const T: Record<Lang, Record<string, string>> = {
+		en: {
+			kicker: "Sign up",
+			zoomHint: "Tap the flyer to see it full size",
+			closedTitle: "Sign-ups are closed",
+			closed: "This event isn't taking sign-ups anymore.",
+			seeEvents: "See upcoming events",
+			perPerson: " / person",
+			free: "Free",
+			optional: " (optional)",
+			payQ: "Payment",
+			payCard: "Pay now by card",
+			payDoor: "Pay at the event",
+			cardWait: "Connecting to the secure payment server…",
+			cardNote: "Card details go straight to Nedarim Plus and never touch our site.",
+			doneTitle: "You're signed up",
+			again: "Sign up someone else",
+			barStart: "Sign up",
+			barContinue: "Continue signing up",
+			submitFree: "Sign up",
+			submitPay: "Pay ₪{n} and sign up",
+			submitDoor: "Sign up · ₪{n} at the event",
+			paying: "Processing payment…",
+			saving: "Signing you up…",
+			errName: "Enter your name.",
+			errPhone: "Enter a phone number.",
+			errEmail: "Check the email address.",
+			errRequired: "Required.",
+			errChoose: "Choose one.",
+			errNumber: "Check this number.",
+			errCardWait: "The card form is still loading. Try again in a moment.",
+			errSave: "We couldn't save your sign-up. Please try again.",
+			errSavedPaid: "Your payment went through (ref {ref}), but we couldn't save the sign-up. Please send a screenshot of this to the organizer.",
+			errDeclined: "The payment didn't go through. Check the card details and try again.",
+			onePerson: "1 person",
+			nPeople: "{n} people",
+			paidLine: " · ₪{n} paid",
+			doorLine: " · ₪{n} at the event",
+		},
+		he: {
+			kicker: "הרשמה",
+			zoomHint: "לחצו על המודעה להגדלה",
+			closedTitle: "ההרשמה נסגרה",
+			closed: "האירוע הזה כבר לא מקבל הרשמות.",
+			seeEvents: "לאירועים הקרובים",
+			perPerson: " / לאדם",
+			free: "ללא עלות",
+			optional: " (לא חובה)",
+			payQ: "תשלום",
+			payCard: "תשלום עכשיו בכרטיס",
+			payDoor: "תשלום באירוע",
+			cardWait: "מתחבר לשרת התשלום המאובטח…",
+			cardNote: "פרטי הכרטיס עוברים ישירות לנדרים פלוס ולא נשמרים אצלנו.",
+			doneTitle: "נרשמת בהצלחה",
+			again: "רישום של מישהו נוסף",
+			barStart: "הרשמה",
+			barContinue: "להמשך ההרשמה",
+			submitFree: "הרשמה",
+			submitPay: "תשלום ₪{n} והרשמה",
+			submitDoor: "הרשמה · ₪{n} באירוע",
+			paying: "מעבד תשלום…",
+			saving: "רושם…",
+			errName: "נא להזין שם.",
+			errPhone: "נא להזין מספר טלפון.",
+			errEmail: "נא לבדוק את כתובת המייל.",
+			errRequired: "שדה חובה.",
+			errChoose: "נא לבחור.",
+			errNumber: "נא לבדוק את המספר.",
+			errCardWait: "טופס הכרטיס עדיין נטען. נסו שוב בעוד רגע.",
+			errSave: "לא הצלחנו לשמור את ההרשמה. נסו שוב.",
+			errSavedPaid: "התשלום עבר (אסמכתא {ref}) אבל ההרשמה לא נשמרה. נא לשלוח צילום מסך של זה למארגנים.",
+			errDeclined: "התשלום לא עבר. בדקו את פרטי הכרטיס ונסו שוב.",
+			onePerson: "משתתף/ת אחד/ת",
+			nPeople: "{n} משתתפים",
+			paidLine: " · ₪{n} שולם",
+			doorLine: " · ₪{n} לתשלום באירוע",
+		},
+	};
+	const fmt = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+
+	/** Remembered across events on this device: name, phone, email. */
+	const ME_KEY = "rck-signup-me";
+	const store = {
+		get(key: string) {
+			try {
+				return JSON.parse(localStorage.getItem(key) ?? "null");
+			} catch {
+				return null;
+			}
+		},
+		set(key: string, value: unknown) {
+			try {
+				localStorage.setItem(key, JSON.stringify(value));
+			} catch {}
+		},
+		del(key: string) {
+			try {
+				localStorage.removeItem(key);
+			} catch {}
+		},
+	};
+
+	document.querySelectorAll<HTMLElement>("[data-signup]").forEach((root) => {
+		const cfg = JSON.parse(root.dataset.config!) as Config;
+		const draftKey = `rck-signup-draft-${cfg.slug}`;
+		const form = root.querySelector<HTMLFormElement>("[data-su-form]");
+		const closed = root.dataset.closed === "true";
+		let lang: Lang = "en";
+		let refreshForm = () => {};
+		const t = (k: string) => cfg.words?.[lang]?.[k] || T[lang][k] || cfg.words?.en?.[k] || T.en[k] || k;
+		const qEl = (id: string) => form?.querySelector<HTMLElement>(`.su-q[data-q="${id}"]`) ?? null;
+
+		// --- answers in / out of the form ---
+		const count = (q: Question) => Number(qEl(q.id)?.querySelector("[data-su-count]")?.textContent ?? 1);
+		const readAnswer = (q: Question): unknown => {
+			const el = qEl(q.id);
+			if (!el) return undefined;
+			if (q.type === "people") return count(q);
+			if (q.type === "multi") return [...el.querySelectorAll<HTMLInputElement>("input:checked")].map((i) => i.value);
+			if (q.type === "choice" || q.type === "yesno") return el.querySelector<HTMLInputElement>("input:checked")?.value ?? "";
+			return el.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")?.value.trim() ?? "";
+		};
+		const answers = () => Object.fromEntries(cfg.questions.map((q) => [q.id, readAnswer(q)]));
+		const writeAnswer = (q: Question, v: unknown) => {
+			const el = qEl(q.id);
+			if (!el || v === undefined || v === null || v === "") return;
+			if (q.type === "people") setCount(q, Number(v));
+			else if (q.type === "multi" || q.type === "choice" || q.type === "yesno") {
+				const vals = Array.isArray(v) ? v : [v];
+				el.querySelectorAll<HTMLInputElement>("input").forEach((i) => (i.checked = vals.includes(i.value)));
+			} else {
+				const input = el.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+				if (input) input.value = String(v);
+			}
+		};
+		const peopleQ = cfg.questions.find((q) => q.type === "people");
+		const people = () => (peopleQ ? count(peopleQ) : 1);
+		const amount = () => {
+			let per = 0;
+			const a = answers();
+			for (const q of cfg.questions) {
+				if (q.type !== "choice" && q.type !== "multi") continue;
+				const chosen = Array.isArray(a[q.id]) ? (a[q.id] as string[]) : [a[q.id]];
+				for (const v of chosen) per += q.options?.find((o) => o.value === v)?.price ?? 0;
+			}
+			return per * people();
+		};
+		const payment = () =>
+			amount() > 0 && form?.querySelector<HTMLInputElement>('input[name="__payment"]:checked')?.value === "card" ? "card" : "door";
+		const setCount = (q: Question, n: number) => {
+			const box = qEl(q.id)?.querySelector<HTMLElement>(".su-stepper");
+			if (!box) return;
+			const min = Number(box.dataset.min ?? 1);
+			const max = Number(box.dataset.max ?? 10);
+			box.querySelector("[data-su-count]")!.textContent = String(Math.min(max, Math.max(min, Math.trunc(n) || min)));
+		};
+
+		// --- minimize / restore (phones) ---
+		const barLabel = root.querySelector<HTMLElement>("[data-su-bar-label]");
+		const nameQ = cfg.questions.find((q) => q.type === "name");
+		const phoneQ = cfg.questions.find((q) => q.type === "phone");
+		const updateBar = () => {
+			if (!barLabel) return;
+			const started = Boolean((nameQ && readAnswer(nameQ)) || (phoneQ && readAnswer(phoneQ)));
+			barLabel.textContent = started ? t("barContinue") : t("barStart");
+		};
+		const setMin = (min: boolean) => {
+			// Leaving a field focused would keep the phone keyboard up over the flyer.
+			if (min && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+			root.toggleAttribute("data-min", min);
+			updateBar();
+		};
+		if (closed) root.querySelectorAll("[data-su-minimize]").forEach((b) => b.remove());
+		root.querySelectorAll("[data-su-minimize]").forEach((b) => b.addEventListener("click", () => setMin(true)));
+		root.querySelector("[data-su-restore]")?.addEventListener("click", () => setMin(false));
+		// Tapping the flyer while the sheet is up: get the sheet out of the way first.
+		root.querySelector(".su-flyer")?.addEventListener(
+			"click",
+			(e) => {
+				if (!closed && !root.hasAttribute("data-min") && matchMedia("(max-width: 1023px)").matches) {
+					e.preventDefault();
+					e.stopPropagation();
+					setMin(true);
+				}
+			},
+			true,
+		);
+
+		// --- language ---
+		const applyLang = () => {
+			root.dataset.lang = lang;
+			const flip = root.querySelector<HTMLElement>(".su-flip")!;
+			flip.dir = lang === "he" ? "rtl" : "ltr";
+			flip.lang = lang;
+			const bar = root.querySelector<HTMLElement>("[data-su-restore]");
+			if (bar) bar.dir = flip.dir;
+			root.querySelectorAll<HTMLElement>("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t!)));
+			root.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => (el.textContent = (lang === "he" ? el.dataset.he : el.dataset.en) ?? ""));
+			refreshForm();
+			updateBar();
+		};
+		// The flip button (FlipToggle + ../lib/flyer-flip) sets data-view on this
+		// root — and on a two-language flyer's cards with the same id, so they
+		// turn together. Turn the panel halfway, switch language, turn it back.
+		const flipEl = root.querySelector<HTMLElement>(".su-flip")!;
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+		new MutationObserver(() => {
+			const next: Lang = root.dataset.view === "hebrew" ? "he" : "en";
+			if (next === lang) return;
+			lang = next;
+			if (reduced.matches) {
+				applyLang();
+				saveDraft();
+				return;
+			}
+			flipEl.dataset.turn = "out";
+			setTimeout(() => {
+				applyLang();
+				saveDraft();
+				flipEl.dataset.turn = "in";
+				flipEl.getBoundingClientRect();
+				requestAnimationFrame(() => delete flipEl.dataset.turn);
+			}, 300);
+		}).observe(root, { attributes: true, attributeFilter: ["data-view"] });
+
+		// --- draft: everything typed survives minimizing, closing, reloading ---
+		const saveDraft = () => {
+			if (!form) return;
+			store.set(draftKey, {
+				answers: answers(),
+				payment: form.querySelector<HTMLInputElement>('input[name="__payment"]:checked')?.value,
+				lang,
+			});
+		};
+
+		if (!form) {
+			applyLang();
+			return;
+		}
+
+		// --- form ---
+		const submitBtn = root.querySelector<HTMLButtonElement>("[data-su-submit]")!;
+		const foot = root.querySelector<HTMLElement>("[data-su-foot]");
+		const payBox = form.querySelector<HTMLElement>("[data-su-paybox]");
+		const cardBox = form.querySelector<HTMLElement>("[data-su-card]");
+		const done = root.querySelector<HTMLElement>("[data-su-done]")!;
+
+		// "More below" cue: fade + shadow over the button until the end is reached.
+		const body = root.querySelector<HTMLElement>(".su-body")!;
+		const checkMore = () => root.toggleAttribute("data-more", body.scrollHeight - body.scrollTop - body.clientHeight > 8);
+		body.addEventListener("scroll", checkMore, { passive: true });
+		new ResizeObserver(checkMore).observe(body);
+		new ResizeObserver(checkMore).observe(form);
+
+		const updateSubmit = () => {
+			const n = amount();
+			submitBtn.textContent = n === 0 ? t("submitFree") : payment() === "card" ? fmt(t("submitPay"), { n }) : fmt(t("submitDoor"), { n });
+			payBox?.classList.toggle("hidden", n === 0);
+			cardBox?.classList.toggle("hidden", payment() !== "card");
+			if (payment() === "card") loadFrame();
+		};
+		refreshForm = updateSubmit;
+
+		form.querySelectorAll<HTMLButtonElement>("[data-su-step]").forEach((b) =>
+			b.addEventListener("click", () => {
+				const q = cfg.questions.find((x) => x.id === b.closest<HTMLElement>(".su-q")!.dataset.q)!;
+				setCount(q, count(q) + Number(b.dataset.suStep));
+				saveDraft();
+				updateSubmit();
+			}),
+		);
+		const restoreDraft = () => {
+			const d = store.get(draftKey);
+			const me = store.get(ME_KEY) ?? {};
+			for (const q of cfg.questions) {
+				const remembered = q.type === "name" ? me.name : q.type === "phone" ? me.phone : q.type === "email" ? me.email : undefined;
+				writeAnswer(q, d?.answers?.[q.id] ?? remembered);
+			}
+			const pay = d?.payment && form.querySelector<HTMLInputElement>(`input[name="__payment"][value="${d.payment}"]:not(:disabled)`);
+			if (pay) pay.checked = true;
+			if (d?.lang === "he") {
+				lang = "he";
+				setFlyerView("hebrew", root.dataset.flyerId);
+			}
+		};
+		form.addEventListener("input", (e) => {
+			const q = (e.target as Element).closest<HTMLElement>(".su-q")?.dataset.q;
+			if (q) setErr(q, "");
+			setErr("__form", "");
+			saveDraft();
+			updateSubmit();
+			updateBar();
+		});
+
+		// --- errors ---
+		const setErr = (key: string, msg: string) => {
+			const p = root.querySelector<HTMLElement>(`[data-err="${key}"]`);
+			if (p) p.textContent = msg;
+		};
+		const clearErr = () => root.querySelectorAll<HTMLElement>("[data-err]").forEach((p) => (p.textContent = ""));
+		const validate = (): boolean => {
+			let firstBad: HTMLElement | null = null;
+			for (const q of cfg.questions) {
+				const v = readAnswer(q);
+				let msg = "";
+				if (q.type === "name" && String(v).length < 2) msg = t("errName");
+				else if (q.type === "phone" && String(v).replace(/\D/g, "").length < 7) msg = t("errPhone");
+				else if (q.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) msg = t("errEmail");
+				else if (q.type === "number" && v !== "" && !Number.isFinite(Number(v))) msg = t("errNumber");
+				else if (q.required && (v === "" || (Array.isArray(v) && !v.length)))
+					msg = ["choice", "multi", "yesno"].includes(q.type) ? t("errChoose") : t("errRequired");
+				if (msg) {
+					setErr(q.id, msg);
+					firstBad ??= qEl(q.id);
+				}
+			}
+			firstBad?.scrollIntoView({ behavior: "smooth", block: "center" });
+			return !firstBad;
+		};
+
+		// --- Nedarim Plus card box (same protocol as /donate, #042) ---
+		const frame = root.querySelector<HTMLIFrameElement>(".su-frame");
+		let frameReady = false;
+		let testMode = false;
+		let pending: ((v: { ok: boolean; ref?: string; message?: string }) => void) | null = null;
+		function loadFrame() {
+			// Wait until the panel is on screen (on /events it starts in a hidden layer).
+			if (!frame || frame.src !== "about:blank" || root.closest("[hidden]")) return;
+			frame.addEventListener("load", () => frame.contentWindow?.postMessage({ Name: "GetHeight" }, "*"));
+			frame.src = `https://matara.pro/nedarimplus/iframe?language=${lang === "he" ? "he" : "en"}&Picture=Hide`;
+			// Nedarim Plus ignores payments sent from this computer — on the dev
+			// server, say so and pretend payments succeed so the flow can be
+			// tried. Nothing is ever charged from here.
+			if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+				testMode = true;
+				root.querySelector("[data-su-testmode]")?.classList.remove("hidden");
+			}
+		}
+		window.addEventListener("message", (e: MessageEvent) => {
+			if (!frame || e.source !== frame.contentWindow) return;
+			let host = "";
+			try {
+				host = new URL(e.origin).hostname;
+			} catch {
+				return;
+			}
+			if (host !== "matara.pro" && !host.endsWith(".matara.pro")) return;
+			const { Name, Value } = (e.data ?? {}) as { Name?: string; Value?: any };
+			if (Name === "Height") {
+				frame.style.height = `${Number.parseInt(Value, 10) + 15}px`;
+				root.querySelector("[data-su-frame-wait]")?.classList.add("hidden");
+				frameReady = true;
+			} else if (Name === "TransactionResponse" && pending) {
+				const resolve = pending;
+				pending = null;
+				if (Value?.Status === "Error") resolve({ ok: false, message: String(Value?.Message ?? "") });
+				else resolve({ ok: true, ref: String(Value?.Confirmation ?? Value?.TransactionId ?? Value?.Shovar ?? "") });
+			}
+		});
+		const charge = (n: number, name: string, phone: string, email: string) =>
+			new Promise<{ ok: boolean; ref?: string; message?: string }>((resolve) => {
+				if (testMode) return setTimeout(() => resolve({ ok: true, ref: "TEST" }), 800);
+				pending = resolve;
+				const [first, ...rest] = name.split(/\s+/);
+				frame!.contentWindow?.postMessage(
+					{
+						Name: "FinishTransaction2",
+						Value: {
+							Mosad: root.dataset.mosad,
+							ApiValid: root.dataset.apivalid,
+							PaymentType: "Ragil",
+							Currency: "1",
+							Zeout: "",
+							FirstName: first,
+							LastName: rest.join(" "),
+							Street: "",
+							City: "",
+							Phone: phone.replace(/\D/g, ""),
+							Mail: email,
+							Amount: String(n),
+							Tashlumim: "1",
+							Groupe: "",
+							Comment: `${cfg.name} — sign-up, ${people()} ${people() === 1 ? "person" : "people"}`,
+							Param1: cfg.slug,
+							Param2: "",
+							ForceUpdateMatching: "",
+							CallBack: "",
+							CallBackMailError: "",
+							Tokef: "",
+						},
+					},
+					"*",
+				);
+			});
+
+		// --- submit ---
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			clearErr();
+			if (!validate()) return;
+
+			const a = answers();
+			const name = String(nameQ ? a[nameQ.id] : "");
+			const phone = String(phoneQ ? a[phoneQ.id] : "");
+			const emailQ = cfg.questions.find((q) => q.type === "email");
+			const email = String(emailQ ? a[emailQ.id] ?? "" : "");
+			const n = amount();
+			const pay = payment();
+			if (pay === "card" && !frameReady && !testMode) return setErr("__form", t("errCardWait"));
+
+			submitBtn.disabled = true;
+			try {
+				let ref = "";
+				if (pay === "card") {
+					submitBtn.textContent = t("paying");
+					const result = await charge(n, name, phone, email);
+					if (!result.ok) {
+						setErr("__form", result.message && !/[֐-׿]/.test(result.message) ? result.message : t("errDeclined"));
+						return;
+					}
+					ref = result.ref ?? "";
+				}
+				submitBtn.textContent = t("saving");
+				const res = await fetch("/api/signup", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						slug: cfg.slug,
+						language: lang,
+						answers: a,
+						payment: pay,
+						paymentRef: ref,
+						company: (form.elements.namedItem("__company") as HTMLInputElement)?.value ?? "",
+					}),
+				});
+				const json = await res.json().catch(() => ({}));
+				if (!res.ok || !json.ok) {
+					if (json?.fields) for (const [k, m] of Object.entries(json.fields)) setErr(k, String(m));
+					setErr("__form", pay === "card" ? fmt(t("errSavedPaid"), { ref }) : json?.error || t("errSave"));
+					return;
+				}
+
+				// Done: remember who they are for next time, drop the draft.
+				store.set(ME_KEY, { name, phone, email });
+				store.del(draftKey);
+				const p = people();
+				const who = p === 1 ? t("onePerson") : fmt(t("nPeople"), { n: p });
+				const money = n === 0 ? "" : fmt(t(pay === "card" ? "paidLine" : "doorLine"), { n });
+				// The head count only means something when the form asks for it.
+				root.querySelector("[data-su-done-line]")!.textContent =
+					`${lang === "he" ? cfg.nameHebrew || cfg.name : cfg.name}${peopleQ ? ` · ${who}` : ""}${money}`;
+				form.classList.add("hidden");
+				foot?.classList.add("hidden");
+				done.classList.remove("hidden");
+				setMin(false);
+				done.focus();
+				checkMore();
+			} catch {
+				setErr("__form", t("errSave"));
+			} finally {
+				submitBtn.disabled = false;
+				updateSubmit();
+			}
+		});
+
+		root.querySelector("[data-su-again]")?.addEventListener("click", () => {
+			form.reset();
+			if (peopleQ) setCount(peopleQ, peopleQ.min ?? 1);
+			done.classList.add("hidden");
+			form.classList.remove("hidden");
+			foot?.classList.remove("hidden");
+			saveDraft();
+			updateSubmit();
+			checkMore();
+		});
+
+		restoreDraft();
+		applyLang();
+		root.addEventListener("su:shown", () => {
+			setMin(false);
+			updateSubmit();
+		});
+	});
+</script>

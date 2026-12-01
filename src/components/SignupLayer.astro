@@ -1,0 +1,120 @@
+---
+/**
+ * A full-screen layer holding an event's flyer + sign-up panel (EventSignup),
+ * opened over the current page by any `[data-signup-open="<slug>"]` link
+ * (design-log #089). The address changes while it's open, so Back closes it
+ * and a copied link reopens it. /events uses /events/<slug>; the Summer Kollel
+ * page uses its own #apply.
+ */
+import EventSignup from "./EventSignup.astro";
+import type { SignupForm } from "../lib/event-signup";
+import type { Flyer } from "../lib/flyers";
+import type { DonateConfig } from "../lib/donate";
+
+interface Props {
+	form: SignupForm;
+	flyer: Flyer & { expired?: boolean };
+	payment: DonateConfig | null;
+	/** Text of the back button, e.g. "All events". */
+	backLabel: string;
+	/** The address shown while it's open. */
+	url: string;
+}
+
+const { form, flyer, payment, backLabel, url } = Astro.props;
+---
+
+<div
+	class="su-layer"
+	data-signup-layer={form.slug}
+	data-signup-url={url}
+	role="dialog"
+	aria-modal="true"
+	aria-label={`Sign up: ${form.title}`}
+	hidden
+>
+	<div class="su-layer-top">
+		<button type="button" data-signup-close class="inline-flex items-center gap-1.5 text-sm font-medium text-navy-600">
+			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+			{backLabel}
+		</button>
+		<button type="button" data-signup-close aria-label="Close" class="flex h-9 w-9 items-center justify-center rounded-sm bg-navy-50 text-navy-600">
+			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
+		</button>
+	</div>
+	<EventSignup form={form} flyer={flyer} payment={payment} />
+</div>
+
+<style>
+	.su-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+		overflow-y: auto;
+		background: var(--color-mist);
+	}
+	.su-layer[hidden] {
+		display: none;
+	}
+	.su-layer-top {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.75rem 1rem;
+		background: rgba(255, 255, 255, 0.96);
+		border-bottom: 1px solid var(--color-navy-50);
+	}
+</style>
+
+<script>
+	// One handler for every layer on the page (modules run once). Without JS a
+	// [data-signup-open] link just goes to its href.
+	const layers = new Map(
+		[...document.querySelectorAll<HTMLElement>("[data-signup-layer]")].map((l) => [l.dataset.signupLayer!, l]),
+	);
+	if (layers.size) {
+		const home = location.pathname + location.search;
+		const shown = (slug: string) => layers.get(slug)?.querySelector("[data-signup]")?.dispatchEvent(new Event("su:shown"));
+		const show = (slug: string | null) => {
+			layers.forEach((layer, s) => (layer.hidden = s !== slug));
+			document.documentElement.style.overflow = slug ? "hidden" : "";
+		};
+		const open = (slug: string, push: boolean) => {
+			if (push) history.pushState({ signup: slug }, "", layers.get(slug)!.dataset.signupUrl);
+			show(slug);
+			layers.get(slug)!.scrollTop = 0;
+			shown(slug);
+		};
+		const close = () => {
+			if (history.state?.signup) history.back();
+			else {
+				show(null);
+				history.replaceState(null, "", home.split("#")[0]);
+			}
+		};
+		document.addEventListener("click", (e) => {
+			const link = (e.target as Element).closest<HTMLElement>("[data-signup-open]");
+			if (link && layers.has(link.dataset.signupOpen!)) {
+				e.preventDefault();
+				open(link.dataset.signupOpen!, true);
+				return;
+			}
+			if ((e.target as Element).closest("[data-signup-close]")) close();
+		});
+		addEventListener("popstate", () => {
+			const slug = history.state?.signup ?? null;
+			show(slug);
+			if (slug) shown(slug);
+		});
+		addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && [...layers.values()].some((l) => !l.hidden) && !document.querySelector("dialog[open]")) close();
+		});
+		// A shared link that ends in the layer's own #hash opens it straight away.
+		for (const [slug, layer] of layers) {
+			if (layer.dataset.signupUrl?.startsWith("#") && location.hash === layer.dataset.signupUrl) open(slug, false);
+		}
+	}
+</script>

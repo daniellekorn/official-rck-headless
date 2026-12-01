@@ -35,6 +35,9 @@ All of these live in the Wix CMS. Edit them in the dashboard and they go live au
 | Youth programs (on /youth) | `YouthPrograms` | Add a row per program: title, description, contact rabbi, optional photo + flyer. |
 | Past events archive (on /events) | `PastEvents` | Add a row per past event: title, date, photo gallery, optional flyer + blurb. Shows newest first. |
 | Davening times (weekday + Shabbos) | *(computed)* + `DaveningTimes` | Regular minyanim, the Shabbos schedule, **and** Selichos are all calculated from zmanim/the Hebrew calendar in code (design-log #040, #041, #067) — don't enter them as rows. Use `DaveningTimes` only for other extras (special weeks, one-off notes): `dayType = Weekday` rows appear under the weekday table, `dayType = Shabbat` rows under Shabbos Day. |
+| Summer Kollel page (/summer-kollel), its schedule, quotes, and the "applications open" banners on the home and Learn pages | `SummerKollelPage` | Edit the single row. See schema below and [#090](design-log/090-summer-kollel-page.md). |
+| Sign-up form for an event (on /events/&lt;link&gt;) | `SignupForms` | One row per event: which flyer, the page link, the questions, prices. The event's card on /events gets a Sign up button. See schema below and [#089](design-log/089-event-signup-on-site.md). |
+| Who signed up | `EventSignups` | Read-only in practice — the site adds a row per sign-up. Filter by `eventTitle` and use the dashboard's Export to download a spreadsheet. |
 | Flyers (images / PDFs) | `Flyers` | Add a row per flyer. Set `category` to one of the three slugs that render — `events`, `learning`, `schedules` (see schema below; `youth` is accepted but invisible). For event flyers, set `removeAfter` so they drop off the site on their own. |
 | Torah Sheets (Parsha Bytes, Dor L'Dor, Source Sheets) | `TorahSheets` | Add a row per sheet: title, series, category/subcategory (or topic for Source Sheets), date, and either a PDF file or a Canva embed link. See schema below and [#053](design-log/053-torah-sheets-page.md). |
 | Footer address, phone, email | `ContactInfo` | Edit the single row. Leave a field empty to hide it from the footer. |
@@ -508,6 +511,75 @@ A fair question: why can't the site just *watch* a Canva folder and show whateve
 - **Auto-export needs the Canva Connect API** — an OAuth app with token refresh and async export jobs. That's real plumbing that quietly breaks, for a flyer that changes a few times a year. We looked at it (design log #031) and decided it wasn't worth it yet.
 
 So the deliberate, two-click export stays manual. The `removeAfter` date is the part of "automatic" actually worth having: set a take-down date once and old event flyers disappear on their own — that's the cleanup nobody wants to remember, so we automated *that*.
+
+#### `SummerKollelPage` — exactly **one** row
+
+Everything on `/summer-kollel` except the photos and videos built into the
+site. Read ANYONE, write ADMIN. See [#090](design-log/090-summer-kollel-page.md).
+Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
+
+| Field | Type | Notes |
+|---|---|---|
+| `year` / `yearLabel` / `dates` | Number / Text / Text | `2027`, `Year 2`, `June 16 – July 15`. |
+| `registrationOpen` | Boolean | Untick when applications close: the page says "See you next summer" with `closedNote`, and the banners disappear. |
+| `signupSlug` | Text | The `SignupForms` row's `slug` for the application (`summer-kollel`). |
+| `closedNote` | Text | Shown instead of the Apply button when closed. |
+| `heroLine1` / `heroLine2` / `heroIntro` | Text | The opening headline (line 2 is gold) and the paragraph under it. |
+| `returnTitle` / `returnText` | Text | "We're back." and the paragraph beside it. `yearLabel` shows under the title. |
+| `paidItems` | Text | Comma-separated: `Housing, Food, Tiyulim, Seforim`. |
+| `includes` | Array | `[{ "title", "text" }]`, the "what's included" items. |
+| `audience` | Text | "For bachurim, post-shana aleph and above." |
+| `schedule` | Array | The sample day: `[{ "time": "08:15", "label", "note", "photo" }]`. 24-hour times; sorted by time. Drives "A day in the kollel". |
+| `scheduleNote` | Text | Line under the day. |
+| `videoTagline` / `videoCredit` | Text | The big quote beside the testimonial video, and who said it. |
+| `testimonials` | Array | More quotes: `[{ "quote", "name", "detail" }]`. Empty quotes are skipped. |
+| `life` | Array | The "Beyond the beis medrash" strip: `[{ "photo", "caption" }]`. The first five show. |
+| `roshKollelName` / `roshKollelRoles` / `roshKollelPhoto` | Text | Shown as a card beside "We're back". Roles one per line; the first line ("Rosh Kollel, …") is replaced by the card's own "Rosh Kollel" label, the rest are listed. |
+| `shabbosTitle` / `shabbosText` | Text | The yellow Shabbos card under "what's included". `shabbosPhoto` exists but isn't shown. |
+| `contactEmail` | Text | "Questions?" line at the end. |
+| `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
+| `bannerText` | Text | The gold strip on the home and Learn pages; it scrolls in an endless loop. |
+| `bannerOnHome` / `bannerOnLearn` | Boolean | Show the strip on that page (only while `registrationOpen`). |
+
+#### `SignupForms` — one row per event that takes sign-ups
+
+Each row turns an event flyer into a sign-up page at `rckollel.com/events/<slug>`
+(the link to send out) and adds a **Sign up** button to its card on `/events`.
+The form is built from `questions`, so a new sign-up needs no code. Private
+(read/write ADMIN): the site reads it server-side. See [#089](design-log/089-event-signup-on-site.md).
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | Text | Event name, shown at the top of the form and in the sign-ups table. |
+| `titleHebrew` | Text (opt) | Hebrew name, shown when the form is flipped to Hebrew. |
+| `slug` | Text | The page link: lowercase words joined by `-`, e.g. `sourdough-workshop`. Must be unique. Changing it breaks links already sent out. |
+| `flyer` | Reference → `Flyers` | The event's flyer row. The page shows that flyer; no flyer (or a switched-off one) sends the link to /events. Leave it empty for a form another page hosts (the Summer Kollel application). |
+| `isOpen` | Boolean | Untick to close sign-ups by hand. |
+| `closesAt` | Date and time (opt) | When sign-ups close. Empty = at the end of the flyer's `removeAfter` day. |
+| `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name and phone are always asked, first unless placed. Any priced option adds a payment choice: card now (Nedarim Plus) or pay at the event. |
+| `contactNote` / `contactNoteHebrew` | Text (opt) | The "Questions? Contact…" line under the questions. |
+| `notifyEmails` | Text (opt) | Who gets an email for every sign-up, comma-separated. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment. Needs `RESEND_API_KEY` on the site (as the contact form, #014); the sender is `SIGNUP_FROM_EMAIL`, else `CONTACT_FROM_EMAIL`. |
+| `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button, the form's heading and the minimized bar instead of "Sign up", e.g. `Apply`. |
+| `doneTitle` / `doneTitleHebrew` | Text (opt) | Heading after sending instead of "You're signed up", e.g. `Application received`. |
+
+After the event the link keeps working and shows the flyer with "Sign-ups are
+closed". Delete the row (or switch off the flyer) to make the link go to /events.
+
+#### `EventSignups` — one row per sign-up (written by the site)
+
+Private (read/write ADMIN). Filter by `eventTitle` and Export for a spreadsheet.
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | Text | The person's name. |
+| `eventTitle` / `formId` | Text | Which event (`SignupForms` title and row id). |
+| `phone` / `email` | Text | From the form's `phone` / `email` questions. |
+| `people` | Number | From the `people` question; 1 if the form has none. |
+| `answers` | Text | Every other answer, one "Question? Answer" per line. |
+| `amount` | Number | Shekels due, worked out on the server from the chosen options × people. |
+| `payment` | Text | `free`, `paid by card`, or `pay at the event`. |
+| `paymentRef` | Text | Nedarim Plus's reference for a card payment. Check it in the Nedarim Plus dashboard. |
+| `language` | Text | English or Hebrew, as the form was filled in. |
 
 #### `PopupCampaigns` — one row per campaign
 

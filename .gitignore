@@ -36,3 +36,12 @@ skills/*.zip
 homepage-full.png
 homepage-*.png
 .env.local.bak
+
+# scroll-craft working files: raw footage and test renders stay local;
+# BRIEF.md, FINGERPRINTS.md and the lab scripts are kept.
+scrollcraft/builds/*/src/
+scrollcraft/builds/*/lab/*.jpg
+scrollcraft/builds/*/lab/*.png
+scrollcraft/builds/*/lab/*.wav
+scrollcraft/builds/*/lab/*.srt
+scrollcraft/builds/*/lab/wix/

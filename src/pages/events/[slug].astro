@@ -1,0 +1,37 @@
+---
+/**
+ * /events/<slug> — one event's flyer with its sign-up panel already open.
+ * This is the link that goes out on WhatsApp. The form comes from the
+ * event's `SignupForms` row (design-log #089).
+ *
+ * After the event the link keeps working: the flyer shows with "Sign-ups are
+ * closed" and a link to upcoming events. If the form row is deleted, or its
+ * flyer is switched off or deleted, the link goes to /events.
+ */
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import EventSignup from "../../components/EventSignup.astro";
+import { getSignupFormBySlug, isClosed } from "../../lib/event-signup";
+import { getFlyerById } from "../../lib/flyers";
+import { getDonateConfig } from "../../lib/donate";
+
+export const prerender = false;
+
+const form = await getSignupFormBySlug(Astro.params.slug);
+const flyer = form?.flyer ? await getFlyerById(form.flyer) : null;
+if (!form || !flyer) return Astro.redirect("/events", 302);
+
+// The dev server keeps a closed form open so the trial can be tried; add
+// ?closed there to preview the closed page.
+const closed = import.meta.env.DEV ? Astro.url.searchParams.has("closed") : isClosed(form, flyer);
+const payment = closed ? null : await getDonateConfig();
+---
+
+<Layout>
+	<Nav />
+	<main class="pt-20 sm:pt-24">
+		<EventSignup form={form} flyer={flyer} payment={payment} closed={closed} />
+	</main>
+	<Footer />
+</Layout>

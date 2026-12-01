@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Package the office's upload skill as a zip Claude Desktop can install.
+# Package one of the repo's skills as a zip Claude Desktop can install.
+#   npm run skill:pack                      → rck-website-uploads
+#   npm run skill:pack -- rck-event-signup  → that one
 #
 # The zip is named after the Version line in SKILL.md, so a copy someone
 # installed weeks ago is identifiable by filename alone. Skills are installed
@@ -11,7 +13,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-skill=skills/rck-website-uploads
+name=${1:-rck-website-uploads}
+skill=skills/$name
+[ -f "$skill/SKILL.md" ] || { echo "No skill at $skill" >&2; exit 1; }
 
 version=$(grep -m1 '^\*\*Version:\*\*' "$skill/SKILL.md" | sed 's/^\*\*Version:\*\* *//')
 if [ -z "$version" ]; then
@@ -19,14 +23,14 @@ if [ -z "$version" ]; then
 	exit 1
 fi
 
-out="rck-website-uploads-$version.zip"
+out="$name-$version.zip"
 
 cd skills
-rm -f rck-website-uploads-*.zip
+rm -f "$name"-*.zip
 # Zip root must be the skill folder itself — Claude Desktop rejects it otherwise.
-zip -rq "$out" rck-website-uploads -x '.*' -x '**/.*'
+zip -rq "$out" "$name" -x '.*' -x '**/.*'
 
 echo "skills/$out"
-if ! git -C .. diff --quiet -- "rck-website-uploads" 2>/dev/null; then
+if ! git -C .. diff --quiet -- "$name" 2>/dev/null; then
 	echo "note: skill has uncommitted changes — is the Version line current?" >&2
 fi

@@ -12,11 +12,13 @@ import { flyerLink } from "../lib/flyer-link";
 
 interface Props {
 	flyer: FlyerRow;
+	/** This event takes sign-ups on the site (#089): a Sign up button replaces the link line. */
+	signupSlug?: string;
 }
 
-const { flyer } = Astro.props;
+const { flyer, signupSlug } = Astro.props;
 const bilingual = isBilingual(flyer);
-const link = flyerLink(flyer);
+const link = signupSlug ? null : flyerLink(flyer);
 ---
 
 <div class="rounded-md overflow-hidden bg-white ring-1 ring-navy-100 shadow-sm">
@@ -64,6 +66,18 @@ const link = flyerLink(flyer);
 				</div>
 			)}
 		</>
+	)}
+	{signupSlug && (
+		<div class="px-4 pb-4">
+			<a
+				href={`/events/${signupSlug}`}
+				data-signup-open={signupSlug}
+				class="flex w-full items-center justify-center gap-2 rounded-sm bg-gold-500 px-4 py-3 text-[0.9375rem] font-semibold text-navy-700 transition-colors hover:bg-gold-400"
+			>
+				Sign up
+				<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+			</a>
+		</div>
 	)}
 </div>
 

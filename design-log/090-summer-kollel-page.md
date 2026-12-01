@@ -1,0 +1,180 @@
+# 090 — Summer Kollel page, Learn dropdown, and banners
+
+**Status:** trial — on branch `trial/event-signup` with #089, local dev only, not released
+**Date:** 2026-12-01
+**Author:** claude-session (Yosef directing)
+**Related:** #089 (on-site sign-up), #083 (pop-up), #084 (flyer flip), #085 (flyer backdrop)
+
+## Background
+
+The Summer Kollel is back for a second year. Yosef wants one permanent page with everything about it: why to come, what's included, the daily schedule, testimonials, videos and photos, and the application. The flyer is secondary. He chose a page of its own, listed under "Learn with Us" in the menu, plus a banner on the Learn and home pages while applications are open. He asked for the page to be built with the scroll-craft skill but stay in the site's styling.
+
+## Design
+
+- **`/summer-kollel`** (`src/pages/summer-kollel.astro`), built with the site's Nav, Footer, fonts and navy/gold. Sections:
+  1. Opening: the night-seder video as a silent background, the headline and intro, and a photo card. The planes move at different rates on scroll.
+  2. "We're back. Year 2" with three photos from last summer.
+  3. "All expenses paid" and what's included.
+  4. **The day:** the only pinned section.
+  5. The testimonial video, with space for a quote.
+  6. A sideways photo strip, "Beyond the beis medrash".
+  7. The Rosh Kollel.
+  8. "Applications are open" on night navy.
+
+  A fixed Apply pill shows between the opening and the close. The scroll-craft brief (grammar, feeling curve, peak) is in `scrollcraft/builds/summer-kollel/BRIEF.md`. The engine isn't used; the page's own script drives the motion.
+- **The day (signature move):**
+  - Scroll position is the clock. A large readout moves from the first schedule time to the last, and each entry's photo crossfades in.
+  - A gold arc carries a sun that becomes a moon after dusk.
+  - The section's background moves from morning cream through a warm afternoon and amber dusk to the site's navy at night. The text switches to white once the background is dark.
+  - Without JavaScript, or with reduced motion, it's a plain schedule list.
+- **Content is one CMS row**, `SummerKollelPage` (read ANYONE, write ADMIN; schema in `CONTRIBUTING.md`). It holds the dates, year label, headline, intro, return text, paid items, inclusions, audience, schedule, schedule note, testimonial video tagline and credit, quotes, the photo strip, the Rosh Kollel, contact email, flyer image, banner text and the two banner switches.
+  - Photos and videos can be site paths or Wix URLs.
+  - The schedule takes 24-hour times and is sorted by time.
+  - An empty quote shows a dashed "space for a quote" box on the dev server only.
+- **Media** lives in `public/summer-kollel/`:
+  - `hero.mp4` (1280×480, top overlay strip cropped off, 30fps, no audio) and `hero-m.mp4` (square crop for phones).
+  - `testimonial.mp4`: 61s from the 1:43 original, four soundbites cut at silences with short audio fades.
+  - The posters, the photos at 1800w and 900w (`-m`), the flyer, and a crop of Rabbi Stohl from the flyer.
+  - The cut script and filter are in `scrollcraft/builds/summer-kollel/lab/`.
+- **Application** = a `SignupForms` row (`slug: summer-kollel`) converted from last year's Google Form (name, age, phone, email, high school, yeshivas, shiur, next year's plans). It emails RCKollel@gmail.com.
+  - It has no `flyer`: the page passes its own flyer image to the layer, and the form's own `/events/summer-kollel` link goes to /events.
+  - It uses the new optional `submitLabel` ("Apply") and `doneTitle` ("Application received") fields (#089 addendum).
+- **Apply** opens the shared `SignupLayer` (flyer + panel) over the page at `/summer-kollel#apply`. A shared `#apply` link opens it straight away.
+- **Menu:** "Learn with Us" gets a dropdown: Shiurim & Chaburos (/learn) and Summer Kollel. Learn stays highlighted on /summer-kollel (a parent is active when the page matches any of its children).
+- **Banners:** `SummerKollelBanner.astro`, a gold strip with navy text linking to the page. It sits under the home hero and under the Learn header. It shows when `bannerText` is set, `registrationOpen` isn't false, and that page's switch (`bannerOnHome` / `bannerOnLearn`) is on.
+
+## Revision after first review (2026-12-01, Yosef)
+
+Yosef: "the entire page is a mess… too many images… the words all over the place. Needs to be cleaner. Needs to be smaller." Plus specific notes. What changed:
+
+- **Colors from the flyer:** sky blue `#3fa2dc` (light `#78c0e4`, pale `#d9effb`, deep `#1f74b8`), sunny yellow `#fcd84c`, and the icons' amber `#ffbd59`, sampled from the Canva export. They're page-scoped tokens (`--sk-*`); the rest of the site keeps rck-brand navy and gold. No cream, no mauve.
+  - **The day's light** is blues only (pale sky → bright sky → royal → navy), because any yellow-to-blue blend turns gray or mauve. The sun, the dial and the photo frame carry the yellow.
+- **The hero** shows the Summer Kollel title logo (Canva `DAHNRvrb31g`, `public/summer-kollel/logo.png`) and the dates in a sky tag, instead of a text kicker.
+  - The headline is smaller and on two lines.
+  - The hero is sized close to the video's own aspect, so it's upscaled less.
+  - The video is slowed to about 60% (`setpts=1.65*PTS`), encoded at higher quality and dimmed.
+  - Then, at Yosef's request: the photo card was removed, the yellow second line set at 60% of the headline, the dates tag made larger in white on deep sky, and the buttons moved to the bottom right, across from the intro (they drop under it on phones).
+- **"All expenses paid"** shows the flyer's icons (house, plate, car, book), redrawn as SVG in `PaidIcon.astro`, beside each item on navy tags.
+- **No dot separators** anywhere on the page or the banner.
+- **Fewer, fuller sections:**
+  - Rabbi Stohl is a card in the opening section, not his own section.
+  - Shabbos is a yellow card inside "what's included" (`shabbosTitle`, `shabbosText`): two Shabbosim off, two in, hosted by local rabbeim and avreichim.
+  - The return-photo collage and the Shabbos photo are gone.
+  - The strip shows five photos.
+  - Every heading is one size (`--sk-h2`) and left-aligned, with one section padding (`--sk-pad`).
+  - The day is shorter (17vh per entry).
+  - The page went from ~9,900px to ~6,700px tall at 1280×800.
+- **Schedule:** added a 6:00–8:15 pm break.
+- **Application:** added a required reference: the rebbe's name, and the rebbe's phone or email.
+- **Banners** scroll in an endless loop (CSS marquee: two identical halves sliding by one half, paused on hover, still for reduced motion).
+
+### Second round (Yosef)
+
+- **"Year 2!"** uses the site's own `Highlight` component: a translucent yellow bar drawn low across the words. It was a solid yellow box before.
+- **Rabbi Stohl** is a background-free cut-out (`rabbi-stohl-cutout.png`). It's cut from the 2× flyer export by flood-filling the flyer's blue from the top and side edges only, so the blue tie stays (`lab/cutout.py`); the original portrait carries a photographer's watermark on the suit, which the flyer hides. The photo is larger with no circle, and his head rises above the card's box (stacked photo-over-text on phones).
+- **"What's included"** is a two-column list with yellow checks on a deeper blue band (white text at 4.5:1+). Shabbos is the list's last line, built from `shabbosTitle` / `shabbosText`.
+- Text: "Year 2!", "enjoying Eretz Yisrael", "See a day in the Kollel".
+
+### Third round (Yosef)
+
+- **The day section, rebuilt.**
+  - A full-size heading, "A day in the RCK Summer Kollel" (`scheduleTitle`).
+  - One large picture, with the time, big and yellow, in a navy tag on its corner (under the picture on phones).
+  - A horizontal timeline with a tick per entry and a sun that becomes a moon after 7:30 pm. It replaces the small arc.
+  - No disclaimer line.
+- **Honest pictures.** There are no photos of davening, breakfast or the mussar shiur, so those entries have no `photo` and show a name card (sun, sunset or moon icon) instead of an unrelated photo. The tag then shows only the time.
+- **The quote:** a drawn yellow quote mark and a sky bar instead of typed quotation marks; no period, no credit line. The testimonial video uses its native controls only; the custom "Watch with sound" button is gone.
+
+### Fourth round (Yosef)
+
+- **Header:**
+  - The dates tag is white with navy text, as on the flyer (the blue tag was disliked).
+  - The words sit at the top of the header.
+  - The buttons are on their own at the bottom right, below the words (left-aligned on phones).
+- "For bachurim, post-shana aleph and above" moved into the "We're back" section, under its paragraph.
+- **The day:** the semicircle came back (Yosef preferred it to a straight timeline). It sits in a column left of the picture on desktop and above it on phones. The big time tag stays on the picture.
+- **The photo strip** has no words at all: photos only, in an endless loop (two identical halves, wrapped by one half).
+  - It's driven by script: a slow 28px/s drift, paused while a mouse hovers.
+  - It can be dragged or flicked sideways with a finger or mouse; a flick fades back into the drift, and holding still before release doesn't fling.
+  - It has `touch-action: pan-y`, so vertical swipes are always the page's, and a touch that turns into a page scroll cancels the drag. It isn't a scroll box.
+  - With reduced motion there's no drift, but dragging still works.
+- **Touch scrolling, site-wide** (Yosef: a finger must never get stuck in a section):
+  - It isn't a scroll box, so vertical swipes always reach the page.
+  - The home page's history timeline used `touch-action: pan-x`, which forbids vertical panning that starts inside it, so swipes there couldn't scroll the page on tablets and up. It's now `pan-x pan-y` on the strip, its photos and its text.
+  - The sign-up panel's `overscroll-behavior` is `auto`, so a swipe continues to the page at the panel's end.
+  - Left alone: the Past Events scrubber's `touch-action: none` (an 8px desktop-only bar), and the carousels that already use `pan-y` with their own swipe handling.
+
+### Fifth round (Yosef)
+
+- **The day isn't pinned any more** (Yosef: once there, scrolling only moved the clock).
+  - It's a normal-height section that scrolls past like any other.
+  - The clock plays through the day by itself, about 2.5s per entry, only while the section is on screen. It holds at night, then loops, and pauses on mouse hover.
+  - The picture is smaller (max 44rem × 24rem), and so are the time tag and the arc.
+- **The closing "Applications are open" section was removed.**
+  - "Applications are now open" is a yellow link in the "Year 2!" section that opens the application. When closed, it shows `closedNote`, and the hero's Apply goes to `#apply-section` (the Year 2 section).
+  - The floating Apply button now shows from the end of the hero all the way down, and is larger on computers.
+  - "Questions? <email>" sits at the bottom right of "All expenses paid". "See the flyer" was removed.
+- The "What's included" headings are larger.
+
+### Sixth round (Yosef)
+
+- **The day moves only when the visitor moves it** (no autoplay):
+  - drag the sun along the arc (finger or mouse; the pointer's angle around the arc's centre sets the time)
+  - the ‹ › arrows, which glide to the previous or next entry; quick taps step on from the entry a glide is heading to, so none are lost
+  - a sideways swipe on the picture
+  - arrow keys on the focused arc, which is a `role="slider"`
+
+  The arc and picture use `touch-action: pan-y`, so vertical swipes always scroll the page.
+- The time tag is light and see-through: white at 78% with a backdrop blur, navy time, deep-sky am/pm.
+- **Header:** the content sits lower (padding-top 9.5rem, hero a bit taller) and the title logo is 20% larger.
+
+### Seventh round (Yosef)
+
+- **Day section colors:**
+  - The background goes from white (8:00) through pale and flyer sky blue to navy (21:30), blues only. The text turns white once it's dark.
+  - "Summer Kollel" in the heading uses the site's offset `Highlight`, in solid flyer yellow. The default translucent wash turned lime over light blue. Until sunset its words are navy on the bar. As the sky goes deep blue (`--skd-dark`, 0 → 1 over a short band of background brightness), the bar fades out and the words turn yellow, so the in-between moment is brief and never khaki.
+  - The arrows are yellow with navy chevrons; the arc track follows the text color.
+- The heading lines up with the arc's left edge, over the centred arc + picture, with more space below it.
+
+### Eighth round (Yosef): scrolling over the semicircle
+
+The semicircle area, and only it, takes scroll gestures for the time:
+- **Wheel/trackpad over the arc:** down = later, 1/1400 of the day per wheel delta unit. At 8:15 am or 9:30 pm the wheel isn't captured, so the page scrolls on.
+- **Finger on the arc** (`touch-action: none`, the one exception to the site-wide never-trap rule, at Yosef's request): a swipe moves the time (up or right = later), and a tap jumps to that point.
+- **Mouse:** still drags the sun by angle.
+
+Everywhere else, the picture included, keeps normal page scrolling.
+
+## Questions and Answers
+
+- **Q:** A section of the Learn page, or its own page?
+  **A:** Its own page (Yosef). It's listed under Learn in the menu because the top-level menu is full.
+- **Q:** Content in code or the CMS?
+  **A:** CMS for every word, date and the schedule, so next summer is an office edit. Photos and videos ship in `public/` for now, and the row can point at Wix URLs instead.
+- **Q:** The flyer's "June 16 – July 15" is from the copied 2026 design. Is it this year's?
+  **A:** Used as given. `dates` is a CMS field; confirm before release.
+
+## Open before release
+
+- Confirm the 2027 dates (Yosef will update; June 16 – July 15 for now) and the application deadline.
+- The second testimonial quote.
+- Wix dashboard SEO for /summer-kollel, set at release (Yosef: "once done"). Proposed:
+  - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"
+  - Description: "Spend your summer growing and learning in Israel. RCK's Summer Kollel in Ra'anana: two sedarim a day, shiurim with Rabbi Raphael Stohl, chavrusas with the community, tiyulim and Shabbos in Ra'anana. All expenses paid. For bachurim post-shana aleph and above."
+- Email sending (#089: Resend) for the application emails.
+- Turn the banners off after applications close (`bannerOnHome`, `bannerOnLearn`, or `registrationOpen`).
+
+## Verification
+
+Local dev at 1280×800 and 375×812:
+
+- every section renders
+- the day runs 8:15 am → 9:45 pm with photo changes, the dusk regrade and the moon
+- the testimonial wipes in
+- the photo strip drifts on desktop and swipes on phones
+- the Apply pill shows between the opening and the close
+- Apply and `#apply` open the layer with "Apply" wording and the eight questions
+- a test application saved (`EventSignups`, "TEST application (delete me)"), with the email skipped because Resend isn't configured
+- the Learn dropdown, and both banners
+
+No console errors. Not checked on a real phone: autoplay of the background video under Low Power Mode, and the sticky section on iOS Safari.

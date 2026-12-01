@@ -1,0 +1,94 @@
+/**
+ * The Summer Kollel page's content (design-log #090): one row in the
+ * `SummerKollelPage` collection, edited by the office each year. Photos and
+ * videos the row points at can be site paths (/summer-kollel/…) or Wix URLs.
+ */
+import { items, auth } from "./wix-cms-admin";
+
+export interface ScheduleItem {
+	/** 24-hour "HH:MM", Israel time. */
+	time: string;
+	label: string;
+	note?: string;
+	photo?: string;
+}
+export interface Include {
+	title: string;
+	text: string;
+}
+export interface Quote {
+	quote: string;
+	name?: string;
+	detail?: string;
+}
+export interface LifePhoto {
+	photo: string;
+	caption?: string;
+}
+
+export interface SummerKollelPage {
+	year?: number;
+	yearLabel?: string;
+	dates?: string;
+	registrationOpen?: boolean;
+	signupSlug?: string;
+	closedNote?: string;
+	heroLine1?: string;
+	heroLine2?: string;
+	heroIntro?: string;
+	returnTitle?: string;
+	returnText?: string;
+	paidItems?: string;
+	includes?: Include[];
+	audience?: string;
+	schedule?: ScheduleItem[];
+	scheduleNote?: string;
+	scheduleTitle?: string;
+	videoTagline?: string;
+	videoCredit?: string;
+	testimonials?: Quote[];
+	life?: LifePhoto[];
+	roshKollelName?: string;
+	roshKollelRoles?: string;
+	roshKollelPhoto?: string;
+	shabbosTitle?: string;
+	shabbosText?: string;
+	shabbosPhoto?: string;
+	contactEmail?: string;
+	flyerImage?: string;
+	bannerText?: string;
+	bannerOnHome?: boolean;
+	bannerOnLearn?: boolean;
+}
+
+export async function getSummerKollelPage(): Promise<SummerKollelPage | null> {
+	try {
+		const { items: rows } = await auth.elevate(items.query)("SummerKollelPage").limit(1).find();
+		return (rows[0] as SummerKollelPage) ?? null;
+	} catch (err) {
+		console.error("SummerKollelPage query failed:", err);
+		return null;
+	}
+}
+
+/** "14:45" → hours as a number (14.75). Bad values → NaN. */
+export function hoursOf(time: string): number {
+	const m = /^(\d{1,2}):(\d{2})$/.exec(time?.trim() ?? "");
+	return m ? Number(m[1]) + Number(m[2]) / 60 : NaN;
+}
+
+/** "14:45" → "2:45 pm"; morning times without the suffix noise ("8:15 am"). */
+export function clockLabel(time: string): string {
+	const h = hoursOf(time);
+	if (Number.isNaN(h)) return time;
+	const hh = Math.floor(h);
+	const mm = String(Math.round((h - hh) * 60)).padStart(2, "0");
+	return `${((hh + 11) % 12) + 1}:${mm} ${hh < 12 ? "am" : "pm"}`;
+}
+
+/** Schedule entries with valid times, in time order. */
+export function sortedSchedule(page: SummerKollelPage | null): ScheduleItem[] {
+	return (page?.schedule ?? [])
+		.filter((s) => s?.label && !Number.isNaN(hoursOf(s.time)))
+		.sort((a, b) => hoursOf(a.time) - hoursOf(b.time));
+}

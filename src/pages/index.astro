@@ -9,6 +9,7 @@ import WhoWeAre from "../components/WhoWeAre.astro";
 import WhatsAppCommunity from "../components/WhatsAppCommunity.astro";
 import SectionPager from "../components/SectionPager.astro";
 import Footer from "../components/Footer.astro";
+import SummerKollelBanner from "../components/SummerKollelBanner.astro";
 
 // Right-edge section pager (desktop). ids/themes are mirrored onto the
 // section wrappers below so the dots can scroll-spy and recolor per section.
@@ -93,6 +94,8 @@ const imageTextSection2 = {
 				secondaryCtaHref={homepage?.heroSecondaryCtaHref}
 			/>
 		</div>
+
+		<SummerKollelBanner where="home" />
 
 		<ImpactStats stats={impactStats} />
 

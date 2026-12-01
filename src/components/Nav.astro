@@ -32,11 +32,17 @@ const homeChildren: NavChild[] = [
 	{ label: "WhatsApp Groups", href: "/#whatsapp" },
 ];
 
+// The Summer Kollel has its own page; it sits under Learn in the menu (#090).
+const learnChildren: NavChild[] = [
+	{ label: "Shiurim & Chaburos", href: "/learn" },
+	{ label: "Summer Kollel", href: "/summer-kollel" },
+];
+
 const baseLinks: NavItem[] = [
 	{ label: "Home", href: "/", children: homeChildren },
 	{ label: "Meet the Team", href: "/team", children: teamChildren },
 	{ label: "Daven with Us", href: "/daven" },
-	{ label: "Learn with Us", href: "/learn" },
+	{ label: "Learn with Us", href: "/learn", children: learnChildren },
 	{ label: "Torah Sheets", href: "/torah-sheets" },
 	{ label: "Community", href: "/community" },
 	{ label: "Events", href: "/events" },
@@ -45,7 +51,10 @@ const baseLinks: NavItem[] = [
 
 const navLinks = baseLinks.map((l) => ({
 	...l,
-	active: l.href === "/" ? pathname === "/" : pathname.startsWith(l.href),
+	active:
+		l.href === "/"
+			? pathname === "/"
+			: pathname.startsWith(l.href) || (l.children?.some((c) => pathname.startsWith(c.href.split("#")[0])) ?? false),
 	// Drop empty submenus (e.g. CMS not populated yet) so no empty dropdown shows.
 	children: l.children && l.children.length > 0 ? l.children : undefined,
 }));

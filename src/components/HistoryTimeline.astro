@@ -227,12 +227,10 @@ function wideAspectStyle(imageUrl?: string): string | undefined {
 		   original vertical-drift bug) — that recomputation only applies to visible,
 		   not clip. Safari 16+ / Chrome 90+ / Firefox 102+. */
 		overflow-y: clip;
-		/* pan-x: tells the browser this container only handles horizontal touch
-		   gestures, so vertical swipes fall through to the page scroll instead
-		   of getting trapped inside the overflow container. Without this, a
-		   touch that starts inside the strip locks the user into the horizontal
-		   scroller and prevents scrolling the page down. */
-		touch-action: pan-x;
+		/* pan-x pan-y: the strip scrolls sideways, and a vertical swipe that
+		   starts on it still scrolls the page. (pan-x alone forbids vertical
+		   panning from inside the element, which trapped touch users here.) */
+		touch-action: pan-x pan-y;
 		/* Prevent the horizontal rubber-band at either end from stealing the
 		   momentum of a vertical swipe at the page level. */
 		overscroll-behavior-x: contain;
@@ -370,8 +368,9 @@ function wideAspectStyle(imageUrl?: string): string | undefined {
 		   and treats overflow:hidden elements as potential scroll containers —
 		   both override the ancestor viewport's touch-action: pan-x. Disable the
 		   callout and restate pan-x explicitly here so iOS sees it on the element
-		   that actually receives the touch hit-test. */
-		touch-action: pan-x;
+		   that actually receives the touch hit-test. Both axes, so a vertical
+		   swipe on a photo still scrolls the page. */
+		touch-action: pan-x pan-y;
 		-webkit-touch-callout: none;
 	}
 	.flow-stop__img-wrap:hover,
@@ -392,7 +391,7 @@ function wideAspectStyle(imageUrl?: string): string | undefined {
 		display: block;
 	}
 	img.flow-stop__img {
-		touch-action: pan-x;
+		touch-action: pan-x pan-y;
 		/* Bounded by max-width/max-height, not a fixed box — the browser scales
 		   the photo down to fit while keeping its own aspect ratio, so nothing
 		   is ever cropped. Actual rendered size varies photo to photo.
@@ -426,7 +425,7 @@ function wideAspectStyle(imageUrl?: string): string | undefined {
 		   gesture, which would consume the touch before pan-x can handle it. */
 		user-select: none;
 		-webkit-user-select: none;
-		touch-action: pan-x;
+		touch-action: pan-x pan-y;
 	}
 
 	.flow-stop__title {

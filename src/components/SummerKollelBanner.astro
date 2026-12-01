@@ -1,0 +1,106 @@
+---
+/**
+ * A gold strip pointing to /summer-kollel, its words running in an endless
+ * loop (design-log #090). Shown on the home and Learn pages while the
+ * `SummerKollelPage` row says so: its switch for that page is on and
+ * applications are open. The words are the row's `bannerText`.
+ */
+import { getSummerKollelPage } from "../lib/summer-kollel";
+
+interface Props {
+	where: "home" | "learn";
+}
+
+const page = await getSummerKollelPage();
+const on =
+	page?.registrationOpen !== false &&
+	Boolean(page?.bannerText?.trim()) &&
+	(Astro.props.where === "home" ? page?.bannerOnHome : page?.bannerOnLearn) === true;
+const text = page?.bannerText?.trim() ?? "";
+// Enough copies to cover a wide screen; the track holds two identical halves
+// and slides by exactly one half, so the loop has no seam.
+const copies = 4;
+---
+
+{on && (
+	<a href="/summer-kollel" class="skb" aria-label={`${text}. Learn more about the Summer Kollel`}>
+		<span class="skb-track" aria-hidden="true">
+			{[0, 1].map(() => (
+				<span class="skb-half">
+					{Array.from({ length: copies }, () => (
+						<span class="skb-item">
+							<span class="skb-text">{text}</span>
+							<span class="skb-more">
+								Learn more
+								<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+							</span>
+						</span>
+					))}
+				</span>
+			))}
+		</span>
+	</a>
+)}
+
+<style>
+	.skb {
+		display: block;
+		overflow: hidden;
+		background: var(--color-gold-500);
+		color: var(--color-navy-700);
+		transition: background-color 0.18s;
+	}
+	.skb:hover {
+		background: var(--color-gold-400);
+	}
+	.skb-track {
+		display: flex;
+		width: max-content;
+		animation: skb-run 38s linear infinite;
+	}
+	.skb:hover .skb-track,
+	.skb:focus-visible .skb-track {
+		animation-play-state: paused;
+	}
+	.skb-half {
+		display: flex;
+		flex-shrink: 0;
+	}
+	.skb-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.8rem 2.5rem 0.8rem 0;
+		white-space: nowrap;
+	}
+	.skb-text {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		font-size: clamp(1rem, 1.8vw, 1.2rem);
+	}
+	.skb-more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-weight: 700;
+		font-size: 0.9rem;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.skb-more svg {
+		width: 1rem;
+		height: 1rem;
+	}
+	@keyframes skb-run {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.skb-track {
+			animation: none;
+		}
+	}
+</style>

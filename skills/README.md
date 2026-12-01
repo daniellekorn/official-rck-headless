@@ -31,6 +31,21 @@ Detail belongs in a flow file, not in `SKILL.md`.
 
 **Write it like documentation: what to do and how, nothing else.** Lean, clear, concise — imperative sentences, tables over prose, no paragraph that exists to justify the line above it. Rationale goes in the design log, and that includes the softer forms of it: "previous attempts failed because…", "that's the reassurance", "worth naming outright". A bare consequence clause earns its place only when it changes what the model *does* ("a wrong value throws no error: the sheet uploads, then vanishes from the filters" → so look it up). Anything longer is for `design-log/054` and `055`.
 
+## `rck-event-signup`
+
+Creates the on-site sign-up form for an event (design-log [#089](../design-log/089-event-signup-on-site.md)). Given the event's flyer and either a Google Form or a list of questions, it writes a `SignupForms` row, and the site builds the form at `/events/<slug>`. It also changes or closes a form and lists who signed up. No code or deploy per event.
+
+```
+rck-event-signup/
+  SKILL.md                   jobs, rules, the new-form steps, change / close / who signed up
+  reference/
+    form-schema.md           SignupForms and EventSignups fields, question types, Google → site mapping, the sourdough example
+    google-forms.md          reading a public Google Form without a browser
+    wix.md                   copy of rck-website-uploads/reference/wix.md — keep the two in step
+```
+
+`form-schema.md` mirrors `QUESTION_TYPES` and the row shape in `src/lib/event-signup.ts`. **Change one, change the other in the same PR.** Pack it with `npm run skill:pack -- rck-event-signup`.
+
 ### Keeping it accurate
 
 `reference/vocabulary.md` mirrors `SEFER_PARSHIOS`, `CHAGIM_ORDER`, and `PIRKEI_AVOS_PERAKIM` in `src/lib/torah-sheets.ts`, and the flyer sections mirror `FlyerCategory` in `src/lib/flyers.ts`. **If you change any of those lists in code, update `vocabulary.md` in the same PR** — a skill that disagrees with the code is worse than no skill, because it teaches the wrong value confidently.

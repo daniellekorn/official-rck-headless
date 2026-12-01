@@ -7,6 +7,9 @@ import EventArchive from "../components/EventArchive.astro";
 import FlyerCard from "../components/FlyerCard.astro";
 import { getFlyers, pickFeaturedFlyer } from "../lib/flyers";
 import { getPastEvents } from "../lib/past-events";
+import SignupLayer from "../components/SignupLayer.astro";
+import { getSignupFormsByFlyer, isClosed } from "../lib/event-signup";
+import { getDonateConfig } from "../lib/donate";
 
 const upcoming = await getFlyers("events");
 // This week's featured event flyer (the site-wide pop-up's "Join us!" lands
@@ -17,6 +20,17 @@ const allEvents = featured
 	: upcoming;
 
 const pastEvents = await getPastEvents();
+
+// Events that take sign-ups on the site (#089 trial): their card gets a
+// "Sign up" button that opens the same flyer + panel as /events/<slug>, in a
+// layer over this page.
+const formsByFlyer = await getSignupFormsByFlyer();
+const signups = upcoming
+	.map((flyer) => ({ flyer, form: formsByFlyer.get(flyer._id) }))
+	.filter((s): s is { flyer: typeof s.flyer; form: NonNullable<typeof s.form> } => Boolean(s.form))
+	.filter(({ flyer, form }) => !isClosed(form, flyer) || import.meta.env.DEV);
+const signupSlug = new Map(signups.map((s) => [s.flyer._id, s.form.slug]));
+const payment = signups.length ? await getDonateConfig() : null;
 ---
 
 <Layout>
@@ -37,7 +51,7 @@ const pastEvents = await getPastEvents();
 					>
 						{allEvents.map((flyer) => (
 							<div class="w-[260px] sm:w-[320px] md:w-[380px] shrink-0 snap-start">
-								<FlyerCard flyer={flyer} />
+								<FlyerCard flyer={flyer} signupSlug={signupSlug.get(flyer._id)} />
 							</div>
 						))}
 					</div>
@@ -105,6 +119,10 @@ const pastEvents = await getPastEvents();
 	</section>
 
 	<Footer />
+
+	{signups.map(({ flyer, form }) => (
+		<SignupLayer form={form} flyer={flyer} payment={payment} backLabel="All events" url={`/events/${form.slug}`} />
+	))}
 </Layout>
 
 <style>

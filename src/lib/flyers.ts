@@ -352,3 +352,21 @@ export function flyerAlt(title: string | undefined, fallback: string): string {
 	if (!title) return fallback;
 	return FLYER_ALT_TEXT[title] ?? fallback;
 }
+
+/**
+ * One flyer by its row id, expired or not — the event sign-up page (#089)
+ * still opens after the event, to say sign-ups are closed. Null when the row
+ * is missing or switched off.
+ */
+export async function getFlyerById(id: string): Promise<(Flyer & { expired: boolean }) | null> {
+	try {
+		const elevated = auth.elevate(items.query);
+		const { items: results } = await elevated(COLLECTION_ID).eq("_id", id).eq("isActive", true).limit(1).find();
+		const flyer = results[0] as Flyer | undefined;
+		if (!flyer) return null;
+		return { ...flyer, subCategory: normalizeTags(flyer.subCategory), expired: isExpired(flyer.removeAfter, new Date()) };
+	} catch (err) {
+		console.error("getFlyerById failed:", err);
+		return null;
+	}
+}
