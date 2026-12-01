@@ -155,6 +155,10 @@ Everywhere else, the picture included, keeps normal page scrolling.
 - **Learn with a bachur** (new section, before the photo strip): community members can ask for a chavrusa with one of the bachurim. Wording from the 2026 flyer ("Community Chavrusos Summer Kollel", page 1) and its Google Form. The section shows all year to build interest. Its sign-up (`SignupForms` `summer-kollel-chavrusa`, flyer beside it, `#chavrusa`) stays off until 1–2 months before the kollel: the section shows `chavrusaClosedNote` instead of the button. On the dev server, `?chavrusa` shows the open state. New `SummerKollelPage` fields: `chavrusaTitle`, `chavrusaText`, `chavrusaSlots`, `chavrusaNote`, `chavrusaClosedNote`, `chavrusaContact`, `chavrusaSlug`, `chavrusaFlyer` (CONTRIBUTING).
 - **SEO:** Yosef asked to set it now. The Wix SEO API only lists the homepage and Wix's built-in pages; the headless pages get their entry when released, so the title and description below go in at release (Dashboard → SEO & GEO → SEO Settings).
 
+### Tenth round (Yosef): a photo, not a video
+
+Yosef didn't love the video as the header. It is now the still "Full Beis Medrish.jpg" from the Summer Kollel folder (16320×7532): a bright, full beis medrash with bachurim, community and kids. Desktop gets the whole frame at 2400 wide; phones get a 5:6 crop from the middle-right tables (`lab/hero-photo.py`). It keeps the parallax plane and a very slow 28 s push in and out (off for reduced motion). The hero videos are deleted.
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?
