@@ -187,7 +187,7 @@ After applications close the strip should go, then come back when community chav
 ### Fifteenth round (Yosef): day section pictures
 
 - Breakfast's name card shows a cereal box, Mincha's an open book (by label; other cards keep the sun / sunset / moon by time).
-- New photos from Yosef: 9:15 morning seder (`photos/morning-seder.jpg`, a full beis medrash with bachurim, community and kids) and 3:00 second seder (`photos/second-seder.jpg`).
+- New photos from Yosef: 9:15 morning seder (`photos/morning-seder.jpg`, a full beis medrash with bachurim, community and kids) and 3:00 second seder (`photos/second-seder.jpg`), and 8:20 chavrusas with community members (`photos/evening-chavrusa.jpg`).
 
 ## Questions and Answers
 
