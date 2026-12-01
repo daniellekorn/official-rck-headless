@@ -207,6 +207,10 @@ The strip was moved by a script every frame (and measured the layout each time);
 
 Yosef (Chrome, trackpad): scrolling stops with the chavrusa cards on screen and needs a second swipe. Not reproducible headless, but two things there fit: the "Sign-up coming soon!" button's pulse animated `box-shadow` (repainted every frame on the main thread), and the day section's non-passive `wheel` listener on the semicircle, always attached, which can make Chrome hold every wheel event on the page for the main thread. Fixes: the pulse is removed (Yosef agreed; the button is plain), and the semicircle's wheel listener is attached only while a mouse is over it (`pointerenter` / `pointerleave`). Checked: over the semicircle the wheel still turns the clock without moving the page; elsewhere the page scrolls. The strip's photos also decode off the main thread (`decoding="async"`).
 
+### Twentieth round (Yosef): the marker on the semicircle turns from sun to moon
+
+The marker starts as a sun with rays and, as the day goes on, becomes a half sun and finally a crescent moon at 9:30 pm, always flyer yellow (Yosef: "keep it the same color whole way through - just shape transitions"). A shadow disk slides across it (an SVG mask, `cx = 6 + 22·(1−p)²`, half covered around mid-day) and the rays shrink and fade by mid-day. It replaces the old separate moon circle that switched on at night.
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?

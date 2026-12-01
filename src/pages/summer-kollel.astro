@@ -202,10 +202,21 @@ const email = page.contactEmail?.trim();
 							>
 								<path class="skd-dial-track" d="M10 110 A100 100 0 0 1 210 110" />
 								<path class="skd-dial-fill" d="M10 110 A100 100 0 0 1 210 110" pathLength="1" />
+								{/* The marker: a yellow sun in the morning that turns, as the day
+								    goes on, into a half sun and finally a crescent moon, always
+								    yellow. A shadow disk slides across it (the mask); the rays fade. */}
+								<defs>
+									<mask id="skd-phase" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
+										<rect x="-30" y="-30" width="60" height="60" fill="#fff" />
+										<circle r="9.6" cx="28" cy="-5" fill="#000" data-skd-shadow />
+									</mask>
+								</defs>
 								<g data-skd-sun>
 									<circle class="skd-dial-grab" r="22" cx="0" cy="0" />
-									<circle class="skd-dial-sun" r="10" cx="0" cy="0" />
-									<circle class="skd-dial-moon" r="9" cx="5" cy="-4" />
+									<g class="skd-dial-rays" data-skd-rays>
+										<path d="M0 -15.5V-19M0 15.5V19M-15.5 0H-19M15.5 0H19M-11 -11l-2.5 -2.5M11 11l2.5 2.5M-11 11l-2.5 2.5M11 -11l2.5 -2.5" />
+									</g>
+									<circle class="skd-dial-sun" r="10" cx="0" cy="0" mask="url(#skd-phase)" data-skd-orb />
 								</g>
 							</svg>
 							<div class="skd-ends" aria-hidden="true">
@@ -1002,12 +1013,11 @@ const email = page.contactEmail?.trim();
 		fill: var(--sk-yellow);
 		filter: drop-shadow(0 0 7px rgb(252 216 76 / 0.9));
 	}
-	.skd-dial-moon {
-		fill: var(--ground);
-		opacity: 0;
-	}
-	.skd.is-night .skd-dial-moon {
-		opacity: 1;
+	.skd-dial-rays path {
+		fill: none;
+		stroke: var(--sk-yellow);
+		stroke-width: 2.4;
+		stroke-linecap: round;
 	}
 	.skd-ends {
 		margin-top: 0.4rem;
@@ -1586,6 +1596,8 @@ const email = page.contactEmail?.trim();
 	const hours = items.map((li) => Number(li.dataset.h));
 	const photos = day ? [...day.querySelectorAll<HTMLElement>("[data-skd-photo]")] : [];
 	const sun = day?.querySelector<SVGGElement>("[data-skd-sun]");
+	const shadow = day?.querySelector<SVGCircleElement>("[data-skd-shadow]");
+	const rays = day?.querySelector<SVGGElement>("[data-skd-rays]");
 	const timeEl = day?.querySelector<HTMLElement>("[data-skd-time]");
 	const ampmEl = day?.querySelector<HTMLElement>("[data-skd-ampm]");
 	const nowEl = day?.querySelector<HTMLElement>("[data-skd-now]");
@@ -1642,6 +1654,13 @@ const email = page.contactEmail?.trim();
 		if (sun) {
 			const a = Math.PI * (1 - p);
 			sun.setAttribute("transform", `translate(${(110 + 100 * Math.cos(a)).toFixed(1)} ${(110 - 100 * Math.sin(a)).toFixed(1)})`);
+			// Sun → half sun → crescent moon across the day; always yellow.
+			if (shadow) shadow.setAttribute("cx", (6 + 22 * (1 - p) ** 2).toFixed(2));
+			if (rays) {
+				const r = Math.max(0, 1 - p * 2);
+				rays.style.opacity = r.toFixed(3);
+				rays.style.transform = `scale(${(0.6 + 0.4 * r).toFixed(3)})`;
+			}
 		}
 		if (idx !== current) {
 			current = idx;
