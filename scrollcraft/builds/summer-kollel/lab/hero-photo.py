@@ -1,6 +1,8 @@
 """Header photo: Yosef's shot of a shiur around the table under the RCK sign
 (2000x923). Desktop: the whole frame (no upscaling past the source). Phones: a
-tall 5:6 crop centred on Rabbi Stohl."""
+tall 5:6 crop centred on Rabbi Stohl.
+Run on src/hero-photo-clean.jpg: the phone photo denoised and lifted first with
+  ffmpeg -i src/hero-photo.jpg -vf "nlmeans=s=4:p=7:r=15,eq=gamma=1.12:saturation=1.06:contrast=1.03,unsharp=5:5:0.45" -q:v 1 src/hero-photo-clean.jpg"""
 import sys
 from PIL import Image, ImageOps
 Image.MAX_IMAGE_PIXELS = None
