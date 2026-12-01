@@ -105,3 +105,4 @@ Local dev (`npm run dev -- --port 4322`), phone and desktop sizes:
 ## Implementation Results
 
 - `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").
+- `1c22128` — ninth round: card only, required stars, chavrusa form and section, sharper header (2026-12-01). Built, not released.
