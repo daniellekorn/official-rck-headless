@@ -315,7 +315,7 @@ const email = page.contactEmail?.trim();
 		{page.chavrusaTitle && (
 			<section id="chavrusa-section" class="skc">
 				{page.chavrusaPhoto && (
-					<img class="skc-bg" src={small(page.chavrusaPhoto)} alt="" loading="lazy" aria-hidden="true" />
+					<img class="skc-bg" src={page.chavrusaPhoto} srcset={page.chavrusaPhoto.startsWith("/summer-kollel/photos/") ? `${small(page.chavrusaPhoto)} 900w, ${page.chavrusaPhoto} 1640w` : undefined} sizes="100vw" alt="" loading="lazy" aria-hidden="true" />
 				)}
 				<div class="skc-inner container-page">
 					<header class="skc-head" data-reveal="up">
@@ -329,7 +329,6 @@ const email = page.contactEmail?.trim();
 					<div class="skc-cards">
 						{/* 1. The chavrusa: dates, times, sign-up */}
 						<div class="skc-card skc-card--main" data-reveal="up">
-							{page.dates && <p class="skc-dates">{page.dates}</p>}
 							{page.chavrusaLead && <h3 class="skc-lead">{page.chavrusaLead}</h3>}
 							{page.chavrusaWho && <p class="skc-who">{page.chavrusaWho}</p>}
 							{chSlots.length > 0 && (
@@ -346,37 +345,24 @@ const email = page.contactEmail?.trim();
 							{chOpen ? (
 								<a href="#chavrusa" data-signup-open={chForm!.slug} class="skc-btn">Sign up for a chavrusa</a>
 							) : (
-								page.chavrusaClosedNote && <p class="skc-closed">{page.chavrusaClosedNote}</p>
+								page.chavrusaClosedNote && <span class="skc-btn skc-btn--soon" aria-disabled="true">{page.chavrusaClosedNote}</span>
 							)}
 							{page.chavrusaContact && <p class="skc-contact">{page.chavrusaContact}</p>}
 						</div>
 
-						{/* 2. The Shiur Machshava with the Rosh Kollel */}
-						{page.chavrusaShiurTitle && (
-							<div class="skc-card skc-card--shiur" data-reveal="up" data-reveal-delay="120">
-								<h3 class="skc-shiur-title">{page.chavrusaShiurTitle}</h3>
-								{page.chavrusaShiurText && <p class="skc-shiur-time">{page.chavrusaShiurText}</p>}
-								<div class="skc-rk">
-									{page.roshKollelPhoto && <img src={page.roshKollelPhoto} alt="" loading="lazy" class="skc-rk-photo" />}
-									<p class="skc-rk-name">
-										<span class="skc-rk-with">With</span>
-										{page.roshKollelName}
-										<span class="skc-rk-role">Rosh Kollel</span>
-									</p>
-								</div>
-							</div>
-						)}
-
-						{/* 3. The evening schedule */}
+						{/* 2. The daily schedule */}
 						{chEvening.length > 0 && (
-							<div class="skc-card skc-card--evening" data-reveal="up" data-reveal-delay="240">
-								<h3 class="skc-eve-title">Evening schedule</h3>
+							<div class="skc-card skc-card--evening" data-reveal="up" data-reveal-delay="160">
+								<h3 class="skc-eve-title">Daily schedule</h3>
 								<ul class="skc-eve">
 									{chEvening.map((e) => (
 										<li>
-											<span class="skc-eve-label">{e.label}</span>
-											<span class="skc-eve-dots" aria-hidden="true"></span>
-											<span class="skc-eve-time">{e.time}</span>
+											<span class="skc-eve-row">
+												<span class="skc-eve-label">{e.label}</span>
+												<span class="skc-eve-dots" aria-hidden="true"></span>
+												<span class="skc-eve-time">{e.time}</span>
+											</span>
+											{e.note && <span class="skc-eve-note">{e.note}</span>}
 										</li>
 									))}
 								</ul>
@@ -1118,8 +1104,8 @@ const email = page.contactEmail?.trim();
 		width: 100%;
 		height: 30rem;
 		object-fit: cover;
-		object-position: 60% 40%;
-		opacity: 0.32;
+		object-position: 40% 35%;
+		opacity: 0.38;
 		z-index: -1;
 		mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
 	}
@@ -1134,9 +1120,9 @@ const email = page.contactEmail?.trim();
 		text-align: center;
 	}
 	.skc-kicker {
-		font-size: 0.8rem;
+		font-size: clamp(1rem, 1.6vw, 1.2rem);
 		font-weight: 700;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.16em;
 		text-transform: uppercase;
 		color: var(--sk-sky-light);
 	}
@@ -1174,13 +1160,6 @@ const email = page.contactEmail?.trim();
 	.skc-card--main {
 		background: #fff;
 		color: var(--color-navy-700);
-	}
-	.skc-dates {
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		font-size: 1.35rem;
-		color: var(--sk-sky-deep);
 	}
 	.skc-lead {
 		font-family: var(--font-display);
@@ -1224,90 +1203,49 @@ const email = page.contactEmail?.trim();
 	}
 	.skc-btn {
 		justify-self: start;
-		padding: 0.6rem 1.1rem;
-		border-radius: 0.125rem;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.8rem 1.5rem;
+		border-radius: 0.3rem;
 		background: var(--sk-yellow);
 		color: var(--sk-navy);
-		font-weight: 700;
-		font-size: 1.05rem;
+		font-weight: 800;
+		font-size: 1.1rem;
+		box-shadow: 0 2px 0 rgb(7 23 58 / 0.18);
 		transition: background-color 0.18s;
 	}
 	.skc-btn:hover {
 		background: var(--sk-yellow-hover);
 	}
-	.skc-closed {
-		justify-self: start;
-		padding: 0.5rem 0.9rem;
-		border-radius: 0.4rem;
-		border: 1.5px dashed var(--sk-sky-deep);
-		font-weight: 700;
-		font-size: 0.95rem;
+	/* Before sign-up opens: the same button, with a soft pulse, not clickable. */
+	.skc-btn--soon {
+		cursor: default;
+		box-shadow: 0 0 0 0 rgb(252 216 76 / 0.6);
+		animation: skc-soon 2.4s ease-out infinite;
+	}
+	.skc-btn--soon:hover {
+		background: var(--sk-yellow);
+	}
+	@keyframes skc-soon {
+		70%,
+		100% {
+			box-shadow: 0 0 0 0.6rem rgb(252 216 76 / 0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.skc-btn--soon {
+			animation: none;
+		}
 	}
 	.skc-contact {
 		text-wrap: balance;
 		font-size: 0.92rem;
 		color: var(--color-navy-600);
 	}
-	/* 2. the Shiur Machshava */
-	.skc-card--shiur {
-		position: relative;
-		overflow: hidden;
-		background: linear-gradient(160deg, var(--sk-sky) 0%, var(--sk-sky-deep) 100%);
-		padding-bottom: 0;
-		grid-template-rows: auto auto 1fr;
-	}
-	.skc-shiur-title {
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		font-size: 1.6rem;
-		line-height: 1.05;
-		color: var(--sk-yellow);
-	}
-	.skc-shiur-time {
-		font-weight: 600;
-		font-size: 1.05rem;
-	}
-	.skc-rk {
-		position: relative;
-		display: flex;
-		align-items: flex-end;
-		min-height: 13rem;
-	}
-	.skc-rk-photo {
-		position: absolute;
-		right: -0.5rem;
-		bottom: 0;
-		height: 100%;
-		max-height: 15rem;
-		width: auto;
-	}
-	.skc-rk-name {
-		position: relative;
-		display: grid;
-		max-width: 52%;
-		margin-bottom: 1.25rem;
-		font-weight: 700;
-		font-size: 1.1rem;
-		text-shadow: 0 1px 3px rgb(7 23 58 / 0.45);
-	}
-	.skc-rk-with {
-		font-weight: 600;
-		font-style: italic;
-		font-size: 0.9rem;
-		opacity: 0.9;
-	}
-	.skc-rk-role {
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		color: var(--sk-yellow);
-		font-size: 1.15rem;
-	}
-	/* 3. the evening schedule */
+	/* 2. the daily schedule: the flyer's sky blue, yellow heading, white rows */
 	.skc-card--evening {
-		background: var(--sk-yellow);
-		color: var(--sk-navy);
+		background: linear-gradient(160deg, var(--sk-sky) 0%, var(--sk-sky-deep) 100%);
+		color: #fff;
 	}
 	.skc-eve-title {
 		font-family: var(--font-display);
@@ -1315,44 +1253,42 @@ const email = page.contactEmail?.trim();
 		text-transform: uppercase;
 		font-size: 1.6rem;
 		line-height: 1.05;
+		color: var(--sk-yellow);
 	}
 	.skc-eve {
 		display: grid;
-		gap: 0.7rem;
+		gap: 0.8rem;
 		margin-top: 0.25rem;
 	}
 	.skc-eve li {
+		display: grid;
+		gap: 0.1rem;
+	}
+	.skc-eve-row {
 		display: flex;
 		align-items: baseline;
 		gap: 0.5rem;
-		font-size: 1.02rem;
+		font-size: 1.05rem;
 	}
 	.skc-eve-label {
 		font-weight: 700;
 	}
 	.skc-eve-dots {
 		flex: 1;
-		border-bottom: 2px dotted rgb(7 23 58 / 0.45);
+		border-bottom: 2px dotted rgb(255 255 255 / 0.55);
 		transform: translateY(-0.25em);
 	}
 	.skc-eve-time {
 		font-weight: 600;
 		white-space: nowrap;
 	}
-	@media (min-width: 768px) {
-		.skc-cards {
-			grid-template-columns: 1fr 1fr;
-		}
-		.skc-card--main {
-			grid-column: 1 / -1;
-		}
+	.skc-eve-note {
+		font-size: 0.88rem;
+		color: rgb(255 255 255 / 0.85);
 	}
-	@media (min-width: 1100px) {
+	@media (min-width: 900px) {
 		.skc-cards {
-			grid-template-columns: 1.25fr 1fr 1fr;
-		}
-		.skc-card--main {
-			grid-column: auto;
+			grid-template-columns: 1.35fr 1fr;
 		}
 	}
 	.skl {

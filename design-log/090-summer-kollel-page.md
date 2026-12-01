@@ -163,7 +163,7 @@ Yosef didn't love the video as the header. It is now the still "Full Beis Medris
 
 Yosef: it "could look better, match better and flow better". Now white like its neighbours. On the left, `kids-chavrusa.jpg` (a bachur learning with a father and son) with a sky block offset behind it, as the Rosh Kollel card. On the right: the kicker; the heading with the site's yellow highlight on its last word ("bachur"); the text; both times side by side in one pale-sky split panel, as the flyer sets them; the Shiur Machshava line; then the button (or the closed note) and the contact on one row. New CMS field `chavrusaPhoto`.
 
-### Twelfth round (Yosef): the chavrusa section from its flyer
+### Twelfth round (Yosef): the chavrusa section from its flyer (cards revised in the thirteenth round)
 
 Yosef wanted the section to carry the flyer's schedule and information. It is now the flyer as a section. A navy band, with the chavrusa photo faded in behind the heading: "Come LEARN with the RCK Summer Kollel" ("learn" yellow, as on the flyer) and "Just one hour can change your day!". Then three cards, as the flyer's panels:
 - **White:** dates, "Let us set you up with a chavrusa!", "For men, teenagers and kids", both times split side by side, the sign-up button (or closed note), and Rabbi Bernstein's contact.
@@ -171,6 +171,14 @@ Yosef wanted the section to carry the flyer's schedule and information. It is no
 - **Yellow:** "Evening schedule" with dotted leaders: Mincha 7:40, Shiur Machshava 7:55, Maariv 8:05, Chavrusa learning 8:20, Maariv 9:20.
 
 Three across on wide screens, the white card full-width over the other two on tablets, stacked on phones. New CMS fields: `chavrusaHighlight`, `chavrusaLead`, `chavrusaWho`, `chavrusaShiurTitle`, `chavrusaShiurText`, `chavrusaEvening`. This supersedes the eleventh round's layout (white, photo beside the text).
+
+### Thirteenth round (Yosef)
+
+- Background photo: Yosef's own shot of a bachur learning with community members (`photos/chavrusa-bg.jpg`, the right side cropped off).
+- Two cards, not three: the Shiur Machshava card is gone. The white chavrusa card is wider, without the dates. Before sign-up opens it shows a real-looking yellow button, "Sign-up coming soon!", with a soft pulse, not clickable (`chavrusaClosedNote`).
+- The yellow evening card is now the flyer's sky blue, called "Daily schedule", yellow heading, white rows, each with an optional second line: Learning 5:20 (teens and kids, Sun/Tues/Thurs), Mincha 7:40, Shiur Machshava 7:55 (with Rabbi Stohl), Maariv 8:05, Chavrusa learning 8:20.
+- "For the community" is larger.
+- The day section's afternoon and evening now match: community teens and kids 5:20–6:00, break until 7:40, Mincha 7:40, Shiur Machshava with Rabbi Stohl 7:55, Maariv 8:05, chavrusas with community members 8:20–9:20, then the Mussar chabura at 9:30.
 
 ## Questions and Answers
 

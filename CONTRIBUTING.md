@@ -538,12 +538,11 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `shabbosTitle` / `shabbosText` | Text | The yellow Shabbos card under "what's included". `shabbosPhoto` exists but isn't shown. |
 | `contactEmail` | Text | "Questions?" line at the end. |
 | `chavrusaTitle` / `chavrusaHighlight` / `chavrusaText` | Text | The community chavrusa section, built from its flyer: the heading ("Come learn with the RCK Summer Kollel"), the word in it shown yellow ("learn"), and the line under it ("Just one hour can change your day!"). No title = no section. |
-| `chavrusaLead` / `chavrusaWho` | Text | The white card: "Let us set you up with a chavrusa!" and who it's for. The card also shows `dates`. |
-| `chavrusaShiurTitle` / `chavrusaShiurText` | Text | The blue card: "Join a Shiur Machshava" and its time. It shows the Rosh Kollel's name and `roshKollelPhoto`. |
-| `chavrusaEvening` | Array | The yellow "Evening schedule" card: `[{ "time", "label" }]` in order, e.g. `{ "time": "7:40 PM", "label": "Mincha" }`. |
+| `chavrusaLead` / `chavrusaWho` | Text | The white card: "Let us set you up with a chavrusa!" and who it's for. |
+| `chavrusaEvening` | Array | The blue "Daily schedule" card: `[{ "time", "label", "note" }]` in order, e.g. `{ "time": "7:55 PM", "label": "Shiur Machshava", "note": "with Rabbi Stohl" }`. `note` is an optional second line. (`chavrusaShiurTitle` / `chavrusaShiurText` are no longer shown.) |
 | `chavrusaSlots` | Array | The two learning times in the white card: `[{ "time", "days" }]`, e.g. `{ "time": "8:20 – 9:20 PM", "days": "Sun – Thurs" }` (`who` optional). |
 | `chavrusaContact` | Text | The "for more info" line. (`chavrusaNote` is no longer shown.) |
-| `chavrusaClosedNote` | Text | Shown instead of the Sign up button while the form is off. |
+| `chavrusaClosedNote` | Text | The button's words while the form is off ("Sign-up coming soon!"); it looks like the button but can't be clicked. |
 | `chavrusaPhoto` | Text | The photo behind the heading (a site path or Wix URL). |
 | `chavrusaSlug` / `chavrusaFlyer` | Text | The `SignupForms` row (`summer-kollel-chavrusa`) and the flyer shown beside it. **To open sign-up, switch that form's `isOpen` on.** |
 | `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
