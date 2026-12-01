@@ -1106,8 +1106,12 @@ const email = page.contactEmail?.trim();
 	}
 	.skc-bg {
 		position: absolute;
-		inset: 0 0 auto;
-		width: 100%;
+		/* Wider than the band and pulled left, so the smiling man sits left
+		   of the heading instead of behind it. */
+		top: 0;
+		left: -15%;
+		width: 118%;
+		max-width: none;
 		height: 30rem;
 		object-fit: cover;
 		object-position: 40% 35%;
@@ -1164,9 +1168,7 @@ const email = page.contactEmail?.trim();
 	}
 	/* 1. the chavrusa */
 	.skc-card--main {
-		background: rgb(255 255 255 / 0.86);
-		-webkit-backdrop-filter: blur(6px);
-		backdrop-filter: blur(6px);
+		background: #fff;
 		color: var(--color-navy-700);
 	}
 	.skc-lead {
@@ -1183,7 +1185,7 @@ const email = page.contactEmail?.trim();
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		border-radius: 0.4rem;
-		background: rgb(217 239 251 / 0.85);
+		background: var(--sk-sky-pale);
 	}
 	.skc-slot {
 		display: grid;
