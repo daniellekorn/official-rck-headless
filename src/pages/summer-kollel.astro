@@ -208,7 +208,7 @@ const email = page.contactEmail?.trim();
 								<defs>
 									<mask id="skd-phase" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
 										<rect x="-30" y="-30" width="60" height="60" fill="#fff" />
-										<circle r="9.6" cx="28" cy="-5" fill="#000" data-skd-shadow />
+										<circle r="9.2" cx="28" cy="-4" fill="#000" data-skd-shadow />
 									</mask>
 								</defs>
 								<g data-skd-sun>
@@ -216,7 +216,15 @@ const email = page.contactEmail?.trim();
 									<g class="skd-dial-rays" data-skd-rays>
 										<path d="M0 -15.5V-19M0 15.5V19M-15.5 0H-19M15.5 0H19M-11 -11l-2.5 -2.5M11 11l2.5 2.5M-11 11l-2.5 2.5M11 -11l2.5 -2.5" />
 									</g>
-									<circle class="skd-dial-sun" r="10" cx="0" cy="0" mask="url(#skd-phase)" data-skd-orb />
+									{/* A disk of the sky's colour under the marker hides the arc
+									    line where the moon is in shadow. */}
+									<g data-skd-body>
+									<circle class="skd-dial-sky" r="10.5" cx="0" cy="0" />
+									{/* The glow sits on a wrapper so it follows the cut-out shape. */}
+									<g class="skd-dial-glow">
+										<circle class="skd-dial-sun" r="10" cx="0" cy="0" mask="url(#skd-phase)" />
+									</g>
+									</g>
 								</g>
 							</svg>
 							<div class="skd-ends" aria-hidden="true">
@@ -1011,7 +1019,12 @@ const email = page.contactEmail?.trim();
 	}
 	.skd-dial-sun {
 		fill: var(--sk-yellow);
-		filter: drop-shadow(0 0 7px rgb(252 216 76 / 0.9));
+	}
+	.skd-dial-sky {
+		fill: var(--ground);
+	}
+	.skd-dial-glow {
+		filter: drop-shadow(0 0 6px rgb(252 216 76 / 0.8));
 	}
 	.skd-dial-rays path {
 		fill: none;
@@ -1598,6 +1611,7 @@ const email = page.contactEmail?.trim();
 	const sun = day?.querySelector<SVGGElement>("[data-skd-sun]");
 	const shadow = day?.querySelector<SVGCircleElement>("[data-skd-shadow]");
 	const rays = day?.querySelector<SVGGElement>("[data-skd-rays]");
+	const body = day?.querySelector<SVGGElement>("[data-skd-body]");
 	const timeEl = day?.querySelector<HTMLElement>("[data-skd-time]");
 	const ampmEl = day?.querySelector<HTMLElement>("[data-skd-ampm]");
 	const nowEl = day?.querySelector<HTMLElement>("[data-skd-now]");
@@ -1655,7 +1669,14 @@ const email = page.contactEmail?.trim();
 			const a = Math.PI * (1 - p);
 			sun.setAttribute("transform", `translate(${(110 + 100 * Math.cos(a)).toFixed(1)} ${(110 - 100 * Math.sin(a)).toFixed(1)})`);
 			// Sun → half sun → crescent moon across the day; always yellow.
-			if (shadow) shadow.setAttribute("cx", (6 + 22 * (1 - p) ** 2).toFixed(2));
+			if (shadow) {
+				// Slides in from the upper right; ends as a crescent (lit side lower left).
+				shadow.setAttribute("cx", (5 + 23 * (1 - p) ** 1.5).toFixed(2));
+				shadow.setAttribute("cy", (-4 * p).toFixed(2));
+			}
+			// The disk grows as the rays go, so the moon is about the size of the
+			// morning sun with its rays.
+			if (body) body.setAttribute("transform", `scale(${(1 + 0.5 * p).toFixed(3)})`);
 			if (rays) {
 				const r = Math.max(0, 1 - p * 2);
 				rays.style.opacity = r.toFixed(3);
