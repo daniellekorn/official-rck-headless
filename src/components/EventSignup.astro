@@ -9,7 +9,8 @@
  *
  * - Phones: the flyer fills the page and the panel is a sheet over its lower
  *   part. The sheet minimizes to a bar naming the event; what was typed stays
- *   (kept in localStorage per event until the sign-up is sent).
+ *   (kept in localStorage per event until the sign-up is sent, or for
+ *   30 minutes after the last change, whichever comes first).
  * - Computers: flyer on the left, panel on the right.
  * - English/Hebrew: the same flip button and turn as a two-language flyer.
  * - Priced choices can be paid right in the panel through Nedarim Plus's card
@@ -683,6 +684,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 
 	/** Remembered across events on this device: name, phone, email. */
 	const ME_KEY = "rck-signup-me";
+	/** An unsent draft is kept this long after its last change, then cleared. */
+	const DRAFT_TTL_MS = 30 * 60 * 1000;
 	const store = {
 		get(key: string) {
 			try {
@@ -832,6 +835,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			store.set(draftKey, {
 				answers: answers(),
 				lang,
+				at: Date.now(),
 			});
 		};
 
@@ -872,7 +876,12 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			}),
 		);
 		const restoreDraft = () => {
-			const d = store.get(draftKey);
+			let d = store.get(draftKey);
+			// Too old (or saved before drafts were dated): start fresh.
+			if (d && !(typeof d.at === "number" && Date.now() - d.at < DRAFT_TTL_MS)) {
+				store.del(draftKey);
+				d = null;
+			}
 			const me = store.get(ME_KEY) ?? {};
 			for (const q of cfg.questions) {
 				const remembered = q.type === "name" ? me.name : q.type === "phone" ? me.phone : q.type === "email" ? me.email : undefined;
