@@ -230,7 +230,7 @@ The day section's 7:55 slot, between Mincha and Maariv, is now "Mussar chabura w
 
 ## Open before release
 
-- ~~Confirm the 2027 dates~~ June 22 – July 21 (Yosef, 2026-12-01; set in the CMS). Both flyers re-exported from Canva with the new dates (page 1 of each) as `flyer-2027.jpg` and `chavrusa-flyer-2027.jpg`, new names so browsers don't show the cached old ones; the old files are removed. The application flyer was re-exported again on 2026-12-02 with a new QR code (`flyer-2027b.jpg`; the previous file deleted). The chavrusa flyer too (`chavrusa-flyer-2027b.jpg`; previous deleted). Still open: the application deadline.
+- ~~Confirm the 2027 dates~~ June 22 – July 21 (Yosef, 2026-12-01; set in the CMS). Both flyers re-exported from Canva with the new dates (page 1 of each) as `flyer-2027.jpg` and `chavrusa-flyer-2027.jpg`, new names so browsers don't show the cached old ones; the old files are removed. The application flyer was re-exported again on 2026-12-02 with a new QR code (`flyer-2027b.jpg`, then again with another new QR code as `flyer-2027c.jpg`; previous files deleted). The chavrusa flyer too (`chavrusa-flyer-2027b.jpg`; previous deleted). Still open: the application deadline.
 - The second testimonial quote.
 - Wix dashboard SEO for /summer-kollel, set right after release (the page has no SEO entry in Wix before that). Text:
   - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"
