@@ -184,6 +184,11 @@ Three across on wide screens, the white card full-width over the other two on ta
 
 After applications close the strip should go, then come back when community chavrusa sign-up opens, saying "Learn with the Summer Kollel. Sign up for a chavrusa now! Learn more". The strip now picks its message by itself: applications open (`registrationOpen` + the application form open) → `bannerText` to /summer-kollel; else chavrusa form open → `chavrusaBannerText` to `/summer-kollel#chavrusa-section`; else nothing. `bannerOnHome` / `bannerOnLearn` still allow it per page. So the office only switches forms on and off; the banner follows. Dev: `?skbanner=apply|chavrusa|none`.
 
+### Fifteenth round (Yosef): day section pictures
+
+- Breakfast's name card shows a cereal box, Mincha's an open book (by label; other cards keep the sun / sunset / moon by time).
+- New photos from Yosef: 9:15 morning seder (`photos/morning-seder.jpg`, a full beis medrash with bachurim, community and kids) and 3:00 second seder (`photos/second-seder.jpg`).
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?
