@@ -210,11 +210,11 @@ The strip was moved by a script every frame (and measured the layout each time);
 - **Q:** Content in code or the CMS?
   **A:** CMS for every word, date and the schedule, so next summer is an office edit. Photos and videos ship in `public/` for now, and the row can point at Wix URLs instead.
 - **Q:** The flyer's "June 16 – July 15" is from the copied 2026 design. Is it this year's?
-  **A:** Used as given. `dates` is a CMS field; confirm before release.
+  **A:** Used as given. `dates` is a CMS field; confirm before release. Confirmed for 2027: June 22 – July 21.
 
 ## Open before release
 
-- Confirm the 2027 dates (Yosef will update; June 16 – July 15 for now) and the application deadline.
+- ~~Confirm the 2027 dates~~ June 22 – July 21 (Yosef, 2026-12-01; set in the CMS). Still open: the application deadline, and the two flyers (application and chavrusa) still show the 2026 dates.
 - The second testimonial quote.
 - Wix dashboard SEO for /summer-kollel, set right after release (the page has no SEO entry in Wix before that). Text:
   - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"

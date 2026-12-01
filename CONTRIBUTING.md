@@ -520,7 +520,7 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 
 | Field | Type | Notes |
 |---|---|---|
-| `year` / `yearLabel` / `dates` | Number / Text / Text | `2027`, `Year 2`, `June 16 – July 15`. |
+| `year` / `yearLabel` / `dates` | Number / Text / Text | `2027`, `Year 2`, `June 22 – July 21`. |
 | `registrationOpen` | Boolean | Untick when applications close: the page says "See you next summer" with `closedNote`, and the banners disappear. |
 | `signupSlug` | Text | The `SignupForms` row's `slug` for the application (`summer-kollel`). |
 | `closedNote` | Text | Shown instead of the Apply button when closed. |
