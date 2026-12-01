@@ -206,6 +206,17 @@ const email = page.contactEmail?.trim();
 								    goes on, into a half sun and finally a crescent moon, always
 								    yellow. A shadow disk slides across it (the mask); the rays fade. */}
 								<defs>
+									<filter id="skd-outline" x="-60%" y="-60%" width="220%" height="220%">
+										<feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="grown" />
+										<feFlood flood-color="#07173a" flood-opacity="0" data-skd-outline />
+										<feComposite in2="grown" operator="in" result="ring" />
+										<feMerge>
+											<feMergeNode in="ring" />
+											<feMergeNode in="SourceGraphic" />
+										</feMerge>
+									</filter>
+									{/* The navy outline (above) fades in with the evening, so the
+									    moon stands out where it sits over the yellow bar. */}
 									<mask id="skd-phase" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
 										<rect x="-30" y="-30" width="60" height="60" fill="#fff" />
 										<circle r="9.2" cx="28" cy="-4" fill="#000" data-skd-shadow />
@@ -216,13 +227,12 @@ const email = page.contactEmail?.trim();
 									<g class="skd-dial-rays" data-skd-rays>
 										<path d="M0 -15.5V-19M0 15.5V19M-15.5 0H-19M15.5 0H19M-11 -11l-2.5 -2.5M11 11l2.5 2.5M-11 11l-2.5 2.5M11 -11l2.5 -2.5" />
 									</g>
-									{/* A disk of the sky's colour under the marker hides the arc
-									    line where the moon is in shadow. */}
 									<g data-skd-body>
-									<circle class="skd-dial-sky" r="10.5" cx="0" cy="0" />
 									{/* The glow sits on a wrapper so it follows the cut-out shape. */}
 									<g class="skd-dial-glow">
-										<circle class="skd-dial-sun" r="10" cx="0" cy="0" mask="url(#skd-phase)" />
+										<g filter="url(#skd-outline)">
+											<circle class="skd-dial-sun" r="10" cx="0" cy="0" mask="url(#skd-phase)" />
+										</g>
 									</g>
 									</g>
 								</g>
@@ -1020,9 +1030,6 @@ const email = page.contactEmail?.trim();
 	.skd-dial-sun {
 		fill: var(--sk-yellow);
 	}
-	.skd-dial-sky {
-		fill: var(--ground);
-	}
 	.skd-dial-glow {
 		filter: drop-shadow(0 0 6px rgb(252 216 76 / 0.8));
 	}
@@ -1612,6 +1619,7 @@ const email = page.contactEmail?.trim();
 	const shadow = day?.querySelector<SVGCircleElement>("[data-skd-shadow]");
 	const rays = day?.querySelector<SVGGElement>("[data-skd-rays]");
 	const body = day?.querySelector<SVGGElement>("[data-skd-body]");
+	const outline = day?.querySelector<SVGElement>("[data-skd-outline]");
 	const timeEl = day?.querySelector<HTMLElement>("[data-skd-time]");
 	const ampmEl = day?.querySelector<HTMLElement>("[data-skd-ampm]");
 	const nowEl = day?.querySelector<HTMLElement>("[data-skd-now]");
@@ -1677,6 +1685,7 @@ const email = page.contactEmail?.trim();
 			// The disk grows as the rays go, so the moon is about the size of the
 			// morning sun with its rays.
 			if (body) body.setAttribute("transform", `scale(${(1 + 0.5 * p).toFixed(3)})`);
+			if (outline) outline.setAttribute("flood-opacity", Math.min(1, Math.max(0, (p - 0.62) / 0.25)).toFixed(3));
 			if (rays) {
 				const r = Math.max(0, 1 - p * 2);
 				rays.style.opacity = r.toFixed(3);
