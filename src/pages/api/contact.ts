@@ -38,7 +38,8 @@ const readEnv = (locals: Record<string, unknown>, key: string): string | undefin
 	const fromLocals = locals?.[key];
 	if (typeof fromLocals === "string" && fromLocals) return fromLocals;
 	const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
-	return proc?.env?.[key] || undefined;
+	// The dev server keeps .env.local in import.meta.env, not process.env.
+	return proc?.env?.[key] || (import.meta.env as Record<string, string | undefined>)[key] || undefined;
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
