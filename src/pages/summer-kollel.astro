@@ -57,6 +57,16 @@ const chTitle =
 const chEvening = (page.chavrusaEvening ?? []).filter((e) => e?.label?.trim());
 
 const schedule = sortedSchedule(page);
+// The semicircle's right-hand label: when the day's last item runs "Until 9:30",
+// that's when the day ends; otherwise the last item's start time.
+const lastItem = schedule[schedule.length - 1];
+const until = /until\s+(\d{1,2}):(\d{2})/i.exec(lastItem?.note ?? "");
+let dayEndLabel = lastItem ? clockLabel(lastItem.time) : "";
+if (lastItem && until) {
+	let h = Number(until[1]);
+	if (h < Math.floor(hoursOf(lastItem.time))) h += 12;
+	dayEndLabel = clockLabel(`${String(h).padStart(2, "0")}:${until[2]}`);
+}
 // "Summer Kollel" in the day's heading gets the site's yellow highlight.
 const dayTitleText = page.scheduleTitle ?? "A day in the RCK Summer Kollel";
 const hl = dayTitleText.toLowerCase().indexOf("summer kollel");
@@ -239,7 +249,7 @@ const email = page.contactEmail?.trim();
 							</svg>
 							<div class="skd-ends" aria-hidden="true">
 								<span>{clockLabel(schedule[0].time)}</span>
-								<span>{clockLabel(schedule[schedule.length - 1].time)}</span>
+								<span>{dayEndLabel}</span>
 							</div>
 							<div class="skd-arrows">
 								<button type="button" class="skd-arrow" data-skd-step="-1" aria-label="Earlier in the day">

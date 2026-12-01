@@ -211,6 +211,10 @@ Yosef (Chrome, trackpad): scrolling stops with the chavrusa cards on screen and 
 
 The marker starts as a sun with rays and, as the day goes on, becomes a half sun and finally a crescent moon at 9:30 pm, always flyer yellow (Yosef: "keep it the same color whole way through - just shape transitions"). A shadow disk slides across it (an SVG mask, `cx = 6 + 22·(1−p)²`, half covered around mid-day) and the rays shrink and fade by mid-day. It replaces the old separate moon circle that switched on at night. Revised after Yosef's look: the glow is on a wrapper so it follows the cut-out shape (it outlined the shadow disk before); the moon sits over the bar like the sun (Yosef didn't like the bar looking cut off by a sky-coloured disk, tried briefly), with a thin navy outline (SVG feMorphology dilate, 1.1) that fades in from late afternoon so it stands out against the yellow bar; the shadow moves as `cx = 5 + 23·(1−p)^1.5`, `cy = −4p` (a clear half sun mid-afternoon); and the disk grows to 1.5× by night so the crescent is about the size of the morning sun with its rays.
 
+### Twenty-first round (Yosef): the Mussar chabura moves to the evening break
+
+The day section's 7:55 slot, between Mincha and Maariv, is now "Mussar chabura with Rabbi Stohl" (it was "Shiur Machshava with Rabbi Stohl"); the separate 9:30 pm Mussar chabura is gone, and the chavrusas with community members run 8:20 until 9:30. The semicircle still ends at "9:30 pm": its right-hand label now shows the last item's "Until H:MM" when it has one (else its start time). The chavrusa section's Daily schedule card is unchanged (Shiur Machshava 7:55).
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?
