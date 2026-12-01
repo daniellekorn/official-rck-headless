@@ -1111,6 +1111,7 @@ const email = page.contactEmail?.trim();
 	.skc {
 		position: relative;
 		overflow: hidden;
+		overflow: clip;
 		isolation: isolate;
 		background: linear-gradient(180deg, #1f4f8f 0%, var(--color-navy-700) 70%);
 		color: #fff;
@@ -1316,7 +1317,10 @@ const email = page.contactEmail?.trim();
 	.skl {
 		background: linear-gradient(180deg, var(--sk-sky-light) 0%, var(--sk-sky) 100%);
 		padding-block: clamp(2.5rem, 5vw, 4rem);
+		/* clip, not hidden: a hidden box is still a (locked) scroll area, and
+		   Safari can latch a trackpad scroll onto it, so the page stalls. */
 		overflow: hidden;
+		overflow: clip;
 		/* Just pictures going by, with no handlers of their own. A finger lands
 		   on the strip itself and vertical swipes are always the page's
 		   (pan-y), so scrolling never stops here. Only paints inside itself. */
