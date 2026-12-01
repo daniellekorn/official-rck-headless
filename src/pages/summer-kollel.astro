@@ -392,6 +392,7 @@ const email = page.contactEmail?.trim();
 									sizes="(min-width: 1024px) 26rem, 70vw"
 									alt={half === 0 ? (l.caption ?? "") : ""}
 									loading="lazy"
+									decoding="async"
 									draggable="false"
 									class="skl-photo"
 								/>
@@ -1241,24 +1242,13 @@ const email = page.contactEmail?.trim();
 		background: var(--sk-yellow-hover);
 	}
 	/* Before sign-up opens: the same button, with a soft pulse, not clickable. */
+	/* Before sign-up opens: the same button, not clickable. No pulse: an
+	   animation here made scrolling past this section stall in Chrome. */
 	.skc-btn--soon {
 		cursor: default;
-		box-shadow: 0 0 0 0 rgb(252 216 76 / 0.6);
-		animation: skc-soon 2.4s ease-out infinite;
 	}
 	.skc-btn--soon:hover {
 		background: var(--sk-yellow);
-	}
-	@keyframes skc-soon {
-		70%,
-		100% {
-			box-shadow: 0 0 0 0.6rem rgb(252 216 76 / 0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.skc-btn--soon {
-			animation: none;
-		}
 	}
 	.skc-contact {
 		text-wrap: balance;
@@ -1773,20 +1763,23 @@ const email = page.contactEmail?.trim();
 		};
 		addEventListener("pointerup", stop);
 		addEventListener("pointercancel", stop);
-		arcArea.addEventListener(
-			"wheel",
-			(e) => {
-				const delta = e.deltaY + e.deltaX;
-				if (!delta) return;
-				// At the start or end of the day, let the page scroll on.
-				if ((delta < 0 && p <= 0) || (delta > 0 && p >= 1)) return;
-				e.preventDefault();
-				cancelAnimationFrame(anim);
-				heading = -1;
-				show(p + delta / 1400);
-			},
-			{ passive: false },
-		);
+		const onWheel = (e: WheelEvent) => {
+			const delta = e.deltaY + e.deltaX;
+			if (!delta) return;
+			// At the start or end of the day, let the page scroll on.
+			if ((delta < 0 && p <= 0) || (delta > 0 && p >= 1)) return;
+			e.preventDefault();
+			cancelAnimationFrame(anim);
+			heading = -1;
+			show(p + delta / 1400);
+		};
+		// Listen only while the mouse is over the semicircle: a blocking wheel
+		// listener that is always on makes Chrome hold every scroll on the page
+		// until the page is free, so scrolling elsewhere could stall.
+		arcArea.addEventListener("pointerenter", (e) => {
+			if (e.pointerType === "mouse") arcArea.addEventListener("wheel", onWheel, { passive: false });
+		});
+		arcArea.addEventListener("pointerleave", () => arcArea.removeEventListener("wheel", onWheel));
 
 		// Swiping the picture: left = later, right = earlier.
 		if (frameEl) {

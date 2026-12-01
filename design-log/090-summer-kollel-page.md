@@ -175,7 +175,7 @@ Three across on wide screens, the white card full-width over the other two on ta
 ### Thirteenth round (Yosef)
 
 - Background photo: Yosef's own shot of a bachur learning with community members (`photos/chavrusa-bg.jpg`, the right side cropped off).
-- Two cards, not three: the Shiur Machshava card is gone. The white chavrusa card is wider, without the dates. Before sign-up opens it shows a real-looking yellow button, "Sign-up coming soon!", with a soft pulse, not clickable (`chavrusaClosedNote`).
+- Two cards, not three: the Shiur Machshava card is gone. The white chavrusa card is wider, without the dates. Before sign-up opens it shows a real-looking yellow button, "Sign-up coming soon!", not clickable (`chavrusaClosedNote`); its pulse was removed in the nineteenth round.
 - The yellow evening card is now the flyer's sky blue, called "Daily schedule", yellow heading, white rows, each with an optional second line: Chavrusa learning 5:20 (teens and kids, Sun/Tues/Thurs), Mincha 7:40, Shiur Machshava 7:55 (with Rabbi Stohl), Maariv 8:05, Chavrusa learning 8:20.
 - "For the community" is larger.
 - The day section's afternoon and evening now match: community teens and kids 5:20–6:00, break until 7:40, Mincha 7:40, Shiur Machshava with Rabbi Stohl 7:55, Maariv 8:05, chavrusas with community members 8:20–9:20, then the Mussar chabura at 9:30.
@@ -202,6 +202,10 @@ The strip was moved by a script every frame (and measured the layout each time);
 - **Strip still caught the scroll on phones** after the CSS change. Now a finger lands on the strip itself (no `pointer-events: none`), with `touch-action: pan-y` so vertical swipes are always the page's, `contain: paint`, and the loop pauses while the strip is off screen (IntersectionObserver, 200px margin). Desktop wheel scrolling over it was already normal. Not yet confirmed on a real phone. Yosef: still catches, on the computer too. Chrome (simulated trackpad) scrolls past cleanly, so likely Safari latching the trackpad gesture onto the strip's `overflow: hidden` box (a locked scroll container with content far wider than it). The strip and the chavrusa band (its photo is 118% wide) now use `overflow: clip`, which clips without making a scroll container.
 - **"All expenses paid" tags on phones:** two to a row, equal width (Housing + Food, Tiyulim + Seforim).
 - The header's pink bag and takeaway cups: an in-code clean-up was tried and dropped. Yosef supplied his own edit of the same photo (`src/hero-edited.jpg`, 2000×960 once the empty area below it was cropped off), now the header; a second version of his edit replaced the first (bag gone, the tea cup kept).
+
+### Nineteenth round (Yosef): scrolling stalled at the chavrusa section (Chrome)
+
+Yosef (Chrome, trackpad): scrolling stops with the chavrusa cards on screen and needs a second swipe. Not reproducible headless, but two things there fit: the "Sign-up coming soon!" button's pulse animated `box-shadow` (repainted every frame on the main thread), and the day section's non-passive `wheel` listener on the semicircle, always attached, which can make Chrome hold every wheel event on the page for the main thread. Fixes: the pulse is removed (Yosef agreed; the button is plain), and the semicircle's wheel listener is attached only while a mouse is over it (`pointerenter` / `pointerleave`). Checked: over the semicircle the wheel still turns the clock without moving the page; elsewhere the page scrolls. The strip's photos also decode off the main thread (`decoding="async"`).
 
 ## Questions and Answers
 
