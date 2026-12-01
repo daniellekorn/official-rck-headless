@@ -46,6 +46,10 @@ const chFlyer = {
 	category: "events",
 } as Flyer;
 const chSlots = (page.chavrusaSlots ?? []).filter((s) => s?.time?.trim());
+// The last word of the heading ("bachur") gets the site's yellow highlight.
+const chTitleText = page.chavrusaTitle ?? "";
+const chCut = chTitleText.trimEnd().lastIndexOf(" ");
+const chTitle = chCut < 0 ? ["", chTitleText, ""] : [chTitleText.slice(0, chCut + 1), chTitleText.slice(chCut + 1).trimEnd(), ""];
 
 const schedule = sortedSchedule(page);
 // "Summer Kollel" in the day's heading gets the site's yellow highlight.
@@ -304,26 +308,37 @@ const email = page.contactEmail?.trim();
 
 		{/* ── Learn with a bachur: community chavrusas ─────────────────── */}
 		{page.chavrusaTitle && (
-			<section id="chavrusa-section" class="skc">
-				<div class="skc-inner container-page">
-					<div class="skc-head" data-reveal="up">
-						<p class="skc-kicker">For the community</p>
-						<h2 class="skc-title">{page.chavrusaTitle}</h2>
-						{page.chavrusaText && <p class="skc-text">{page.chavrusaText}</p>}
-					</div>
-					<div class="skc-side" data-reveal="up" data-reveal-delay="160">
-						{chSlots.length > 0 && (
-							<ul class="skc-slots">
-								{chSlots.map((s) => (
-									<li class="skc-slot">
-										<span class="skc-time">{s.time}</span>
-										{s.days && <span class="skc-days">{s.days}</span>}
-										{s.who && <span class="skc-who">{s.who}</span>}
-									</li>
-								))}
-							</ul>
-						)}
-						{page.chavrusaNote && <p class="skc-note">{page.chavrusaNote}</p>}
+			<section id="chavrusa-section" class="skc container-page">
+				{page.chavrusaPhoto && (
+					<figure class="skc-photo" data-reveal="right">
+						<img
+							src={small(page.chavrusaPhoto)}
+							srcset={page.chavrusaPhoto.startsWith("/summer-kollel/photos/") ? `${small(page.chavrusaPhoto)} 900w, ${page.chavrusaPhoto} 1800w` : undefined}
+							sizes="(min-width: 900px) 46vw, 92vw"
+							alt="A Summer Kollel bachur learning with a father and his son"
+							loading="lazy"
+						/>
+					</figure>
+				)}
+				<div class="skc-body" data-reveal="up" data-reveal-delay="120">
+					<p class="skc-kicker">For the community</p>
+					<h2 class="skc-title">
+						{chTitle[0]}{chTitle[1] && <Highlight duration={1400} delay={300}>{chTitle[1]}</Highlight>}{chTitle[2]}
+					</h2>
+					{page.chavrusaText && <p class="skc-text">{page.chavrusaText}</p>}
+					{chSlots.length > 0 && (
+						<ul class="skc-slots">
+							{chSlots.map((s) => (
+								<li class="skc-slot">
+									<span class="skc-time">{s.time}</span>
+									{s.days && <span class="skc-days">{s.days}</span>}
+									{s.who && <span class="skc-who">{s.who}</span>}
+								</li>
+							))}
+						</ul>
+					)}
+					{page.chavrusaNote && <p class="skc-note">{page.chavrusaNote}</p>}
+					<div class="skc-actions">
 						{chOpen ? (
 							<a href="#chavrusa" data-signup-open={chForm!.slug} class="skc-btn">Sign up for a chavrusa</a>
 						) : (
@@ -1049,20 +1064,38 @@ const email = page.contactEmail?.trim();
 	/* ── Life: an endless strip of photos ───────────────────────── */
 	/* Two identical halves; the script slides the track and wraps it by one
 	   half, so the loop has no seam. */
-	/* Learn with a bachur: a pale-sky band, the times as tags. */
+	/* Learn with a bachur: the photo with a sky block behind it (as the Rosh
+	   Kollel card), the times side by side in one split panel (as the flyer). */
 	.skc {
-		background: var(--sk-sky-pale);
 		padding-block: var(--sk-pad);
-	}
-	.skc-inner {
 		display: grid;
-		gap: 2rem;
+		gap: 2.5rem;
 		align-items: center;
 	}
-	.skc-head {
+	.skc-photo {
+		position: relative;
+		margin: 0 0.9rem 0.9rem 0;
+	}
+	.skc-photo::before {
+		content: "";
+		position: absolute;
+		inset: 0.9rem -0.9rem -0.9rem 0.9rem;
+		border-radius: 0.5rem;
+		background: var(--sk-sky);
+	}
+	.skc-photo img {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		object-position: 60% 50%;
+		border-radius: 0.5rem;
+	}
+	.skc-body {
 		display: grid;
-		gap: 0.9rem;
-		max-width: 38rem;
+		gap: 1rem;
+		max-width: 36rem;
 	}
 	.skc-kicker {
 		font-size: 0.8rem;
@@ -1075,38 +1108,36 @@ const email = page.contactEmail?.trim();
 		font-family: var(--font-display);
 		font-weight: 500;
 		text-transform: uppercase;
-		line-height: 1.02;
+		line-height: 1.05;
 		color: var(--color-navy-700);
 		font-size: var(--sk-h2);
 	}
 	.skc-text {
-		font-size: 1.15rem;
+		font-size: 1.12rem;
 		line-height: 1.55;
 		color: var(--color-navy-600);
 	}
-	.skc-side {
-		display: grid;
-		gap: 1rem;
-	}
 	.skc-slots {
+		margin-top: 0.5rem;
 		display: grid;
-		gap: 0.75rem;
+		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+		border-radius: 0.5rem;
+		background: var(--sk-sky-pale);
+		overflow: hidden;
 	}
 	.skc-slot {
 		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 1rem;
-		align-items: baseline;
+		gap: 0.15rem;
 		padding: 1rem 1.25rem;
-		border-radius: 0.4rem;
-		background: #fff;
-		border-left: 4px solid var(--sk-sky);
+	}
+	.skc-slot + .skc-slot {
+		border-left: 2px solid #fff;
 	}
 	.skc-time {
-		grid-row: span 2;
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 1.45rem;
+		font-size: 1.5rem;
+		line-height: 1.1;
 		color: var(--color-navy-700);
 		white-space: nowrap;
 	}
@@ -1118,22 +1149,25 @@ const email = page.contactEmail?.trim();
 		color: var(--color-navy-600);
 		font-size: 0.95rem;
 	}
-	.skc-note,
-	.skc-contact {
+	.skc-note {
 		color: var(--color-navy-600);
-		font-size: 0.98rem;
+		font-size: 0.95rem;
+	}
+	.skc-actions {
+		margin-top: 0.4rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
 	}
 	.skc-closed {
-		justify-self: start;
 		padding: 0.45rem 0.9rem;
 		border-radius: 999px;
 		border: 1.5px dashed var(--sk-sky-deep);
 		color: var(--color-navy-700);
 		font-weight: 700;
-		text-wrap: balance;
 	}
 	.skc-btn {
-		justify-self: start;
 		padding: 0.6rem 1.1rem;
 		border-radius: 0.125rem;
 		background: var(--sk-yellow);
@@ -1145,18 +1179,20 @@ const email = page.contactEmail?.trim();
 	.skc-btn:hover {
 		background: var(--sk-yellow-hover);
 	}
+	.skc-contact {
+		color: var(--color-navy-600);
+		font-size: 0.95rem;
+	}
 	@media (min-width: 900px) {
-		.skc-inner {
+		.skc {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			gap: 4rem;
 		}
 	}
 	@media (max-width: 420px) {
-		.skc-slot {
-			grid-template-columns: 1fr;
-		}
-		.skc-time {
-			grid-row: auto;
+		.skc-slot + .skc-slot {
+			border-left: 0;
+			border-top: 2px solid #fff;
 		}
 	}
 	.skl {

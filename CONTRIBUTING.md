@@ -541,6 +541,7 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `chavrusaSlots` | Array | Its learning times: `[{ "time", "days", "who" }]`, e.g. `{ "time": "8:20 – 9:20 PM", "days": "Sun – Thurs", "who": "For everyone" }`. |
 | `chavrusaNote` / `chavrusaContact` | Text | A line under the times, and the "for more info" line. |
 | `chavrusaClosedNote` | Text | Shown instead of the Sign up button while the form is off. |
+| `chavrusaPhoto` | Text | The photo beside it (a site path or Wix URL). |
 | `chavrusaSlug` / `chavrusaFlyer` | Text | The `SignupForms` row (`summer-kollel-chavrusa`) and the flyer shown beside it. **To open sign-up, switch that form's `isOpen` on.** |
 | `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
 | `bannerText` | Text | The sky-blue strip (white words) on the home and Learn pages; it scrolls in an endless loop. |
