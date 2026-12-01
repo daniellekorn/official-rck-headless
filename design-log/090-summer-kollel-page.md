@@ -197,6 +197,12 @@ The header is now Yosef's photo of Rabbi Stohl's shiur around the table under th
 
 The strip was moved by a script every frame (and measured the layout each time); phones pause scripts during a scroll, so it froze and jumped. It is now a CSS animation (the track's two identical halves slide by half, looping), which the browser keeps running smoothly during scrolling; a small script only sets the duration from the strip's width (~28px/s), and only when the width really changes. Still no touch or mouse interaction; off for reduced motion.
 
+### Eighteenth round (Yosef)
+
+- **Strip still caught the scroll on phones** after the CSS change. Now a finger lands on the strip itself (no `pointer-events: none`), with `touch-action: pan-y` so vertical swipes are always the page's, `contain: paint`, and the loop pauses while the strip is off screen (IntersectionObserver, 200px margin). Desktop wheel scrolling over it was already normal. Not yet confirmed on a real phone.
+- **"All expenses paid" tags on phones:** two to a row, equal width (Housing + Food, Tiyulim + Seforim).
+- The header's pink bag and takeaway cups: an in-code clean-up was tried and dropped; Yosef will supply an edited photo.
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?

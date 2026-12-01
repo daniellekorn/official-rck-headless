@@ -668,6 +668,18 @@ const email = page.contactEmail?.trim();
 	.sks-paid :global(.paid-icon) {
 		font-size: 1.45em;
 	}
+	/* Phones: two to a row (Housing + Food, Tiyulim + Seforim), same width. */
+	@media (max-width: 639px) {
+		.sks-paid {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 0.7rem;
+		}
+		.sks-paid li {
+			padding: 0.6rem 0.8rem 0.6rem 0.7rem;
+			font-size: 1.05rem;
+		}
+	}
 	.sks-list {
 		margin-top: 2.25rem;
 		display: grid;
@@ -1305,9 +1317,11 @@ const email = page.contactEmail?.trim();
 		background: linear-gradient(180deg, var(--sk-sky-light) 0%, var(--sk-sky) 100%);
 		padding-block: clamp(2.5rem, 5vw, 4rem);
 		overflow: hidden;
-		/* Just pictures going by: no touch or mouse interaction, so every
-		   swipe and scroll is the page's. */
-		pointer-events: none;
+		/* Just pictures going by, with no handlers of their own. A finger lands
+		   on the strip itself and vertical swipes are always the page's
+		   (pan-y), so scrolling never stops here. Only paints inside itself. */
+		touch-action: pan-y;
+		contain: paint;
 		user-select: none;
 		-webkit-user-select: none;
 	}
@@ -1319,6 +1333,10 @@ const email = page.contactEmail?.trim();
 		display: flex;
 		width: max-content;
 		animation: skl-run var(--skl-dur, 90s) linear infinite;
+	}
+	/* Off screen: paused, so the phone does no work for it while scrolling elsewhere. */
+	.skl:not(.is-near) .skl-track {
+		animation-play-state: paused;
 	}
 	@keyframes skl-run {
 		from {
@@ -1802,6 +1820,7 @@ const email = page.contactEmail?.trim();
 		};
 		setDur();
 		new ResizeObserver(setDur).observe(stripHalf);
+		new IntersectionObserver(([e]) => strip.classList.toggle("is-near", e.isIntersecting), { rootMargin: "200px 0px" }).observe(strip);
 	}
 
 	// ── Apply pill: on screen from the end of the hero down.
