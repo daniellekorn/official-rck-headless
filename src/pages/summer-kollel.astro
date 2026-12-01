@@ -88,7 +88,7 @@ const email = page.contactEmail?.trim();
 			<div class="skh-plane skh-photo" data-depth="0.18">
 				<picture>
 					<source srcset="/summer-kollel/hero-m.jpg" media="(max-width: 700px)" />
-					<img src="/summer-kollel/hero.jpg" alt="" width="2000" height="923" fetchpriority="high" />
+					<img src="/summer-kollel/hero.jpg" alt="" width="2400" height="1108" fetchpriority="high" />
 				</picture>
 			</div>
 			<div class="skh-plane skh-light" data-depth="0.32" aria-hidden="true"></div>
@@ -484,6 +484,7 @@ const email = page.contactEmail?.trim();
 		height: 100%;
 		object-fit: cover;
 		object-position: 50% 45%;
+		opacity: 0.85;
 		/* A very slow push in and out, so the still photo breathes. */
 		animation: skh-breathe 28s ease-in-out infinite alternate;
 	}
@@ -510,21 +511,9 @@ const email = page.contactEmail?.trim();
 		position: absolute;
 		inset: 0;
 		background:
-			/* navy, deepest at the bottom, fading out toward the top */
-			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.85) 0%, rgb(from var(--color-navy-700) r g b / 0.5) 35%, rgb(from var(--color-navy-700) r g b / 0.18) 75%, rgb(from var(--color-navy-700) r g b / 0.04) 100%),
-			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.45) 0%, transparent 60%);
+			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.92) 0%, rgb(from var(--color-navy-700) r g b / 0.55) 38%, transparent 70%),
+			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.55) 0%, transparent 60%);
 		pointer-events: none;
-	}
-	.skh-title,
-	.skh-intro {
-		text-shadow: 0 1px 12px rgb(7 23 58 / 0.55);
-	}
-	/* Phones: the words cover most of the photo, so a steadier wash behind them. */
-	@media (max-width: 700px) {
-		.skh-scrim {
-			background:
-				linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.88) 0%, rgb(from var(--color-navy-700) r g b / 0.6) 55%, rgb(from var(--color-navy-700) r g b / 0.35) 100%);
-		}
 	}
 	.skh-copy {
 		position: relative;
