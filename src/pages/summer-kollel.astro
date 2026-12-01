@@ -510,8 +510,11 @@ const email = page.contactEmail?.trim();
 		position: absolute;
 		inset: 0;
 		background:
-			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.78) 0%, rgb(from var(--color-navy-700) r g b / 0.32) 34%, transparent 58%),
-			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.5) 0%, rgb(from var(--color-navy-700) r g b / 0.18) 40%, transparent 58%);
+			/* the flyer's dotted screen */
+			radial-gradient(rgb(from var(--color-navy-700) r g b / 0.55) 1.1px, transparent 1.6px) 0 0 / 7px 7px,
+			linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.88) 0%, rgb(from var(--color-navy-700) r g b / 0.5) 38%, rgb(from var(--color-navy-700) r g b / 0.2) 75%),
+			linear-gradient(90deg, rgb(from var(--color-navy-700) r g b / 0.55) 0%, transparent 60%),
+			rgb(from var(--color-navy-700) r g b / 0.22);
 		pointer-events: none;
 	}
 	.skh-title,
@@ -521,7 +524,9 @@ const email = page.contactEmail?.trim();
 	/* Phones: the words cover most of the photo, so a steadier wash behind them. */
 	@media (max-width: 700px) {
 		.skh-scrim {
-			background: linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.85) 0%, rgb(from var(--color-navy-700) r g b / 0.55) 55%, rgb(from var(--color-navy-700) r g b / 0.3) 100%);
+			background:
+				radial-gradient(rgb(from var(--color-navy-700) r g b / 0.55) 1.1px, transparent 1.6px) 0 0 / 7px 7px,
+				linear-gradient(0deg, rgb(from var(--color-navy-700) r g b / 0.88) 0%, rgb(from var(--color-navy-700) r g b / 0.6) 55%, rgb(from var(--color-navy-700) r g b / 0.35) 100%);
 		}
 	}
 	.skh-copy {
