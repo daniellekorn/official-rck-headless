@@ -1,29 +1,42 @@
 ---
 /**
- * A gold strip pointing to /summer-kollel, its words running in an endless
- * loop (design-log #090). Shown on the home and Learn pages while the
- * `SummerKollelPage` row says so: its switch for that page is on and
- * applications are open. The words are the row's `bannerText`.
+ * The sky-blue strip pointing to /summer-kollel, its words running in an
+ * endless loop (design-log #090). It shows on the home and Learn pages when
+ * that page's switch is on (`bannerOnHome` / `bannerOnLearn`), and says what
+ * is open right now, by itself:
+ *  - applications open (`registrationOpen` and the application form open)
+ *    → `bannerText`, linking to the page;
+ *  - otherwise, community chavrusa sign-up open (its form switched on)
+ *    → `chavrusaBannerText`, linking to the chavrusa section;
+ *  - neither → no strip.
+ * On the dev server, ?skbanner=apply|chavrusa|none forces one.
  */
 import { getSummerKollelPage } from "../lib/summer-kollel";
+import { getSignupFormBySlug, isClosed } from "../lib/event-signup";
 
 interface Props {
 	where: "home" | "learn";
 }
 
 const page = await getSummerKollelPage();
-const on =
-	page?.registrationOpen !== false &&
-	Boolean(page?.bannerText?.trim()) &&
-	(Astro.props.where === "home" ? page?.bannerOnHome : page?.bannerOnLearn) === true;
-const text = page?.bannerText?.trim() ?? "";
+const switchedOn = (Astro.props.where === "home" ? page?.bannerOnHome : page?.bannerOnLearn) === true;
+const [appForm, chForm] = page
+	? await Promise.all([getSignupFormBySlug(page.signupSlug), getSignupFormBySlug(page.chavrusaSlug)])
+	: [null, null];
+const appOpen = page?.registrationOpen !== false && appForm !== null && !isClosed(appForm, null) && Boolean(page?.bannerText?.trim());
+const chOpen = chForm !== null && !isClosed(chForm, null) && Boolean(page?.chavrusaBannerText?.trim());
+const forced = import.meta.env.DEV ? Astro.url.searchParams.get("skbanner") : null;
+const mode = forced ?? (appOpen ? "apply" : chOpen ? "chavrusa" : "none");
+const on = switchedOn && (mode === "apply" || mode === "chavrusa");
+const text = (mode === "chavrusa" ? page?.chavrusaBannerText : page?.bannerText)?.trim() ?? "";
+const href = mode === "chavrusa" ? "/summer-kollel#chavrusa-section" : "/summer-kollel";
 // Enough copies to cover a wide screen; the track holds two identical halves
 // and slides by exactly one half, so the loop has no seam.
 const copies = 4;
 ---
 
 {on && (
-	<a href="/summer-kollel" class="skb" aria-label={`${text}. Learn more about the Summer Kollel`}>
+	<a href={href} class="skb" aria-label={`${text}${/[.!?]$/.test(text) ? "" : "."} Learn more.`}>
 		<span class="skb-track" aria-hidden="true">
 			{[0, 1].map(() => (
 				<span class="skb-half">

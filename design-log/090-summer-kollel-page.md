@@ -180,6 +180,10 @@ Three across on wide screens, the white card full-width over the other two on ta
 - "For the community" is larger.
 - The day section's afternoon and evening now match: community teens and kids 5:20–6:00, break until 7:40, Mincha 7:40, Shiur Machshava with Rabbi Stohl 7:55, Maariv 8:05, chavrusas with community members 8:20–9:20, then the Mussar chabura at 9:30.
 
+### Fourteenth round (Yosef): one banner, two messages
+
+After applications close the strip should go, then come back when community chavrusa sign-up opens, saying "Learn with the Summer Kollel. Sign up for a chavrusa now! Learn more". The strip now picks its message by itself: applications open (`registrationOpen` + the application form open) → `bannerText` to /summer-kollel; else chavrusa form open → `chavrusaBannerText` to `/summer-kollel#chavrusa-section`; else nothing. `bannerOnHome` / `bannerOnLearn` still allow it per page. So the office only switches forms on and off; the banner follows. Dev: `?skbanner=apply|chavrusa|none`.
+
 ## Questions and Answers
 
 - **Q:** A section of the Learn page, or its own page?
@@ -197,8 +201,8 @@ Three across on wide screens, the white card full-width over the other two on ta
   - Title: "Summer Kollel in Israel for Bachurim | RCK Ra'anana"
   - Description: "Spend your summer growing and learning in Israel. RCK's Summer Kollel in Ra'anana: two sedarim a day, shiurim with Rabbi Raphael Stohl, chavrusas with the community, tiyulim and Shabbos in Ra'anana. All expenses paid. For bachurim post-shana aleph and above."
 - Email sending (#089: Resend) for the application emails.
-- Switch on the chavrusa form (`summer-kollel-chavrusa` → `isOpen`) 1–2 months before the kollel.
-- Turn the banners off after applications close (`bannerOnHome`, `bannerOnLearn`, or `registrationOpen`).
+- Close applications when they end (`registrationOpen` off, or the application form's `isOpen` off): the strip disappears by itself.
+- Switch on the chavrusa form (`summer-kollel-chavrusa` → `isOpen`) 1–2 months before the kollel: the strip comes back with the chavrusa message.
 
 ## Verification
 

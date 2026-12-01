@@ -547,7 +547,8 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `chavrusaSlug` / `chavrusaFlyer` | Text | The `SignupForms` row (`summer-kollel-chavrusa`) and the flyer shown beside it. **To open sign-up, switch that form's `isOpen` on.** |
 | `flyerImage` | Text | The flyer shown beside the application form and behind "See the flyer". |
 | `bannerText` | Text | The sky-blue strip (white words) on the home and Learn pages; it scrolls in an endless loop. |
-| `bannerOnHome` / `bannerOnLearn` | Boolean | Show the strip on that page (only while `registrationOpen`). |
+| `bannerOnHome` / `bannerOnLearn` | Boolean | Allow the strip on that page. What it says is automatic: while applications are open (`registrationOpen` and the application form's `isOpen`) it shows `bannerText`; after that, while the chavrusa form (`summer-kollel-chavrusa`) is open, it shows `chavrusaBannerText` and links to the chavrusa section; otherwise no strip. |
+| `chavrusaBannerText` | Text | The strip's words while chavrusa sign-up is open ("Learn with the Summer Kollel. Sign up for a chavrusa now!"); "Learn more" is added after it. |
 
 #### `SignupForms` — one row per event that takes sign-ups
 
