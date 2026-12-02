@@ -13,14 +13,38 @@ import { getActivePopup } from "./popup";
  *
  * Each getter catches its own errors and returns a fallback, so these promises
  * never reject: starting one that nobody awaits (a redirect) is harmless.
+ *
+ * Results are also kept in this server's memory for 30 seconds, so most page
+ * requests skip these queries entirely. The cost: an office edit to colours,
+ * menu (team, youth programs), footer (contact info) or pop-up can take up to
+ * 30 s to show. Yosef accepted that trade-off. Empty or failed results aren't
+ * kept, so a CMS hiccup can't hide content for the full 30 s. See #093.
  */
+const KEEP_MS = 30_000;
+const kept = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function remembered<T>(key: string, load: () => Promise<T>): Promise<T> {
+	const now = Date.now();
+	const hit = kept.get(key);
+	if (hit && now - hit.at < KEEP_MS) return hit.value as Promise<T>;
+	const entry = { at: now, value: load() };
+	kept.set(key, entry);
+	// The getters return null / [] when the CMS is empty or a query fails;
+	// don't hold on to that, try again on the next request.
+	entry.value.then((v) => {
+		const empty = v == null || (Array.isArray(v) && v.length === 0);
+		if (empty && kept.get(key) === entry) kept.delete(key);
+	});
+	return entry.value as Promise<T>;
+}
+
 export function startSiteData() {
 	return {
-		theme: getThemeSettings(),
-		youthPrograms: getYouthPrograms(),
-		team: getTeam(),
-		contact: getContactInfo(),
-		popup: getActivePopup(),
+		theme: remembered("theme", getThemeSettings),
+		youthPrograms: remembered("youthPrograms", getYouthPrograms),
+		team: remembered("team", getTeam),
+		contact: remembered("contact", getContactInfo),
+		popup: remembered("popup", () => getActivePopup()),
 	};
 }
 

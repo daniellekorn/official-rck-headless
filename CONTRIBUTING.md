@@ -65,6 +65,8 @@ Connection setup: `https://dev.wix.com/docs/mcp/getting-started`:
 Login + grant permission to the site.
 Use the same Wix account you've been given site access on.
 
+> **Some edits take up to 30 seconds to show.** To keep the site fast, the server remembers the parts that are on every page for 30 seconds: **`ThemeSettings`** (colours), **`TeamMembers`** and **`YouthPrograms`** (the menu, plus the Team and Youth pages), **`ContactInfo`** (the footer and Contact page), and the **pop-up** (`PopupCampaigns` and featured flyers). If you change one of these and don't see it, wait half a minute and reload. Everything else shows on the next page load. See [#093](design-log/093-parallel-cms-and-light-logos.md).
+
 ### What you *cannot* change without a code PR
 
 These are code/design changes:
