@@ -1509,6 +1509,17 @@ const email = page.contactEmail?.trim();
 			gap: 3rem;
 		}
 	}
+	/* In between (a half-width window on a computer, tablets): the arc sits
+	   above the picture, and without a cap it stretched to the whole width. */
+	@media (min-width: 700px) and (max-width: 1023px) {
+		.skd.is-live .skd-arc {
+			width: min(20rem, 40%);
+			margin-inline: auto;
+		}
+		.skd-body {
+			justify-items: center;
+		}
+	}
 	@media (max-width: 699px) {
 		.skh-actions {
 			align-self: flex-start;
