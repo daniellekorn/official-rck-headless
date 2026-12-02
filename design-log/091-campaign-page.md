@@ -1,6 +1,6 @@
 # 091 — Campaign page ("Torah Together")
 
-**Status:** trial — on branch `trial/event-signup` with #089 and #090, dev server only. Nothing published, nothing written to the live CMS. **The page was cut down on 2026-12-02 (second round): the sections, forms and going-live steps below are superseded where the addendum says so.**
+**Status:** trial — on branch `trial/event-signup` with #089 and #090, dev server only. Nothing published. The empty `CampaignPage` collection was created in the live CMS on 2026-12-02 (no row, so the page stays off; see the addendum). **The page was cut down on 2026-12-02 (second round): the sections, forms and going-live steps below are superseded where the addendum says so.**
 **Date:** 2026-12-02
 **Author:** claude-session (Yosef directing)
 **Related:** #090 (Summer Kollel page, the model for this one), #089 (on-site sign-up), #083 (pop-up, campaign mode), #042 (Nedarim Plus donate page)
@@ -108,6 +108,10 @@ Yosef: "There are too many sections - can we cut them down." What changed:
 **Going live, revised:** (1) create `CampaignPage` with `isLive` on and `donateUrl` (CauseMatch); the dates are already in the defaults; (2) optionally a `PopupCampaigns` row (#083); (3) release. No `SignupForms` rows are needed.
 
 Checked on the dev server at 1440 and 375 widths: every section renders, the numbers count, the Register / ambassador links point out in new tabs, no sideways scroll on phones. Type check: only the existing `index.astro` error.
+
+## Addendum — collection created, empty (2026-12-02)
+
+`CampaignPage` now exists in the live CMS, in the **Special Pages** folder, with no rows. Fields: every English field in `CampaignPage` (`src/lib/campaign.ts`) with its type (`pillars`, `stats`, `dinnerPhotos`, `ambassadorSteps` as Array; `matchRatio` Number; `isLive`, `bannerOnHome` Boolean; the rest Text), plus `title` ("Internal name") as the display field, as on `SummerKollelPage`. Permissions: read ANYONE, write ADMIN. The `…He` fields were left out; add one when a Hebrew line needs changing. With no row, `getCampaignPage()` falls back to the defaults, so `isLive` stays off in production. Going-live step (1) is now: **add the row** with `isLive` on and `donateUrl`.
 
 ## Implementation Results
 

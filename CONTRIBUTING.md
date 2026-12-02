@@ -36,7 +36,7 @@ All of these live in the Wix CMS. Edit them in the dashboard and they go live au
 | Past events archive (on /events) | `PastEvents` | Add a row per past event: title, date, photo gallery, optional flyer + blurb. Shows newest first. |
 | Davening times (weekday + Shabbos) | *(computed)* + `DaveningTimes` | Regular minyanim, the Shabbos schedule, **and** Selichos are all calculated from zmanim/the Hebrew calendar in code (design-log #040, #041, #067) — don't enter them as rows. Use `DaveningTimes` only for other extras (special weeks, one-off notes): `dayType = Weekday` rows appear under the weekday table, `dayType = Shabbat` rows under Shabbos Day. |
 | Summer Kollel page (/summer-kollel), its schedule, quotes, and the "applications open" banners on the home and Learn pages | `SummerKollelPage` | Edit the single row. See schema below and [#090](design-log/090-summer-kollel-page.md). |
-| Campaign page (/campaign, "Torah Together"): the dinner, ambassadors, donating, the Campaign Pillars, and the green "Campaign" link in the menu | `CampaignPage` | Edit the single row. **Not created yet**: until it exists the page runs on built-in wording and shows only on the dev server. See schema below and [#091](design-log/091-campaign-page.md). |
+| Campaign page (/campaign, "Torah Together"): the dinner, ambassadors, donating, the Campaign Pillars, and the green "Campaign" link in the menu | `CampaignPage` | Add one row (the collection is there but empty; with no row the page runs on built-in wording and stays private). Tick `isLive` only when the campaign should go public. See schema below and [#091](design-log/091-campaign-page.md). |
 | Sign-up form for an event (on /events/&lt;link&gt;) | `SignupForms` | One row per event: which flyer, the page link, the questions, prices. The event's card on /events gets a Sign up button. See schema below and [#089](design-log/089-event-signup-on-site.md). |
 | Who signed up | `EventSignups` | Read-only in practice — the site adds a row per sign-up. Filter by `eventTitle` and use the dashboard's Export to download a spreadsheet. |
 | Flyers (images / PDFs) | `Flyers` | Add a row per flyer. Set `category` to one of the three slugs that render — `events`, `learning`, `schedules` (see schema below; `youth` is accepted but invisible). For event flyers, set `removeAfter` so they drop off the site on their own. |
@@ -51,7 +51,23 @@ All of these live in the Wix CMS. Edit them in the dashboard and they go live au
 ### Two ways to edit content
 
 **1. Wix dashboard**
-Open `https://manage.wix.com` → pick the site → CMS → click the collection → edit rows.
+Open `https://manage.wix.com` → pick the site → CMS → open the folder → click the collection → edit rows.
+
+The collections are grouped into folders on the CMS home screen:
+
+| Folder | Collections |
+|---|---|
+| Homepage | `HomePage`, `HeroMedia`, `OurHistory`, `WhatsappGroups` |
+| Community | `CommunityPage`, `CommunityMembers` |
+| Donations | `DonatePage`, `DonatePurposes` |
+| Schedule & Torah | `DaveningTimes`, `Flyers`, `TorahSheets` |
+| Events & Sign-ups | `PastEvents`, `SignupForms`, `EventSignups` |
+| Team & Youth | `TeamMembers`, `YouthPrograms` |
+| Special Pages | `SummerKollelPage`, `CampaignPage` |
+| Site Settings | `ThemeSettings`, `ContactInfo`, `PopupCampaigns` |
+| Wix System (don't edit) | Collections Wix's own apps made (`Members/*`, `Locations/*`); the site doesn't use them |
+
+Folders only change how the dashboard looks. The site finds each collection by its name, so moving a collection to another folder breaks nothing. When you make a new collection, move it into the right folder (⋯ on the collection → **Move to folder**) so this list stays true.
 
 **2. Claude.ai + Wix MCP**
 Connect the Wix connector/MCP to your Claude.ai account once. Then, tell the chat that you have a Wix site that you want to update content for. The content is all managed in CMS collections, so you can also ask the chat to list those collections first and what they include (they're listed above here too).
@@ -553,9 +569,9 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `bannerOnHome` / `bannerOnLearn` | Boolean | Allow the strip on that page. What it says is automatic: while applications are open (`registrationOpen` and the application form's `isOpen`) it shows `bannerText`; after that, while the chavrusa form (`summer-kollel-chavrusa`) is open, it shows `chavrusaBannerText` and links to the chavrusa section; otherwise no strip. |
 | `chavrusaBannerText` | Text | The strip's words while chavrusa sign-up is open ("Learn with the Summer Kollel. Sign up for a chavrusa now!"); "Learn more" is added after it. |
 
-#### `CampaignPage` — exactly **one** row (not created yet)
+#### `CampaignPage` — exactly **one** row (collection created, no row yet)
 
-Everything on `/campaign` and its Hebrew twin `/campaign/he`. Read ANYONE, write ADMIN. See [#091](design-log/091-campaign-page.md).
+Everything on `/campaign` and its Hebrew twin `/campaign/he`. Read ANYONE, write ADMIN. Created 2026-12-02 in the **Special Pages** folder with every English field below plus `title` ("Internal name", for the dashboard only); the `…He` fields aren't made yet, add them when needed. See [#091](design-log/091-campaign-page.md).
 **Every field is optional**: an empty field uses the wording built into the site
 (`src/lib/campaign.ts`, this year's text from the Canva flyers), so the row
 only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wix image URL.
