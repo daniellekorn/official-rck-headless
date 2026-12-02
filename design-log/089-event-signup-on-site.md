@@ -124,3 +124,7 @@ The small gold label above every form's title ("Sign up", or the form's `submitL
 ## Addendum — English-only forms (2026-12-02)
 
 The עברית/English button on a form now shows only when the form has a Hebrew title (`titleHebrew`). Leaving `titleHebrew` empty makes a form English-only. Yosef: the Summer Kollel application doesn't need Hebrew, so its `titleHebrew` was cleared; other forms keep theirs and are unchanged.
+
+## Addendum — thank-you line after sending (2026-12-02)
+
+New optional `SignupForms` fields `doneText` / `doneTextHebrew` (Text): a line of thanks shown under the heading once someone sends the form. Empty means no line, so existing forms are unchanged. Yosef asked for it on the Summer Kollel application: heading "Thanks for applying!", line "Be"H we look forward to being in touch."

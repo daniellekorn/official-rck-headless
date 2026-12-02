@@ -625,6 +625,7 @@ The form is built from `questions`, so a new sign-up needs no code. Private
 | `notifyEmails` | Text (opt) | Who else gets an email for every sign-up, comma-separated. **RCKollel@gmail.com always gets them** (`OFFICE_EMAIL` in `src/lib/signup-email.ts`); this field only adds people. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment. Needs `RESEND_API_KEY` on the site (as the contact form, #014); the sender is `SIGNUP_FROM_EMAIL`, else `CONTACT_FROM_EMAIL`. |
 | `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button and the minimized bar instead of "Sign up", e.g. `Apply`. When set, the small heading above the form's title is left off. |
 | `doneTitle` / `doneTitleHebrew` | Text (opt) | Heading after sending instead of "You're signed up", e.g. `Application received`. |
+| `doneText` / `doneTextHebrew` | Text (opt) | A line of thanks under that heading, e.g. `Be"H we look forward to being in touch.` Empty: no line. |
 
 After the event the link keeps working and shows the flyer with "Sign-ups are
 closed". Delete the row (or switch off the flyer) to make the link go to /events.

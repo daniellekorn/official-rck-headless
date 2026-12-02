@@ -75,6 +75,9 @@ export interface SignupForm {
 	/** Heading after sending, instead of "You're signed up". */
 	doneTitle?: string;
 	doneTitleHebrew?: string;
+	/** A line of thanks under that heading, e.g. "Be\"H we look forward to being in touch." */
+	doneText?: string;
+	doneTextHebrew?: string;
 }
 
 export const MAX_PEOPLE_DEFAULT = 10;

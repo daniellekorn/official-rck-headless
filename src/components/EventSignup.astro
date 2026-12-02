@@ -55,8 +55,8 @@ const clientConfig = JSON.stringify({
 	questions: form.questions,
 	// Optional per-form wording, e.g. "Apply" for an application (#090).
 	words: {
-		en: { kicker: form.submitLabel, barStart: form.submitLabel, submitFree: form.submitLabel, doneTitle: form.doneTitle },
-		he: { kicker: form.submitLabelHebrew, barStart: form.submitLabelHebrew, submitFree: form.submitLabelHebrew, doneTitle: form.doneTitleHebrew },
+		en: { kicker: form.submitLabel, barStart: form.submitLabel, submitFree: form.submitLabel, doneTitle: form.doneTitle, doneText: form.doneText },
+		he: { kicker: form.submitLabelHebrew, barStart: form.submitLabelHebrew, submitFree: form.submitLabelHebrew, doneTitle: form.doneTitleHebrew, doneText: form.doneTextHebrew },
 	},
 });
 
@@ -232,6 +232,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 								</div>
 								<p class="mt-3 font-display text-2xl font-medium text-navy-700" data-t="doneTitle">You're signed up</p>
 								<p class="mt-1 text-navy-500" data-su-done-line></p>
+								{form.doneText?.trim() && <p class="mx-auto mt-3 max-w-sm text-navy-600" data-t="doneText">{form.doneText}</p>}
 								<button type="button" class="mt-4 text-sm font-medium text-navy-500 underline decoration-gold-400 underline-offset-4" data-su-again data-t="again">Sign up someone else</button>
 							</div>
 						</>
