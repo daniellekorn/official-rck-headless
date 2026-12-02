@@ -52,8 +52,8 @@ const small = (src: string) =>
 const mapUrl = googleMapsUrl(`${page.dinnerVenue}, ${page.dinnerAddress}`);
 const fmt = (n: number) => n.toLocaleString("en-US");
 // Which tax receipt the donor needs decides the currency and the link:
-// shekels and dollars both go to CauseMatch (the donor picks ILS or USD
-// there); the UK goes to Achisomoch. Words from Rabbi Horwitz.
+// shekels and dollars both go to IsraelGives (the donor picks ILS or USD
+// there); the UK goes to Achisomoch. Links and words from Rabbi Horwitz.
 const receipts = [
 	{ id: "ils", sym: "₪", href: donateBase, ...t.receipts.ils },
 	{ id: "usd", sym: "$", href: donateBase, ...t.receipts.usd },

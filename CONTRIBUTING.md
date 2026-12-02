@@ -595,7 +595,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `ambassadorUrl` | Text | Where "Become ambassador now" goes: CauseMatch's ambassador sign-up (`https://causematch.com/rck2026-signup`). Opens in a new tab. |
 | `donateTitle` / `donateText` | Text | "Double your impact" and its paragraph. |
 | `donateUrlUK` | Text | The UK giving link, for a UK tax receipt (default Achisomoch, `https://donate.achisomoch.org/1164`). Empty = no UK option. |
-| `donateUrl` | Text | Where "Donate now" goes. **Paste the CauseMatch campaign link here** (opens in a new tab). Empty = our /donate page, with the chosen amount. |
+| `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: RCK's IsraelGives page (`https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693`), where the donor picks the currency. A link pasted here replaces it. |
 | `donateAmounts` | Text | Comma-separated chips: `180, 360, 540, 1000, 1800`. |
 | `matchRatio` | Number | `2` = "every shekel doubled": the card shows "You give ₪360 → RCK receives ₪720". `1` or empty = no match shown. |
 | `bankDetails` | Text | "Prefer a bank transfer?" lines, one per line. |

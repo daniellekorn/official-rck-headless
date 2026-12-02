@@ -122,3 +122,7 @@ Built 2026-12-02, not committed. Checked on the dev server at 1440, 1280, 1536 a
 - the dinner sign-up end to end (saved to `.signups-dev.jsonl`), and the ambassador layer opening from `#join`.
 
 Type check: no new errors (the one existing error is in `index.astro`).
+
+## Addendum — donation links from Rabbi Horwitz (2026-12-02)
+
+Israel (₪) and US ($) donors now go to RCK's IsraelGives page (`donateUrl` default, `https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693`), which takes ₪, $, £ and € and gives Israeli, US and UK tax receipts. This replaces the CauseMatch campaign link the page was waiting for, so where this entry says `donateUrl` is CauseMatch, read IsraelGives. UK donors stay on Achisomoch (`https://donate.achisomoch.org/1164`, already the `donateUrlUK` default). Ambassadors still sign up on CauseMatch. If this year's matching runs through CauseMatch, gifts made on IsraelGives may not count toward it; Rabbi Horwitz's call.

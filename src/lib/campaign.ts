@@ -63,7 +63,7 @@ export interface CampaignPage {
 
 	donateTitle?: string;
 	donateText?: string;
-	/** The CauseMatch campaign page (shekels or dollars). Empty → our /donate (with the chosen amount). */
+	/** Where Israel (₪) and US ($) donors give: RCK's IsraelGives page, where the donor picks the currency (Rabbi Horwitz, 2026-12-02). Empty → our /donate (with the chosen amount). */
 	donateUrl?: string;
 	/** Where UK donors give, for a UK tax receipt (Achisomoch). Empty = no UK option. */
 	donateUrlUK?: string;
@@ -168,7 +168,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	donateText:
 		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the community growing.",
 	// The CauseMatch campaign page goes here once it's up.
-	donateUrl: "",
+	donateUrl: "https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693",
 	donateUrlUK: "https://donate.achisomoch.org/1164",
 	donateAmounts: "180, 360, 540, 1000, 1800",
 	matchRatio: 2,
