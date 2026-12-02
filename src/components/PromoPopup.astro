@@ -30,8 +30,10 @@ const config = /^\/events\/[^/]+/.test(pathname) ? null : await getActivePopup()
 // this session's first page.
 // Compared on the path alone, so "/youth#dor-ldor-for-boys" matches /youth.
 const ctaPath = config && !config.cta.external ? config.cta.href.split(/[?#]/)[0].replace(/\/$/, "") : null;
+// The campaign's two languages are one page here (#093).
+const samePage = (path: string) => path.replace(/\/$/, "").replace(/^\/campaign\/he$/, "/campaign");
 const suppress =
-	config?.dismiss === "close" && ctaPath !== null && pathname.replace(/\/$/, "") === ctaPath;
+	config?.dismiss === "close" && ctaPath !== null && samePage(pathname) === samePage(ctaPath);
 const storageKey = config ? `rck-popup-${config.kind}-${config.id}` : "";
 const isVideo = config?.media.type === "youtube";
 ---

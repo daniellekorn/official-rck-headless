@@ -1,0 +1,182 @@
+/**
+ * The campaign page in Hebrew (/campaign/he, design-log #093): the same page
+ * as /campaign, right to left, with Hebrew wording.
+ *
+ * Wording lives here, not in the CMS, until the office wants to edit the
+ * Hebrew itself. A `CampaignPage` field with "He" on the end (`heroIntroHe`,
+ * `dinnerTextHe`…) wins over the default below, so those can be added to the
+ * collection later without code. Links, dates, times, numbers, photos and the
+ * video are shared with the English page.
+ */
+import type { CAMPAIGN_DEFAULTS } from "./campaign";
+
+export type CampaignLang = "en" | "he";
+type Page = typeof CAMPAIGN_DEFAULTS;
+
+/** The Hebrew page's own wording; every key here is a field on `CampaignPage`. */
+export const CAMPAIGN_HE = {
+	campaignDates: "48 שעות · 27–29 בדצמבר",
+	heroIntro:
+		"מאז 1998 אנחנו צומחים יחד. בואו לדינר, הצטרפו לצוות השגרירים או תרמו, והיו שותפים למה שנבנה מכאן והלאה.",
+	pillarWords: ["לומדים", "צומחים", "בונים"],
+	pillarTexts: [
+		"יותר מ־90 שיעורים בשבוע ו־1,000 שעות תורה, לכל גיל ולכל רמה. חברותות, חבורות, סדר ערב וכולל קיץ.",
+		"תוכניות לילדים, לנוער, לגברים ולנשים. מאות משפחות מחוברות דרך הלימוד והאירועים שלנו.",
+		"בונים את קהילת התורה של רעננה. משפחה אחר משפחה. ועושים את זה יחד.",
+	],
+	statLabels: ["שנות תורה", "משפחות כולל", "שיעורים בשבוע", "שעות תורה בשבוע", "מניינים ביום"],
+	videoNote: "סרטון הקמפיין של השנה שעברה",
+
+	dinnerTitle: "דינר חגיגי 28 שנה",
+	dinnerDate: "יום ראשון, 20 בדצמבר 2026",
+	dinnerVenue: "אולם נועל׳ה השרון",
+	dinnerAddress: "משעול גיל 3, כפר סבא",
+	dinnerFeature: "בהשתתפות הזמר מנחם הרמן",
+	dinnerText: "ערב לכל הקהילה! ארוחת ערב, מוזיקה, ריקודים וחגיגה של 28 שנות תורה יחדיו. נדרשת הרשמה מראש.",
+
+	ambassadorTitle: "הצטרפו כשגרירים",
+	ambassadorText:
+		"קמפיין הוא יותר מגיוס כסף. זו הזדמנות לשתף את מה ש־RCK נותן לכם עם האנשים סביבכם. שגרירים בוחרים יעד ופונים לחברים, למשפחה, לעמיתים ולשכנים כדי להגיע אליו.",
+	ambassadorSteps: [
+		"קישור אישי לגיוס תרומות",
+		"הודעות מוכנות לוואטסאפ ולמייל",
+		"טיפים פשוטים לשיחה",
+		"ליווי ותמיכה לאורך כל הדרך",
+	],
+	ambassadorNote: "אין לכם ניסיון? אין בעיה. אם תדברו מהלב, תצליחו, ואנחנו נהיה איתכם בכל שלב.",
+
+	donateTitle: "הכפילו את ההשפעה",
+	donateText:
+		"במהלך הקמפיין כל תרומה מוכפלת, כך שכל מה שתתנו עושה פי שניים: שומר על בית המדרש פתוח, על השיעורים ועל משפחות הכולל שמלמדות.",
+	bankDetails: "הליכות שלום רעננה\nבנק מזרחי, סניף 423\nחשבון 105801",
+
+	pillarsTitle: "תודה לעמודי התווך של הקמפיין",
+	bannerText: "הצטרפו לקמפיין · תרמו עכשיו!",
+	contactName: "הרב דוד הורביץ",
+};
+
+/** Words that belong to the page's design rather than its content. */
+export const CAMPAIGN_UI = {
+	en: {
+		logo: { src: "/campaign/torah-together.webp", alt: "Torah Together", width: 1400, height: 764 },
+		subWords: ["Learning", "Growing", "Building"],
+		together: "Together",
+		togetherLabel: "Learning, growing and building together",
+		btnDonate: "Donate",
+		btnDinner: "Attend dinner",
+		btnAmbassador: "Become an ambassador",
+		playVideo: "Play the campaign video",
+		play: "Play",
+		videoTitle: "RCK campaign video",
+		where: "Where",
+		reception: "Reception",
+		seated: "Seated dinner",
+		register: "Register for the dinner",
+		lastDinner: "Last year's dinner",
+		lastDinnerPhoto: "At last year's RCK dinner",
+		easy: "We make it easy",
+		joinNow: "Become ambassador now",
+		contact: ["Questions about donating or the campaign? Contact", "at", "or"],
+		receiptFor: "Tax receipt for",
+		receipts: {
+			ils: { label: "Israel", hint: "On the donation page, choose ILS for an Israeli tax-exempt receipt." },
+			usd: { label: "USA", hint: "On the donation page, choose USD for a US tax-deductible receipt." },
+			gbp: { label: "UK", hint: "Through Achisomoch, for a UK tax receipt." },
+		},
+		chooseAmount: "Choose an amount",
+		other: "Other",
+		yourAmount: "Your amount",
+		enterAmount: "Enter amount",
+		youGive: "You give",
+		rckReceives: "RCK receives",
+		donateNow: "Donate now",
+		bankTransfer: "Prefer to give offline by bank transfer?",
+		gratitude: "With gratitude",
+		pill: "Donate",
+		switchTo: { label: "עברית", lang: "he", href: "/campaign/he", aria: "Hebrew version of this page" },
+	},
+	he: {
+		logo: { src: "/campaign/torah-yachdav.webp", alt: "תורה יחדיו", width: 1400, height: 927 },
+		subWords: CAMPAIGN_HE.pillarWords,
+		together: "יחדיו",
+		togetherLabel: "לומדים, צומחים ובונים יחדיו",
+		btnDonate: "לתרומה",
+		btnDinner: "בואו לדינר",
+		btnAmbassador: "הצטרפו כשגרירים",
+		playVideo: "הפעלת סרטון הקמפיין",
+		play: "הפעלת",
+		videoTitle: "סרטון הקמפיין של RCK",
+		where: "מקום",
+		reception: "קבלת פנים",
+		seated: "ארוחת ערב",
+		register: "להרשמה לדינר",
+		lastDinner: "הדינר בשנה שעברה",
+		lastDinnerPhoto: "בדינר של RCK בשנה שעברה",
+		easy: "אנחנו עושים את זה פשוט",
+		joinNow: "להצטרפות כשגרירים",
+		contact: ["שאלות על תרומה או על הקמפיין? פנו אל", "בטלפון", "או במייל"],
+		receiptFor: "קבלה לצורכי מס עבור",
+		receipts: {
+			ils: { label: "ישראל", hint: "בעמוד התרומה בחרו ILS לקבלה לפי סעיף 46." },
+			usd: { label: "ארה״ב", hint: "בעמוד התרומה בחרו USD לקבלה מוכרת לצורכי מס בארה״ב." },
+			gbp: { label: "בריטניה", hint: "דרך Achisomoch, לקבלה לצורכי מס בבריטניה." },
+		},
+		chooseAmount: "בחרו סכום",
+		other: "אחר",
+		yourAmount: "הסכום שלכם",
+		enterAmount: "הקלידו סכום",
+		youGive: "אתם נותנים",
+		rckReceives: "RCK מקבל",
+		donateNow: "לתרומה עכשיו",
+		bankTransfer: "מעדיפים לתרום בהעברה בנקאית?",
+		gratitude: "בהכרת הטוב",
+		pill: "לתרומה",
+		switchTo: { label: "English", lang: "en", href: "/campaign", aria: "English version of this page" },
+	},
+} as const;
+
+const filled = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+
+/**
+ * The page's content in `lang`. English is the page as it is; Hebrew takes
+ * each wording field from its "He" twin in the row if set, else the default
+ * above. Everything else (links, dates, numbers, photos) stays shared.
+ */
+export function campaignIn(page: Page, lang: CampaignLang): Page {
+	if (lang === "en") return page;
+	const row = page as unknown as Record<string, unknown>;
+	const he = <T>(key: string, fallback: T): T => (filled(row[`${key}He`]) ? (row[`${key}He`] as T) : fallback);
+	const lines = (key: string, fallback: string[]) => {
+		const v = row[`${key}He`];
+		return filled(v) ? String(v).split("\n").map((s) => s.trim()).filter(Boolean) : fallback;
+	};
+	const H = CAMPAIGN_HE;
+	return {
+		...page,
+		campaignDates: page.campaignDates ? he("campaignDates", H.campaignDates) : "",
+		heroIntro: he("heroIntro", H.heroIntro),
+		pillars: page.pillars.map((p, i) => ({
+			...p,
+			word: H.pillarWords[i] ?? p.word,
+			text: he(`pillar${i + 1}Text`, H.pillarTexts[i] ?? p.text),
+		})),
+		stats: page.stats.map((s, i) => ({ ...s, label: H.statLabels[i] ?? s.label })),
+		videoNote: page.videoNote ? he("videoNote", H.videoNote) : "",
+		dinnerTitle: he("dinnerTitle", H.dinnerTitle),
+		dinnerDate: he("dinnerDate", H.dinnerDate),
+		dinnerVenue: he("dinnerVenue", H.dinnerVenue),
+		dinnerAddress: he("dinnerAddress", H.dinnerAddress),
+		dinnerFeature: page.dinnerFeature ? he("dinnerFeature", H.dinnerFeature) : "",
+		dinnerText: he("dinnerText", H.dinnerText),
+		ambassadorTitle: he("ambassadorTitle", H.ambassadorTitle),
+		ambassadorText: he("ambassadorText", H.ambassadorText),
+		ambassadorSteps: lines("ambassadorSteps", H.ambassadorSteps),
+		ambassadorNote: page.ambassadorNote ? he("ambassadorNote", H.ambassadorNote) : "",
+		donateTitle: he("donateTitle", H.donateTitle),
+		donateText: he("donateText", H.donateText),
+		bankDetails: page.bankDetails ? he("bankDetails", H.bankDetails) : "",
+		pillarsTitle: he("pillarsTitle", H.pillarsTitle),
+		bannerText: page.bannerText ? he("bannerText", H.bannerText) : "",
+		contactName: page.contactName ? he("contactName", H.contactName) : "",
+	};
+}

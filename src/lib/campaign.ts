@@ -1,0 +1,231 @@
+/**
+ * The campaign page's content (design-log #091): one row in the `CampaignPage`
+ * collection, edited by the office each year. Until that row exists, the page
+ * runs on the defaults below, which carry this year's wording from the Canva
+ * flyers ("Torah Together", the 28th Gala Dinner, last year's ambassador and
+ * donate flyers). A field set in the row wins over its default; an empty
+ * field falls back to it.
+ *
+ * Photos can be site paths (/campaign/…) or Wix URLs.
+ */
+import { items, auth } from "./wix-cms-admin";
+
+export interface CampaignPillar {
+	/** "Learning", "Growing", "Building": the word before "Together". */
+	word: string;
+	text: string;
+	photo: string;
+}
+export interface CampaignStat {
+	value: string;
+	label: string;
+}
+
+export interface CampaignPage {
+	/** The page, and its link in the menu, exist only while true. */
+	isLive?: boolean;
+	campaignTitle?: string;
+	/** "48 hours · 13–15 December". Empty → not shown. */
+	campaignDates?: string;
+	heroIntro?: string;
+
+	pillars?: CampaignPillar[];
+	stats?: CampaignStat[];
+
+	videoId?: string;
+	/** A small label on the video, e.g. "Last year's campaign video". Empty = none. */
+	videoNote?: string;
+
+	dinnerTitle?: string;
+	dinnerDate?: string;
+	/** The dinner's day as YYYY-MM-DD: until it, "Attend dinner" leads the top buttons. */
+	dinnerDay?: string;
+	/** The first campaign day as YYYY-MM-DD: from it, "Donate" leads; between the two, "Become an ambassador". */
+	campaignStart?: string;
+	dinnerVenue?: string;
+	dinnerAddress?: string;
+	dinnerReception?: string;
+	dinnerSeated?: string;
+	dinnerFeature?: string;
+	dinnerText?: string;
+	dinnerFlyer?: string;
+	dinnerFlyerHebrew?: string;
+	/** Where Register goes: the dinner's Google Form (already sent out this year). */
+	dinnerSignupUrl?: string;
+	dinnerPhotos?: string[];
+
+	ambassadorTitle?: string;
+	ambassadorText?: string;
+	ambassadorSteps?: string[];
+	ambassadorNote?: string;
+	/** CauseMatch's ambassador sign-up. */
+	ambassadorUrl?: string;
+
+	donateTitle?: string;
+	donateText?: string;
+	/** The CauseMatch campaign page (shekels or dollars). Empty → our /donate (with the chosen amount). */
+	donateUrl?: string;
+	/** Where UK donors give, for a UK tax receipt (Achisomoch). Empty = no UK option. */
+	donateUrlUK?: string;
+	/** Comma-separated shekel amounts for the chips. */
+	donateAmounts?: string;
+	/** 2 = every shekel doubled. Empty or 1 → no match shown. */
+	matchRatio?: number;
+	bankDetails?: string;
+
+	pillarsTitle?: string;
+	/** One family per line. */
+	campaignPillars?: string;
+
+	/** The green strip on the home page that links here. */
+	bannerText?: string;
+	/** Untick to hide the strip while the campaign is still on. */
+	bannerOnHome?: boolean;
+
+	/** Who to ask about donating or the campaign, shown in the Give section. */
+	contactName?: string;
+	contactPhone?: string;
+	contactEmail?: string;
+}
+
+const P = "/campaign/photos/";
+
+export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
+	// Off on the live site until the office switches it on in the row; on for the dev server.
+	isLive: import.meta.env.DEV,
+	campaignTitle: "Torah Together",
+	campaignDates: "48 hours · December 27–29",
+	heroIntro:
+		"Since 1998, we've been growing together. Come to the dinner, join the team of ambassadors, or give, and be part of what we build next.",
+
+	pillars: [
+		{
+			word: "Learning",
+			text: "Over 90 shiurim every week and 1,000 hours of Torah, for every age and every level. Chavrusas, chaburos, night seder and a summer kollel.",
+			photo: `${P}learning-boy.jpg`,
+		},
+		{
+			word: "Growing",
+			text: "Programs for children, teens, men and women. Hundreds of families connected through our learning and our events.",
+			photo: `${P}kids-cheer.jpg`,
+		},
+		{
+			word: "Building",
+			text: "Building the Torah community of Ra'anana. One family at a time. We're doing this together.",
+			photo: `${P}shiur.jpg`,
+		},
+	],
+	stats: [
+		{ value: "28", label: "Years of Torah" },
+		{ value: "20", label: "Kollel families" },
+		{ value: "90+", label: "Shiurim every week" },
+		{ value: "1,000", label: "Hours of Torah a week" },
+		{ value: "7", label: "Daily minyanim" },
+	],
+
+	videoId: "TUAYUbxZCHY",
+	videoNote: "Last year's campaign video",
+
+	dinnerTitle: "28th Year Gala Dinner",
+	dinnerDate: "Sunday, 20 December 2026",
+	dinnerDay: "2026-12-20",
+	campaignStart: "2026-12-27",
+	dinnerVenue: "Noela Hasharon Hall",
+	dinnerAddress: "3 Mishol Gil, Kfar Saba",
+	dinnerReception: "19:15",
+	dinnerSeated: "20:00",
+	dinnerFeature: "Featuring singer Menachem Herman",
+	dinnerText:
+		"Join us for an evening for the entire community! Seated dinner, music, dancing and celebrating 28 years of Torah Together! Advanced registration is required.",
+	dinnerFlyer: "/campaign/dinner-en.jpg",
+	dinnerFlyerHebrew: "/campaign/dinner-he.jpg",
+	dinnerSignupUrl: "https://docs.google.com/forms/d/e/1FAIpQLSc3W6UwFp7d1uvL3wizR7ERSyIxzB5KGmARCCJyFkYEG5P-Ug/viewform",
+	dinnerPhotos: [
+		`${P}dinner-hall.jpg`,
+		`${P}dinner-dance.jpg`,
+		`${P}dinner-embrace.jpg`,
+		`${P}dinner-band.jpg`,
+		`${P}dinner-reception.jpg`,
+		`${P}dinner-lift.jpg`,
+		`${P}dinner-joy.jpg`,
+		`${P}dinner-table.jpg`,
+	],
+
+	ambassadorTitle: "Become an ambassador",
+	ambassadorText:
+		"A campaign is more than raising money. It's sharing what RCK means with the people around you. Ambassadors choose a goal and reach out to friends, family, colleagues and neighbors to help reach it.",
+	ambassadorSteps: [
+		"Your own personal fundraising link",
+		"Ready-written WhatsApp and email messages",
+		"Simple tips for the conversation",
+		"Guidance and support the whole way",
+	],
+	ambassadorNote: "No experience? No problem. If you speak from the heart, you'll do great, and we'll be with you every step.",
+	ambassadorUrl: "https://causematch.com/rck2026-signup",
+
+	donateTitle: "Double your impact",
+	donateText:
+		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the kollel families teaching.",
+	// The CauseMatch campaign page goes here once it's up.
+	donateUrl: "",
+	donateUrlUK: "https://donate.achisomoch.org/1164",
+	donateAmounts: "180, 360, 540, 1000, 1800",
+	matchRatio: 2,
+	bankDetails: "Halichot Shalom Ra'anana\nBank Mizrahi, branch 423\nAccount 105801",
+
+	pillarsTitle: "Thank you to our Campaign Pillars",
+	campaignPillars: [
+		"Ricky & Evan Neumann & Families",
+		"Daniel Cohen & Family",
+		"Peter Veres & Family",
+		"Shulamit Yativ & Family",
+		"Eli Ausubel & Family",
+		"Uri Cohen & Family",
+		"Melissa Shwebel & Family",
+		"Yirmie Elkus & Family",
+		"Daniel Treisman & Family",
+		"Greg Narunsky & Family",
+		"Paul Vesely & Family",
+		"Paul Friedman & Family",
+		"Robbie Hilkowitz & Family",
+		"Eli Spitalnik & Family",
+		"Neil Maurice & Family",
+		"Ilan Chasen & Family",
+		"Uriel Gochin & Family",
+		"Dovid Horwitz & Family",
+		"Moshe Horwitz & Family",
+	].join("\n"),
+
+	bannerText: "Join our campaign · Donate now!",
+	bannerOnHome: true,
+
+	contactName: "Rabbi Dovid Horwitz",
+	contactPhone: "054-571-0582",
+	contactEmail: "dovidhorwitz@gmail.com",
+};
+
+const filled = (v: unknown) => v !== undefined && v !== null && !(typeof v === "string" && !v.trim()) && !(Array.isArray(v) && v.length === 0);
+
+/** The row merged over the defaults. A missing collection or row → the defaults. */
+export async function getCampaignPage(): Promise<typeof CAMPAIGN_DEFAULTS> {
+	let row: Record<string, unknown> = {};
+	try {
+		const { items: rows } = await auth.elevate(items.query)("CampaignPage").limit(1).find();
+		row = (rows[0] as Record<string, unknown>) ?? {};
+	} catch {
+		// No collection yet: the defaults carry the page.
+	}
+	const out: Record<string, unknown> = { ...CAMPAIGN_DEFAULTS };
+	for (const [k, v] of Object.entries(row)) if (!k.startsWith("_") && filled(v)) out[k] = v;
+	// The "last year's video" tag belongs to the built-in video only: a new
+	// video from the CMS shows no tag unless the row gives it one.
+	if (out.videoId !== CAMPAIGN_DEFAULTS.videoId && !filled(row.videoNote)) out.videoNote = "";
+	return out as typeof CAMPAIGN_DEFAULTS;
+}
+
+export function parseAmounts(raw: string | undefined): number[] {
+	return (raw ?? "")
+		.split(",")
+		.map((s) => Number(s.replace(/[^\d.]/g, "")))
+		.filter((n) => Number.isFinite(n) && n > 0);
+}

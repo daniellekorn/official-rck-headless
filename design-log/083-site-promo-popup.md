@@ -1,6 +1,6 @@
 # 083 — Site-wide promo pop-up (weekly featured shiur + campaign)
 
-**Status:** accepted — the "once per browsing session" rule (Q&A below) was superseded 2026-11-29 by first-visit-anywhere + every home-page load; see the addendum at the end
+**Status:** accepted — buttons for campaign and Summer Kollel flyers changed 2026-12-02 (addendum at the end); the "once per browsing session" rule (Q&A below) was superseded 2026-11-29 by first-visit-anywhere + every home-page load; see the addendum at the end
 **Date:** 2026-10-14
 **Author:** claude-session (Yosef directing)
 **Related:** [#010](010-flyers-cms-collection.md), [#012](012-learn-page.md), [#031](031-flyer-image-lightbox.md), [#045](045-flyer-image-cdn-scaling.md)
@@ -136,3 +136,10 @@ moment ago). Elsewhere, only on a visitor's first-ever visit
 on (`sessionStorage` key `rck-popup-<kind>-<rowId>`). A campaign shows its
 "Donate" tab wherever the full pop-up isn't due. Landing on the button's own
 page records nothing, so the next page still counts as first.
+
+## Addendum — flyers with a page of their own (2026-12-02, not committed)
+
+Yosef: the campaign flyer's pop-up should go to the campaign page once it's built and published, and any Summer Kollel flyer to the Summer Kollel page.
+- **Featured flyer:** with no `popupLink`, a flyer whose title names Summer Kollel (English or Hebrew) sends "Join us!" to `/summer-kollel` while that page's CMS row exists (#090). A flyer naming Torah Together, the campaign or the gala dinner goes to `/campaign` (the dinner to `/campaign#dinner`) while `CampaignPage.isLive` is on (#091). Otherwise the button still goes to `/events` or `/learn`. `popupLink` still wins.
+- **Campaign pop-up (`PopupCampaigns`):** `buttonUrl` is no longer required. Empty, it goes to `/campaign` while the campaign page is live. A site path in it (`/campaign`) now opens in the same tab; only outside links open a new tab.
+

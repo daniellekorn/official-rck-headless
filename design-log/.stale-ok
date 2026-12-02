@@ -22,3 +22,6 @@
 # Rename record: "SELICHOS_BEFORE split into SELICHOS_BEFORE_ELUL and
 # SELICHOS_BEFORE_ASERES_YEMEI_TESHUVA." Naming the old constant is the point.
 071 SELICHOS_BEFORE
+
+# Second-round addendum records the dev-only campaign forms being removed.
+091 DEV_CAMPAIGN_FORMS

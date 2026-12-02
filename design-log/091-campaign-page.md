@@ -1,0 +1,118 @@
+# 091 — Campaign page ("Torah Together")
+
+**Status:** trial — on branch `trial/event-signup` with #089 and #090, dev server only. Nothing published, nothing written to the live CMS. **The page was cut down on 2026-12-02 (second round): the sections, forms and going-live steps below are superseded where the addendum says so.**
+**Date:** 2026-12-02
+**Author:** claude-session (Yosef directing)
+**Related:** #090 (Summer Kollel page, the model for this one), #089 (on-site sign-up), #083 (pop-up, campaign mode), #042 (Nedarim Plus donate page)
+
+## Background
+
+The yearly campaign runs on CauseMatch, with a gala dinner, ambassadors who fundraise, and flyers and videos spread across WhatsApp. An earlier session weighed the options: link straight to CauseMatch, embed it, or build our own page. It recommended a page of our own that sends donations onward (CauseMatch keeps live progress and payment). Yosef chose a separate page, built like the Summer Kollel page: several sections, the campaign banner, sign-up forms, the same scroll movement, in the campaign's green.
+
+Sources: the Canva website and mobile banners ("Torah Together", 2027), the 28th Gala Dinner invitation (English and Hebrew), last year's "Donate now" and "Become an ambassador" flyers (wording only, not their purple), the dinner's Google Form, last year's dinner photos (photographer's Drive folder), Yosef's campaign photo folder, and the old campaign video on /community.
+
+## Design
+
+- **`/campaign`** (`src/pages/campaign.astro`), with the site's Nav, Footer and fonts, in a green and gold sampled from the banners (`#99c564` spring, `#30683b` forest, `#1d4527` deep, gold `#d9b25c`/`#f3d98f`). Sections:
+  1. **Opening:** the Canva banner (wide on computers, square on phones) on moving planes: a faded beis medrash photo, a green and gold light, and drifting leaves. The flyers' white language button turns the banner to Hebrew. Below it, three ways to take part: the dinner, ambassadors, and Donate (gold; first on phones).
+  2. **Together (the signature, the only pinned section):** "Torah *Learning / Growing / Building* Together". Scrolling grows a vine with a leaf for each word, and each third brings its word, its line and its photo.
+  3. **Numbers:** 28 years, 20 kollel families, 90+ shiurim, 1,000 hours, 7 minyanim, counting up. From last year's donate flyer.
+  4. **The dinner:** date, hall (links to Maps), reception and seated times, the singer, Register, WhatsApp, and the invitation flipping English/Hebrew. Then a loop of last year's dinner photos.
+  5. **Ambassadors:** "Join the team", with "Learning together. Growing together. Building together.", the "We make it easy" list from last year's flyer, and Join the team.
+  6. **A loop of community photos.**
+  7. **Give, the special button:** amount chips. "You give ₪360 → RCK receives ₪720" counts up when an amount is picked (when `matchRatio` > 1). "Donate ₪360" goes to `donateUrl`; for our /donate it carries `?amount=`. Bank transfer details fold out.
+  8. **The video** (YouTube, loads on tap) with a centre-out wipe.
+  9. **Thank you to our Campaign Pillars**, from the banner's list.
+  10. **Close:** "Torah Together" on night green, with the three buttons again.
+
+  A floating gold **Donate** pill shows from the end of the opening, except while the Give section is on screen.
+- **Movement** reuses #090's vocabulary: `data-depth` planes on scroll, `data-cp-word` words that arrive once, a wipe, CSS photo loops that run only near the screen, and the site's `data-reveal`. Reduced motion turns them off. Unlike Summer Kollel, the page leads with Donate in the first screen, because on match day people come from WhatsApp to give.
+- **Content:** one `CampaignPage` row (schema in `CONTRIBUTING.md`), **merged over defaults in `src/lib/campaign.ts`**. Every field is optional, so the office only fills in what changes each year. This differs from `SummerKollelPage`, which redirects when its row is missing. Here the page runs on the defaults until the row exists.
+- **Switch:** `isLive`. Off, or no row on the live site, means `/campaign` redirects to /donate and the menu link is hidden. The default is on only for the dev server (`import.meta.env.DEV`), so releasing the code shows nothing until the office switches it on.
+- **Home page strip:** `CampaignBanner.astro`, a green strip with gold leaves under the home hero, running "Join our campaign · Donate now!" (`bannerText`) in a loop like the Summer Kollel strip (#090), linking to /campaign. It shows while `isLive` and `bannerOnHome` isn't off, above the Summer Kollel strip when both are on.
+- **Menu:** a green "Campaign" link with a leaf, beside Donate on computers and above Donate in the phone menu, while `isLive`. The priority-collapse menu (#048) absorbs the width.
+- **Forms:** two `SignupForms` rows (#089), opened in the layer: `gala-dinner` (`#dinner-signup`) and `campaign-ambassador` (`#join`).
+  - The dinner form is the Google Form "28th Gala Dinner": email, name, phone, how many (1–6). The "Sorry, can't make it" answer is dropped, as with sourdough (#089), since someone not coming doesn't register.
+  - The ambassador form asks name, phone, email, a goal (₪1,000–₪10,000 or "Not sure yet") and notes.
+  - Setting `ambassadorUrl` sends the button to an outside sign-up (e.g. CauseMatch's) instead.
+- **No live CMS writes during the trial.** Until their rows are made in Wix, both forms exist in code (`DEV_CAMPAIGN_FORMS`) and only on the dev server: `getSignupFormBySlug` falls back to them in DEV. `/api/signup` saves sign-ups to forms whose id starts `dev-` in `.signups-dev.jsonl` (gitignored), never to `EventSignups` and never by email. On the live site those forms don't exist.
+- **Assets** in `public/campaign/`: the banners and invitation exported from Canva (JPG), and 27 photos at 1800px with 900px `-m` copies (about 9 MB in all).
+
+## Q&A
+
+- **Q:** Why are the defaults in code, when the rule is "content in the CMS"?
+  **A:** Yosef asked that nothing be published or seen while it's a trial, and creating the collection and rows would write to the live site. The defaults are also a safety net: the office only fills in what changes. Once the row exists, the CMS wins field by field.
+- **Q:** Why "28 years" and not `yearsOfDevotion()` (#058)?
+  **A:** The site's count turns over in November and gives 29 now, but the dinner is billed as the "28th Year Gala Dinner". The campaign copy follows the flyers. **Decided (Yosef, 2026-12-02): 28 years** on the campaign page. `yearsOfDevotion()` elsewhere on the site is unchanged.
+- **Q:** Is the match really ×2?
+  **A:** **Decided (Yosef, 2026-12-02): yes, ×2.** `matchRatio` defaults to 2.
+- **Q:** Ambassador sign-up: our form or CauseMatch's?
+  **A:** Our form by default (the office keeps a list and can follow up). `ambassadorUrl` switches it to CauseMatch's without code.
+
+## Going live (checklist, not done)
+
+1. Create `CampaignPage` (read ANYONE, write ADMIN), one row, with `isLive` on, `campaignDates` and `donateUrl` (CauseMatch). `matchRatio` (2) and the 28 years are already the defaults.
+2. Create the two `SignupForms` rows from `DEV_CAMPAIGN_FORMS` (`gala-dinner`, `campaign-ambassador`), with `isOpen` on.
+3. Optionally, a `PopupCampaigns` row (#083) pointing at `/campaign`.
+4. Release.
+
+## Addendum — second round: fewer sections, outside sign-ups (2026-12-02)
+
+Yosef: "There are too many sections - can we cut them down." What changed:
+
+- **No big header.** Its background photo was briefly used as the Summer Kollel header, then put back (Yosef: "change summer kollel hero back to previous picture"); #090 is unchanged. The page opens with the title "Torah Together" (gold "Together"), the three-"together" line, the intro and three plain buttons (Donate, Come to the dinner, Become an ambassador), **with the campaign video beside them**. The video comes first because Yosef wanted it early; it has no title ("What your support builds" was dropped). No arrows on buttons ("Arrows are always AI looking"). The Canva banner images are no longer used on the page.
+- **Together** is no longer pinned (it was too tall, left a gap and caught the scroll): three cards, photo + "Learning/Growing/Building Together" + a line.
+- **Numbers** reuse the home page's `ImpactStats` band, recoloured green, so they count up on first scroll and replay on hover, as on the home page.
+- **Dinner:** no "Join us" kicker, no WhatsApp button, Yosef's wording for the text. **Register goes to the Google Form** already sent out (`dinnerSignupUrl`), so there's one list this year.
+- **Ambassadors:** "Become an ambassador", one photo and one column (paragraph, a "We make it easy" card, the note without its side rule). "Become ambassador now" goes to **CauseMatch** (`ambassadorUrl`, `https://causematch.com/rck2026-signup`).
+- **Removed:** the community photo loop (Summer Kollel's), the closing section, the pinned vine.
+- **Give** is titled "Double your impact" (was "Just want to give?"). `donateUrl` will be the CauseMatch campaign page (link to come); until then it falls back to /donate with the amount.
+- **Campaign Pillars** now looks like the Canva banner page: spring-green gradient, the gold leaf corners and the title lettering cut from the Canva export (`corner-tr.png`, `corner-bl.png`, `pillars-title.png`), families in two columns.
+- **Menu:** the Campaign link carries the CauseMatch flame (`/campaign/causematch-icon.png`) instead of a leaf.
+- **Forms:** the two `SignupForms` rows and the dev-only fallback (`DEV_CAMPAIGN_FORMS`, `.signups-dev.jsonl`) are gone; the page uses no #089 form. CMS fields `dinnerSignupSlug`, `ambassadorSignupSlug`, `bannerImage*` and `videoTagline` were dropped; `dinnerSignupUrl` added (CONTRIBUTING updated).
+
+**Third round (same day):**
+- The title is the **Torah Together logo** from the Canva banner (`public/campaign/torah-together.webp`, 1400 wide, transparent). It existed only inside the banner, so a one-page copy of "Website Banner 2027" was made in Canva ("Torah Together logo (for website, can delete)"), reduced to the logo, and exported with a transparent background; the original banner is untouched.
+- The **video** stands out: a gold edge with a white mat, a deep shadow, a deep shadow that follows its rounded shape (a forest-green panel offset behind it and a dark glow were dropped: Yosef didn't like them; the wipe's open clip-path is wide enough not to cut the shadow square); a larger play button with a halo. The corner leaves in the opening are gone.
+- **Buttons** follow /summer-kollel: flat gold (`#ecc462`), square corners, a thin outline for the second ones, no gloss. Same for Register, Become ambassador now, Donate now and the floating Donate.
+- "Building Together" reads: "Building the Torah community of Ra'anana. One family at a time. We're doing this together."
+- **Numbers:** small counts (7 minyanim) now run at ~70 ms a step instead of stretching over 1.5 s, so they move like the others. This is in `ImpactStats`, so the home page band gets it too.
+- "Last year's dinner" label removed (the photos stay).
+- **Ambassadors:** no white box; "We make it easy" is a plain heading over a two-column list. The photo is the grandfather learning with children (`grandpa-kids`).
+- **Campaign Pillars** back to the first version's look (light background, gold sprig, text title) with a "With gratitude" line, names centred in three columns between two gold rules. The Canva corner/title images are no longer used.
+- **Home strip:** no white leaf between repeats. While the campaign strip shows, the Summer Kollel strip is hidden on the home page (Yosef: "Campaign should take precedence for now"); the Learn page's Summer Kollel strip is unaffected.
+
+- **Video tag:** a small dark-green tag on the video's cover reads "Last year's campaign video" (`videoNote`, new field). It disappears once the video plays. It belongs to the built-in video only: when the CMS row gets a different `videoId` and no `videoNote`, no tag shows, so a new video never carries last year's label.
+
+- **Dates:** the campaign runs December 27–29 (Yosef). `campaignDates` defaults to "48 hours · December 27–29", shown as a green chip above the logo and a gold chip above "Double your impact".
+
+- **Header background:** the banner's green (spring green top left to forest bottom right) with a pale glow behind the logo and soft light bubbles, drawn in CSS (no image); the small bright bubbles drift slowly (off for reduced motion). Text and the outline buttons there are white.
+
+**Fourth round (2026-12-02):**
+- **Receipts (Rabbi Horwitz's instructions):** the Give card opens with "Tax receipt for: Israel ₪ / USA $ / UK £". Israel and USA both go to `donateUrl` (CauseMatch), with a line under the button saying to choose ILS or USD there; the amounts show ₪ or $. UK goes to `donateUrlUK` (Achisomoch, new tab) with £. Until `donateUrl` is set, Israel and USA fall back to our /donate, which takes shekels only, so the CauseMatch link must be in before going live. The ×2 match is shown for all three. **Decided (Yosef, 2026-12-02): UK gifts through Achisomoch count toward the match, so ×2 stays for the UK.**
+- **Contact line** under "Double your impact": Rabbi Dovid Horwitz, phone and email (`contactName`, `contactPhone`, `contactEmail`). The bank line reads "Prefer to give offline by bank transfer?".
+- **Tag lines** ("Learning / Growing / Building Together"): bold white with "Together" in the banner's gold, a soft dark shadow, no box (a boxed version was tried and dropped). One line with gold dots when the column has room, otherwise stacked.
+- **Intro:** "Since 1998, we've been growing together. Come to the dinner, join the team of ambassadors, or give, and be part of what we build next."
+- **Top buttons follow the calendar** (Israel time, `dinnerDay` / `campaignStart`): until the dinner, "Attend dinner" (gold) · Become an ambassador · Donate; after it, Become an ambassador (gold) · Donate; from December 27, Donate (gold) · Become an ambassador. All on one line when there's room, otherwise all stacked at one width, never two and one. `?day=YYYY-MM-DD` previews a day on the dev server only.
+
+- **The logo shimmers.** A slow, faint band of light (1.8s) sweeps across the Torah Together logo right away when it comes into view or the page scrolls past it (at most every 4 seconds), and whenever the mouse moves over it. It's cut to the logo's own shape (a CSS mask of the same image), so the light never spills onto the green. Off for visitors who turn motion down.
+
+- **"Other" amount on the donate card.** After the amount chips, an "Other" chip opens a box for any amount; the You give / RCK receives sums and the Donate link follow what's typed, and Enter goes to donate.
+
+- **Dinner flyer flip fixed.** Its wrapper was missing the flip-card markers (`data-bilingual`, `data-flyer-id`, `data-view`, #084), so the button did nothing and showed both "עברית" and "English". It now flips and names only the other language.
+
+- **Hebrew version built (#093).** The page now lives in `src/components/CampaignView.astro`; `src/pages/campaign.astro` and `src/pages/campaign/he.astro` render it in English and Hebrew. Earlier mentions of `src/pages/campaign.astro` as the page itself now mean that component. The Hebrew page is no longer on hold.
+
+**Going live, revised:** (1) create `CampaignPage` with `isLive` on and `donateUrl` (CauseMatch); the dates are already in the defaults; (2) optionally a `PopupCampaigns` row (#083); (3) release. No `SignupForms` rows are needed.
+
+Checked on the dev server at 1440 and 375 widths: every section renders, the numbers count, the Register / ambassador links point out in new tabs, no sideways scroll on phones. Type check: only the existing `index.astro` error.
+
+## Implementation Results
+
+Built 2026-12-02, not committed. Checked on the dev server at 1440, 1280, 1536 and phone (375) widths:
+- the planes, the banner flip to Hebrew, and the pinned vine section through all three words;
+- the numbers counting up, the dinner flyer flip and the photo loops;
+- the amount chips and the doubling count, and the floating pill;
+- the dinner sign-up end to end (saved to `.signups-dev.jsonl`), and the ambassador layer opening from `#join`.
+
+Type check: no new errors (the one existing error is in `index.astro`).

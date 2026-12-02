@@ -36,6 +36,7 @@ All of these live in the Wix CMS. Edit them in the dashboard and they go live au
 | Past events archive (on /events) | `PastEvents` | Add a row per past event: title, date, photo gallery, optional flyer + blurb. Shows newest first. |
 | Davening times (weekday + Shabbos) | *(computed)* + `DaveningTimes` | Regular minyanim, the Shabbos schedule, **and** Selichos are all calculated from zmanim/the Hebrew calendar in code (design-log #040, #041, #067) — don't enter them as rows. Use `DaveningTimes` only for other extras (special weeks, one-off notes): `dayType = Weekday` rows appear under the weekday table, `dayType = Shabbat` rows under Shabbos Day. |
 | Summer Kollel page (/summer-kollel), its schedule, quotes, and the "applications open" banners on the home and Learn pages | `SummerKollelPage` | Edit the single row. See schema below and [#090](design-log/090-summer-kollel-page.md). |
+| Campaign page (/campaign, "Torah Together"): the dinner, ambassadors, donating, the Campaign Pillars, and the green "Campaign" link in the menu | `CampaignPage` | Edit the single row. **Not created yet**: until it exists the page runs on built-in wording and shows only on the dev server. See schema below and [#091](design-log/091-campaign-page.md). |
 | Sign-up form for an event (on /events/&lt;link&gt;) | `SignupForms` | One row per event: which flyer, the page link, the questions, prices. The event's card on /events gets a Sign up button. See schema below and [#089](design-log/089-event-signup-on-site.md). |
 | Who signed up | `EventSignups` | Read-only in practice — the site adds a row per sign-up. Filter by `eventTitle` and use the dashboard's Export to download a spreadsheet. |
 | Flyers (images / PDFs) | `Flyers` | Add a row per flyer. Set `category` to one of the three slugs that render — `events`, `learning`, `schedules` (see schema below; `youth` is accepted but invisible). For event flyers, set `removeAfter` so they drop off the site on their own. |
@@ -450,7 +451,7 @@ One row per flyer. Set **`imageUrl`** (preferred) or **`pdfUrl`** — a row with
 | removeAfter → automatic event pop-up | — | **Event flyers pop up on their own.** An `events` flyer's `removeAfter` is treated as the event's day: the flyer becomes the site-wide pop-up from the **Sunday of that week** (or **3 days early** for a Sunday or Monday event — the Thursday/Friday before) through the event day. With several events coming up, the **next one** shows, and it hands over to the following event the morning after. So **set `removeAfter` to the actual event day.** Priority: a `featuredFrom`/`featuredUntil` window beats it; it beats the week's `featuredWeekOf` pick. See [#083](design-log/083-site-promo-popup.md). |
 | noAutoPopup | Boolean | Optional, `events` rows. Tick to keep this flyer **out** of the automatic event pop-up — e.g. a season-overview flyer whose `removeAfter` isn't a single event day. |
 | popupDefaultUntil | Date | Optional. Makes this flyer the **default** pop-up through this date (Israel time) — shown only when nothing else applies (no time window, no event in its run-up, no week pick). E.g. the Gala Dinner flyer until the dinner. |
-| popupLink | Text | Optional. Where the pop-up's button goes when this flyer is the featured flyer, instead of the usual `/learn` (shiur) or `/events` (event). Type a site page like `/youth`, or a page plus section like `/youth#dor-ldor-for-boys` (each Youth program's section is its title in lowercase with dashes, apostrophes dropped). A full `https://…` link to another site opens in a new tab. The button's words don't change. Anything else (e.g. `youth` without the `/`) is ignored and the usual page is used. See [#083](design-log/083-site-promo-popup.md). |
+| popupLink | Text | Optional. Where the pop-up's button goes when this flyer is the featured flyer, instead of the usual `/learn` (shiur) or `/events` (event). Type a site page like `/youth`, or a page plus section like `/youth#dor-ldor-for-boys` (each Youth program's section is its title in lowercase with dashes, apostrophes dropped). A full `https://…` link to another site opens in a new tab. The button's words don't change. Anything else (e.g. `youth` without the `/`) is ignored and the usual page is used. **Without `popupLink`, a Summer Kollel flyer goes to `/summer-kollel` and a campaign flyer (Torah Together, the gala dinner, in English or Hebrew) to `/campaign`** (the dinner to its section), as long as that page is up; this is read from the flyer's title. See [#083](design-log/083-site-promo-popup.md). |
 | linkedFlyerTitle | Text | Optional. Exact `title` of another `Flyers` row in the `learning` category — when set, **this row's image/PDF is ignored** and it mirrors that learning row's `imageUrl`/`pdfUrl` instead. Use this on a `schedules`/`youth`/`events` row that's really the same flyer as one already posted under Learning, so you only update the image once. Learning rows themselves never follow a link (they're always the source). See design-log #057. |
 | imageUrlHebrew | URL | Optional. The **Hebrew version of the same flyer**, as a public image URL (same kind as `imageUrl`). When both are filled, the flyer on `/events` and `/learn` (grid and top carousel) opens in English with an **עברית** button on the picture that flips it over to the Hebrew flyer (and an **English** button to flip back). The title and link line switch with it. Put both languages on **one row**, never two. On `/learn` it answers to both the Hebrew and English filters, and shows the side that was chosen. The pop-up and `/daven` show `imageUrl` only. See [#084](design-log/084-bilingual-flyers-and-link-line.md). |
 | titleHebrew | Text | Optional. The Hebrew title, shown right-to-left when the flyer is flipped to Hebrew. |
@@ -550,6 +551,41 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `bannerOnHome` / `bannerOnLearn` | Boolean | Allow the strip on that page. What it says is automatic: while applications are open (`registrationOpen` and the application form's `isOpen`) it shows `bannerText`; after that, while the chavrusa form (`summer-kollel-chavrusa`) is open, it shows `chavrusaBannerText` and links to the chavrusa section; otherwise no strip. |
 | `chavrusaBannerText` | Text | The strip's words while chavrusa sign-up is open ("Learn with the Summer Kollel. Sign up for a chavrusa now!"); "Learn more" is added after it. |
 
+#### `CampaignPage` — exactly **one** row (not created yet)
+
+Everything on `/campaign` and its Hebrew twin `/campaign/he`. Read ANYONE, write ADMIN. See [#091](design-log/091-campaign-page.md).
+**Every field is optional**: an empty field uses the wording built into the site
+(`src/lib/campaign.ts`, this year's text from the Canva flyers), so the row
+only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wix image URL.
+
+| Field | Type | Notes |
+|---|---|---|
+| `isLive` | Boolean | **The switch.** On: `/campaign` works and a green "Campaign" link shows beside Donate in the menu. Off (or no row): `/campaign` goes to /donate and the link is gone. |
+| `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "48 hours · December 27–29"; empty = no chip), and the paragraph under the title. |
+| `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
+| `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
+| `videoId` | Text | YouTube id of the campaign video (the part after `v=`), shown beside the title at the top. |
+| `videoNote` | Text | A small tag on the video's cover. Default "Last year's campaign video", shown only on the built-in (last year's) video: put in this year's `videoId` and the tag goes away by itself, unless you type one here. |
+| `dinnerTitle` / `dinnerDate` / `dinnerVenue` / `dinnerAddress` | Text | The dinner section. The venue links to Google Maps. |
+| `dinnerReception` / `dinnerSeated` / `dinnerFeature` / `dinnerText` | Text | `19:15`, `20:00`, "Featuring singer …", and the paragraph. |
+| `dinnerFlyer` / `dinnerFlyerHebrew` | Text | The invitation, both sides (it flips like other flyers). |
+| `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until the dinner, **Attend dinner** is first and gold; after it, **Become an ambassador**; from the first campaign day, **Donate**. The dinner button disappears after the dinner. |
+| `dinnerSignupUrl` | Text | Where "Register for the dinner" goes (this year: the Google Form already sent out). Opens in a new tab. |
+| `dinnerPhotos` | Array of text | The "Last year's dinner" photo loop. |
+| `ambassadorTitle` / `ambassadorText` / `ambassadorNote` | Text | "Become an ambassador", the paragraph, and the "No experience?" line. |
+| `ambassadorSteps` | Array of text | The "We make it easy" list. |
+| `ambassadorUrl` | Text | Where "Become ambassador now" goes: CauseMatch's ambassador sign-up (`https://causematch.com/rck2026-signup`). Opens in a new tab. |
+| `donateTitle` / `donateText` | Text | "Double your impact" and its paragraph. |
+| `donateUrlUK` | Text | The UK giving link, for a UK tax receipt (default Achisomoch, `https://donate.achisomoch.org/1164`). Empty = no UK option. |
+| `donateUrl` | Text | Where "Donate now" goes. **Paste the CauseMatch campaign link here** (opens in a new tab). Empty = our /donate page, with the chosen amount. |
+| `donateAmounts` | Text | Comma-separated chips: `180, 360, 540, 1000, 1800`. |
+| `matchRatio` | Number | `2` = "every shekel doubled": the card shows "You give ₪360 → RCK receives ₪720". `1` or empty = no match shown. |
+| `bankDetails` | Text | "Prefer a bank transfer?" lines, one per line. |
+| `pillarsTitle` / `campaignPillars` | Text | "Thank you to our Campaign Pillars" and the families, **one per line**. |
+| `contactName` / `contactPhone` / `contactEmail` | Text | Who to ask about donating, shown in the Give section (default Rabbi Dovid Horwitz, 054-571-0582, dovidhorwitz@gmail.com). |
+| `…He` (optional, any wording field + `He`) | Text | **The Hebrew page, `/campaign/he`.** Its wording is built in (`src/lib/campaign-he.ts`); to change a Hebrew line yourself, add a field named like the English one with `He` on the end, e.g. `heroIntroHe`, `dinnerTextHe`, `donateTextHe`, `ambassadorStepsHe` (one per line), `pillar1TextHe`. Links, dates, times, amounts and photos are shared with English. **Changing English wording doesn't change the Hebrew.** See [#093](design-log/093-campaign-page-hebrew.md). |
+| `bannerText` / `bannerOnHome` | Text / Boolean | The green strip under the home page's opening, linking to /campaign. Default "Join our campaign · Donate now!", alternating with its Hebrew ("הצטרפו לקמפיין · תרמו עכשיו!", or `bannerTextHe`), which links to `/campaign/he`. Shows while `isLive`; untick `bannerOnHome` to hide just the strip. **While it shows, the Summer Kollel strip is hidden on the home page.** |
+
 #### `SignupForms` — one row per event that takes sign-ups
 
 Each row turns an event flyer into a sign-up page at `rckollel.com/events/<slug>`
@@ -568,7 +604,7 @@ The form is built from `questions`, so a new sign-up needs no code. Private
 | `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name and phone are always asked, first unless placed. Any priced option makes the form take payment by card (Nedarim Plus); there is no pay-at-the-event choice. Required questions show a red star. |
 | `contactNote` / `contactNoteHebrew` | Text (opt) | The "Questions? Contact…" line under the questions. |
 | `notifyEmails` | Text (opt) | Who else gets an email for every sign-up, comma-separated. **RCKollel@gmail.com always gets them** (`OFFICE_EMAIL` in `src/lib/signup-email.ts`); this field only adds people. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment. Needs `RESEND_API_KEY` on the site (as the contact form, #014); the sender is `SIGNUP_FROM_EMAIL`, else `CONTACT_FROM_EMAIL`. |
-| `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button, the form's heading and the minimized bar instead of "Sign up", e.g. `Apply`. |
+| `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button and the minimized bar instead of "Sign up", e.g. `Apply`. When set, the small heading above the form's title is left off. |
 | `doneTitle` / `doneTitleHebrew` | Text (opt) | Heading after sending instead of "You're signed up", e.g. `Application received`. |
 
 After the event the link keeps working and shows the flyer with "Sign-ups are
@@ -605,7 +641,7 @@ Drives the site-wide pop-up **during a fundraising campaign**. While a row is ac
 | `image` | Image | The campaign flyer. Also shown behind the video while it loads. **Required for `flyer`**, recommended for `video`. |
 | `youtubeUrl` | Text (opt) | Any YouTube link. Used when `mediaType` is `video`; plays muted on loop with an Unmute button. A missing/bad link falls back to the `image`. |
 | `buttonLabel` | Text (opt) | Button text. Empty = "Donate now!". |
-| `buttonUrl` | Text | **Required.** The campaign page (e.g. the Charidy link). Opens in a new tab. A row without it is ignored. |
+| `buttonUrl` | Text | Where the button goes. A full link (e.g. CauseMatch) opens in a new tab; a site page like `/campaign` opens in the same tab. **Empty → `/campaign`** while the campaign page is switched on (`CampaignPage.isLive`); empty with the page off, the row is ignored. |
 
 Only one campaign shows at a time; if two overlap, whichever the CMS returns first wins — avoid overlapping dates.
 

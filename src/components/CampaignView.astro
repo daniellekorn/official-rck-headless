@@ -1,0 +1,1575 @@
+---
+/**
+ * The yearly campaign's page, "Torah Together" (design-log #091), in English
+ * at /campaign and in Hebrew at /campaign/he (#093). Both pages render this
+ * component; the Hebrew one passes lang="he" and reads right to left.
+ * Movement as on /summer-kollel (#090): words that arrive once, a wipe, the
+ * site's reveals and a floating button. No big header: the page opens on
+ * the title and the campaign video. In the campaign's green and gold.
+ *
+ * Content is the single `CampaignPage` row, falling back to the defaults in
+ * src/lib/campaign.ts. Sign-ups live elsewhere this year: the dinner on its
+ * Google Form, ambassadors and donations on CauseMatch.
+ */
+import Layout from "../layouts/Layout.astro";
+import { CAMPAIGN_UI, campaignIn, type CampaignLang } from "../lib/campaign-he";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import FlyerFlip from "../components/FlyerFlip.astro";
+import ImpactStats from "../components/ImpactStats.astro";
+import { parseAmounts, type CAMPAIGN_DEFAULTS } from "../lib/campaign";
+import { googleMapsUrl } from "../lib/maps";
+import { israelDateStr } from "../lib/flyers";
+
+interface Props {
+	page: typeof CAMPAIGN_DEFAULTS;
+	lang: CampaignLang;
+}
+
+const { lang } = Astro.props;
+const page = campaignIn(Astro.props.page, lang);
+const t = CAMPAIGN_UI[lang];
+const he = lang === "he";
+const dir = he ? "rtl" : "ltr";
+// Slides come in from the reading side: mirrored in Hebrew.
+const fromStart = he ? "right" : "left";
+const fromEnd = he ? "left" : "right";
+
+const amounts = parseAmounts(page.donateAmounts);
+const startAmount = amounts[1] ?? amounts[0] ?? 360;
+const ratio = Number(page.matchRatio) > 1 ? Number(page.matchRatio) : 1;
+const donateBase = page.donateUrl || "/donate";
+const ours = donateBase.startsWith("/");
+const donateHref = (n?: number) => (ours && n ? `${donateBase}?amount=${n}` : donateBase);
+const ext = ours ? {} : { target: "_blank", rel: "noopener" };
+const pillars = page.pillars.filter((p) => p?.word && p?.photo);
+const stats = page.stats.filter((s) => s.value && s.label);
+const families = page.campaignPillars.split("\n").map((s) => s.trim()).filter(Boolean);
+const bank = page.bankDetails.split("\n").map((s) => s.trim()).filter(Boolean);
+const dinnerPhotos = page.dinnerPhotos.filter(Boolean);
+const small = (src: string) =>
+	src.startsWith("/campaign/photos/") ? src.replace(/\.jpg$/, "-m.jpg") : src.includes("wixstatic") ? src.replace(/w_\d+,h_\d+/, "w_900,h_900") : src;
+const mapUrl = googleMapsUrl(`${page.dinnerVenue}, ${page.dinnerAddress}`);
+const fmt = (n: number) => n.toLocaleString("en-US");
+// Which tax receipt the donor needs decides the currency and the link:
+// shekels and dollars both go to CauseMatch (the donor picks ILS or USD
+// there); the UK goes to Achisomoch. Words from Rabbi Horwitz.
+const receipts = [
+	{ id: "ils", sym: "₪", href: donateBase, ...t.receipts.ils },
+	{ id: "usd", sym: "$", href: donateBase, ...t.receipts.usd },
+	...(page.donateUrlUK ? [{ id: "gbp", sym: "£", href: page.donateUrlUK, ...t.receipts.gbp }] : []),
+];
+// The top buttons follow the calendar (Israel time): until the dinner,
+// "Attend dinner" leads; after it, "Become an ambassador"; from the first
+// campaign day, "Donate". The leader is gold and first; the dinner button
+// goes once the dinner is over. `?day=YYYY-MM-DD` previews a day on the dev server.
+const previewDay = import.meta.env.DEV ? Astro.url.searchParams.get("day") : null;
+const today = previewDay && /^\d{4}-\d{2}-\d{2}$/.test(previewDay) ? previewDay : israelDateStr(new Date());
+const dinnerOver = Boolean(page.dinnerDay) && today > page.dinnerDay;
+const campaignOn = Boolean(page.campaignStart) && today >= page.campaignStart;
+const donateBtn = { href: "#give", label: t.btnDonate };
+const dinnerBtn = { href: "#dinner", label: t.btnDinner };
+const ambassadorBtn = { href: "#ambassador", label: t.btnAmbassador };
+const topButtons = campaignOn
+	? [donateBtn, ambassadorBtn]
+	: dinnerOver
+		? [ambassadorBtn, donateBtn]
+		: [dinnerBtn, ambassadorBtn, donateBtn];
+const phoneDigits = page.contactPhone.replace(/\D/g, "");
+---
+
+<Layout>
+	<Nav />
+	<main class="cp" lang={lang} dir={dir}>
+		{/* ── Opening: title and video, no big header ────────────────── */}
+		<section class="cpi" id="top">
+			<div class="cpi-grid container-page">
+				{/* The other language, landing at the same section (see the script). */}
+				<a href={t.switchTo.href} class="cp-lang" lang={t.switchTo.lang} hreflang={t.switchTo.lang} aria-label={t.switchTo.aria} data-cp-lang>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
+					{t.switchTo.label}
+				</a>
+				<div class="cpi-copy">
+					{page.campaignDates && <p class="cpi-dates" data-reveal="up">{page.campaignDates}</p>}
+					<h1 class="cpi-title" data-reveal="up">
+						<span class="cpi-logo" data-cp-shimmer style={`--cp-logo: url("${t.logo.src}")`}>
+							<img src={t.logo.src} alt={t.logo.alt} width={t.logo.width} height={t.logo.height} fetchpriority="high" />
+						</span>
+					</h1>
+					<p class="cpi-sub" data-reveal="up" data-reveal-delay="250">
+						{t.subWords.map((w) => (
+							<span class="cpi-sub-item">
+								{w} <b>{t.together}</b>
+							</span>
+						))}
+					</p>
+					<p class="cpi-intro" data-reveal="up" data-reveal-delay="320">{page.heroIntro}</p>
+					<div class="cp-actions cpi-actions" data-reveal="up" data-reveal-delay="400">
+						{topButtons.map((b, i) => (
+							<a href={b.href} class={`cp-btn ${i === 0 ? "cp-btn--gold" : "cp-btn--ghost"}`}>{b.label}</a>
+						))}
+					</div>
+				</div>
+				{page.videoId && (
+					<div class="cpi-video">
+						<div class="cpv-frame" data-cp-wipe>
+							<button type="button" class="cpv-play" data-cpv={page.videoId} aria-label={page.videoNote ? `${t.play} ${he ? page.videoNote : page.videoNote.toLowerCase()}` : t.playVideo} data-cpv-title={t.videoTitle}>
+								<img src={`https://img.youtube.com/vi/${page.videoId}/maxresdefault.jpg`} alt="" />
+								{page.videoNote && <span class="cpv-note">{page.videoNote}</span>}
+								<span class="cpv-btn" aria-hidden="true">
+									<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+								</span>
+							</button>
+						</div>
+					</div>
+				)}
+			</div>
+		</section>
+
+		{/* ── Learning, Growing, Building Together ───────────────────── */}
+		{pillars.length > 0 && (
+			<section class="cpt container-page" id="together" aria-label={t.togetherLabel}>
+				<ul class="cpt-cards">
+					{pillars.map((p, i) => (
+						<li class="cpt-card" data-reveal="up" data-reveal-delay={String(120 * i)}>
+							<img
+								src={small(p.photo)}
+								srcset={p.photo.startsWith("/campaign/photos/") ? `${small(p.photo)} 900w, ${p.photo} 1800w` : undefined}
+								sizes="(min-width: 900px) 33vw, 100vw"
+								alt=""
+								loading="lazy"
+								class="cpt-photo"
+							/>
+							<h2 class="cpt-word">
+								<span>{p.word}</span> {t.together}
+							</h2>
+							<p class="cpt-text">{p.text}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
+
+		{/* ── Numbers: the home page's band, in green ────────────────── */}
+		<div class="cp-stats" id="numbers">
+			<ImpactStats stats={stats} />
+		</div>
+
+		{/* ── The dinner ─────────────────────────────────────────────── */}
+		<section id="dinner" class="cpd">
+			<div class="cpd-grid container-page">
+				<div class="cpd-copy">
+					<h2 class="cp-h2">
+						<span data-cp-word>{page.dinnerTitle}</span>
+					</h2>
+					<p class="cpd-date" data-reveal="up" data-reveal-delay="120">{page.dinnerDate}</p>
+					<dl class="cpd-facts" data-reveal="up" data-reveal-delay="200">
+						<div class="cpd-place">
+							<dt class="sr-only">{t.where}</dt>
+							<dd>
+								<svg class="cpd-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.6" /></svg>
+								<span class="cpd-place-text">
+									<a href={mapUrl} target="_blank" rel="noopener">{page.dinnerVenue}</a>
+									<span>{page.dinnerAddress}</span>
+								</span>
+							</dd>
+						</div>
+						<div>
+							<dt>{t.reception}</dt>
+							<dd class="cpd-time">{page.dinnerReception}</dd>
+						</div>
+						<div>
+							<dt>{t.seated}</dt>
+							<dd class="cpd-time">{page.dinnerSeated}</dd>
+						</div>
+					</dl>
+					{page.dinnerFeature && <p class="cpd-feature" data-reveal="up" data-reveal-delay="260">{page.dinnerFeature}</p>}
+					<p class="cp-text" data-reveal="up" data-reveal-delay="300">{page.dinnerText}</p>
+					<div class="cp-actions" data-reveal="up" data-reveal-delay="360">
+						<a href={page.dinnerSignupUrl} class="cp-btn cp-btn--gold" target="_blank" rel="noopener">{t.register}</a>
+					</div>
+				</div>
+				<div class="cpd-flyer" data-reveal={fromEnd} data-reveal-delay="150" data-bilingual data-flyer-id="campaign-dinner" data-view={he ? "hebrew" : "english"}>
+					<FlyerFlip imageUrl={page.dinnerFlyer} imageUrlHebrew={page.dinnerFlyerHebrew} title={Astro.props.page.dinnerTitle} titleHebrew="דינר חגיגי 28 שנות" />
+				</div>
+			</div>
+
+			{dinnerPhotos.length > 0 && (
+				<div class="cp-strip cpd-strip" data-cp-strip aria-label={t.lastDinner} dir="ltr">
+					<div class="cp-strip-track" data-cp-strip-track>
+						{[0, 1].map((h) => (
+							<div class="cp-strip-half" aria-hidden={h === 1 ? "true" : undefined}>
+								{dinnerPhotos.map((src) => (
+									<img src={small(src)} alt={h === 0 ? t.lastDinnerPhoto : ""} loading="lazy" decoding="async" draggable="false" class="cp-strip-photo" />
+								))}
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+		</section>
+
+		{/* ── Ambassadors: one photo, one tidy column ────────────────── */}
+		<section id="ambassador" class="cpa">
+			<div class="cpa-grid container-page">
+				<img
+					class="cpa-photo"
+					src="/campaign/photos/grandpa-kids-m.jpg"
+					srcset="/campaign/photos/grandpa-kids-m.jpg 900w, /campaign/photos/grandpa-kids.jpg 1800w"
+					sizes="(min-width: 900px) 40vw, 100vw"
+					alt=""
+					loading="lazy"
+					data-reveal={fromStart}
+				/>
+				<div class="cpa-copy">
+					<h2 class="cp-h2">
+						<span data-cp-word>{page.ambassadorTitle}</span>
+					</h2>
+					<p class="cp-text" data-reveal="up" data-reveal-delay="120">{page.ambassadorText}</p>
+					<div class="cpa-easy" data-reveal="up" data-reveal-delay="200">
+						<h3 class="cpa-sub">{t.easy}</h3>
+						<ul class="cpa-steps">
+							{page.ambassadorSteps.map((s) => (
+								<li>
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C5 16 4 9 12 2c8 7 7 14 0 20Z" /></svg>
+									{s}
+								</li>
+							))}
+						</ul>
+					</div>
+					{page.ambassadorNote && <p class="cpa-note" data-reveal="up">{page.ambassadorNote}</p>}
+					<div class="cp-actions" data-reveal="up">
+						<a href={page.ambassadorUrl} class="cp-btn cp-btn--green" target="_blank" rel="noopener">{t.joinNow}</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* ── Give: the doubling button ──────────────────────────────── */}
+		<section id="give" class="cpg" data-cpg>
+			<div class="cpg-inner container-page">
+				<div class="cpg-copy">
+					{page.campaignDates && <p class="cpg-dates" data-reveal="up">{page.campaignDates}</p>}
+					<h2 class="cp-h2 cp-h2--light">
+						<span data-cp-word>{page.donateTitle}</span>
+					</h2>
+					<p class="cp-text cp-text--light" data-reveal="up" data-reveal-delay="120">{page.donateText}</p>
+					{page.contactName && (
+						<p class="cpg-contact" data-reveal="up" data-reveal-delay="180">
+							{`${t.contact[0]} ${page.contactName}`}
+							{page.contactPhone && <>{` ${t.contact[1]} `}<a href={`tel:${phoneDigits}`} dir="ltr">{page.contactPhone}</a></>}
+							{page.contactEmail && <>{` ${t.contact[2]} `}<a href={`mailto:${page.contactEmail}`} dir="ltr">{page.contactEmail}</a></>}.
+						</p>
+					)}
+				</div>
+
+				<div class="cpg-card" data-reveal="up" data-reveal-delay="180" data-ratio={ratio} data-href={donateBase}>
+					<div class="cpg-receipt">
+						<span class="cpg-small" id="cpg-receipt-label">{t.receiptFor}</span>
+						<div class="cpg-tabs" role="radiogroup" aria-labelledby="cpg-receipt-label">
+							{receipts.map((r, i) => (
+								<button
+									type="button"
+									role="radio"
+									class="cpg-tab"
+									aria-checked={i === 0 ? "true" : "false"}
+									data-cpg-cur={r.id}
+									data-sym={r.sym}
+									data-href={r.href}
+									data-hint={r.hint}
+								>
+									{r.label} <span aria-hidden="true">{r.sym}</span>
+								</button>
+							))}
+						</div>
+					</div>
+					{amounts.length > 0 && (
+						<div class="cpg-amounts" role="group" aria-label={t.chooseAmount}>
+							{amounts.map((a) => (
+								<button type="button" class="cpg-chip" data-cpg-amount={a} aria-pressed={a === startAmount ? "true" : "false"}>
+									<span data-cpg-sym>₪</span>{fmt(a)}
+								</button>
+							))}
+							<button type="button" class="cpg-chip" data-cpg-other aria-pressed="false" aria-controls="cpg-other">{t.other}</button>
+							<label class="cpg-other" id="cpg-other" hidden>
+								<span class="sr-only">{t.yourAmount}</span>
+								<span class="cpg-other-sym" data-cpg-sym aria-hidden="true">₪</span>
+								<input type="text" inputmode="numeric" autocomplete="off" placeholder={t.enterAmount} data-cpg-other-input />
+							</label>
+						</div>
+					)}
+					<div class="cpg-sum" aria-live="polite">
+						<span class="cpg-you">
+							<span class="cpg-small">{t.youGive}</span>
+							<span class="cpg-big"><span data-cpg-sym>₪</span><span data-cpg-you>{fmt(startAmount)}</span></span>
+						</span>
+						{ratio > 1 && (
+							<>
+								<span class="cpg-x" aria-hidden="true">×{ratio}</span>
+								<span class="cpg-they">
+									<span class="cpg-small">{t.rckReceives}</span>
+									<span class="cpg-big cpg-big--gold"><span data-cpg-sym>₪</span><span data-cpg-they>{fmt(startAmount * ratio)}</span></span>
+								</span>
+							</>
+						)}
+					</div>
+					<a href={donateHref(startAmount)} class="cp-btn cp-btn--gold cp-btn--lg cpg-go" data-cpg-go {...ext}>{t.donateNow}</a>
+					<p class="cpg-hint" data-cpg-hint>{receipts[0].hint}</p>
+					{bank.length > 0 && (
+						<details class="cpg-bank">
+							<summary>{t.bankTransfer}</summary>
+							<p>{bank.map((l) => <span>{l}</span>)}</p>
+						</details>
+					)}
+				</div>
+			</div>
+		</section>
+
+		{/* ── Thank you ──────────────────────────────────────────────── */}
+		{families.length > 0 && (
+			<section class="cpp" id="thanks">
+				<div class="container-page">
+					<svg class="cpp-sprig" viewBox="0 0 160 40" aria-hidden="true">
+						<path d="M10 20h56M94 20h56" />
+						<path class="leaf" d="M80 20c-8-10-8-16 0-18 8 2 8 8 0 18Zm-14 4c-9-3-12-8-8-12 7-1 9 4 8 12Zm28 0c-1-8 1-13 8-12 4 4 1 9-8 12Z" />
+					</svg>
+					<p class="cpp-kicker" data-reveal="up">{t.gratitude}</p>
+					<h2 class="cpp-title" data-reveal="up" data-reveal-delay="80">{page.pillarsTitle}</h2>
+					<ul class="cpp-list" data-reveal="up" data-reveal-delay="160">
+						{families.map((f) => <li dir="auto">{f}</li>)}
+					</ul>
+				</div>
+			</section>
+		)}
+	</main>
+	<Footer />
+
+	<a href="#give" class="cp-pill" data-cp-pill lang={lang} dir={dir}>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 22.8 8.8 21.3 12 19 16.6 12 21 12 21Z" /></svg>
+		{t.pill}
+	</a>
+</Layout>
+
+<style>
+	/* The campaign's palette, sampled from the "Torah Together" banners:
+	   spring green, deep forest green and the gold of the lettering. */
+	.cp,
+	.cp-pill {
+		--cp-lime: #99c564;
+		--cp-spring: #8fc049;
+		--cp-green: #6fa83a;
+		--cp-leaf: #4f8a2e;
+		--cp-forest: #30683b;
+		--cp-deep: #1d4527;
+		--cp-night: #12301b;
+		--cp-pale: #eef6e4;
+		--cp-mist: #f6faf1;
+		--cp-gold: #d9b25c;
+		--cp-gold-light: #f3d98f;
+		--cp-gold-deep: #b48a35;
+		--cp-h2: clamp(2rem, 3.8vw, 3rem);
+		--cp-pad: clamp(3.5rem, 6vw, 5rem);
+	}
+
+	/* ── shared ─────────────────────────────────────────────────── */
+	.cp-h2 {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		line-height: 1;
+		font-size: var(--cp-h2);
+		color: var(--cp-deep);
+	}
+	.cp-h2 > span {
+		display: inline-block;
+	}
+	.cp-h2--light {
+		color: #fff;
+	}
+	.cp-text {
+		margin-top: 1rem;
+		max-width: 38rem;
+		font-size: 1.05rem;
+		line-height: 1.7;
+		color: var(--color-navy-600);
+	}
+	.cp-text--light {
+		color: rgb(255 255 255 / 0.88);
+	}
+	.cp-actions {
+		margin-top: 1.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	/* Buttons as on /summer-kollel: flat colour, square corners, no gloss. */
+	.cp-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.125rem;
+		padding: 0.85rem 1.6rem;
+		font-weight: 600;
+		font-size: 1rem;
+		transition: background-color 0.18s, color 0.18s, box-shadow 0.18s;
+	}
+	.cp-btn--gold {
+		background: #ecc462;
+		color: var(--cp-night);
+		box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+	}
+	.cp-btn--gold:hover {
+		background: #f3d27e;
+	}
+	.cp-btn--green {
+		background: var(--cp-forest);
+		color: #fff;
+		box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+	}
+	.cp-btn--green:hover {
+		background: var(--cp-deep);
+	}
+	.cp-btn--ghost {
+		color: var(--cp-deep);
+		box-shadow: inset 0 0 0 1px rgb(29 69 39 / 0.5);
+	}
+	.cp-btn--ghost:hover {
+		background: rgb(29 69 39 / 0.07);
+	}
+	.cpi .cp-btn--ghost {
+		color: #fff;
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75);
+	}
+	.cpi .cp-btn--ghost:hover {
+		background: rgb(255 255 255 / 0.14);
+	}
+	.cp-btn--lg {
+		padding: 1rem 2.4rem;
+		font-size: 1.125rem;
+	}
+	[data-cp-word] {
+		opacity: 0;
+		translate: 0 0.35em;
+		transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	[data-cp-word].is-in {
+		opacity: 1;
+		translate: 0 0;
+	}
+	[data-cp-word] + [data-cp-word] {
+		transition-delay: 0.18s;
+	}
+
+	/* ── Language switch: level with the dates chip, at the far side ── */
+	.cp-lang {
+		position: absolute;
+		top: 0;
+		inset-inline-end: 1.5rem;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.4rem 0.85rem;
+		border-radius: 0.125rem;
+		background: rgb(255 255 255 / 0.92);
+		color: var(--cp-deep);
+		font-weight: 700;
+		font-size: 0.9rem;
+		box-shadow: 0 6px 18px -8px rgb(18 48 27 / 0.55);
+		transition: background-color 0.15s;
+	}
+	.cp-lang:hover {
+		background: #ecc462;
+	}
+	.cp-lang svg {
+		width: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.cp-lang:lang(he) {
+		font-family: var(--font-hebrew);
+	}
+
+	/* ── Hebrew: right to left ─────────────────────────────────────── */
+	/* Hebrew isn't set in capitals or spaced out like the English. */
+	.cp:lang(he) :global(*) {
+		letter-spacing: normal;
+	}
+	/* The pale glow sits behind the logo, now on the right. */
+	.cp[dir="rtl"] .cpi {
+		background:
+			radial-gradient(38% 60% at 80% 34%, rgb(250 255 235 / 0.55), transparent 70%),
+			linear-gradient(235deg, #a3d06a 0%, #84bc4c 30%, #62a13c 62%, #3d702d 100%);
+	}
+
+	/* ── Opening ────────────────────────────────────────────────── */
+	/* The flyer's green: bright spring green at the top left deepening to
+	   forest at the bottom right, a pale glow behind the logo (as on the
+	   banner) and soft light bubbles drifting across it. */
+	.cpi {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		background:
+			radial-gradient(38% 60% at 20% 34%, rgb(250 255 235 / 0.55), transparent 70%),
+			linear-gradient(125deg, #a3d06a 0%, #84bc4c 30%, #62a13c 62%, #3d702d 100%);
+		padding-top: clamp(7rem, 11vw, 8.5rem);
+		padding-bottom: var(--cp-pad);
+	}
+	.cpi::before,
+	.cpi::after {
+		content: "";
+		position: absolute;
+		inset: -10%;
+		z-index: -1;
+		pointer-events: none;
+	}
+	.cpi::before {
+		background:
+			radial-gradient(circle at 8% 78%, rgb(255 255 255 / 0.22) 0 2.2rem, transparent 2.4rem),
+			radial-gradient(circle at 30% 12%, rgb(255 255 255 / 0.14) 0 3.4rem, transparent 3.6rem),
+			radial-gradient(circle at 46% 88%, rgb(255 255 255 / 0.16) 0 1.4rem, transparent 1.6rem),
+			radial-gradient(circle at 58% 20%, rgb(255 255 255 / 0.12) 0 4.6rem, transparent 4.8rem),
+			radial-gradient(circle at 72% 70%, rgb(255 255 255 / 0.1) 0 6rem, transparent 6.2rem),
+			radial-gradient(circle at 90% 18%, rgb(255 255 255 / 0.18) 0 2rem, transparent 2.2rem),
+			radial-gradient(circle at 96% 82%, rgb(255 255 255 / 0.12) 0 3.2rem, transparent 3.4rem),
+			radial-gradient(circle at 18% 50%, rgb(255 255 255 / 0.1) 0 5rem, transparent 5.2rem);
+		filter: blur(3px);
+	}
+	.cpi::after {
+		background:
+			radial-gradient(circle at 14% 22%, rgb(255 255 240 / 0.35) 0 0.45rem, transparent 0.6rem),
+			radial-gradient(circle at 38% 64%, rgb(255 255 240 / 0.3) 0 0.35rem, transparent 0.5rem),
+			radial-gradient(circle at 52% 40%, rgb(255 255 240 / 0.28) 0 0.6rem, transparent 0.8rem),
+			radial-gradient(circle at 66% 90%, rgb(255 255 240 / 0.3) 0 0.4rem, transparent 0.55rem),
+			radial-gradient(circle at 84% 46%, rgb(255 255 240 / 0.32) 0 0.5rem, transparent 0.7rem),
+			radial-gradient(circle at 26% 92%, rgb(255 255 240 / 0.25) 0 0.3rem, transparent 0.45rem),
+			radial-gradient(circle at 94% 60%, rgb(255 255 240 / 0.28) 0 0.35rem, transparent 0.5rem);
+		filter: blur(1.5px);
+		animation: cpi-drift 26s ease-in-out infinite alternate;
+	}
+	@keyframes cpi-drift {
+		to {
+			transform: translate3d(1.5%, -3%, 0);
+		}
+	}
+	.cpi-grid {
+		position: relative;
+		display: grid;
+		grid-template-columns: 0.95fr 1.05fr;
+		gap: clamp(2.5rem, 5vw, 4.5rem);
+		align-items: center;
+	}
+	.cpi-dates {
+		display: inline-block;
+		margin-bottom: 1rem;
+		padding: 0.4rem 0.9rem;
+		border-radius: 0.125rem;
+		background: var(--cp-forest);
+		color: #fff;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.cpi-logo {
+		position: relative;
+		display: block;
+		width: min(100%, 30rem);
+		margin-inline-start: -0.4rem;
+	}
+	.cpi-logo img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	/* The shimmer: a band of light sweeps across the lettering and leaves,
+	   masked to the logo's own shape so the green around it stays still.
+	   Runs on load, each time the logo comes back into view, and on hover. */
+	.cpi-logo::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(
+			105deg,
+			transparent 38%,
+			rgb(255 250 225 / 0.1) 44%,
+			rgb(255 255 245 / 0.42) 50%,
+			rgb(255 250 225 / 0.1) 56%,
+			transparent 62%
+		);
+		background-size: 300% 100%;
+		background-position: 100% 0;
+		background-repeat: no-repeat;
+		-webkit-mask: var(--cp-logo) center / 100% 100% no-repeat;
+		mask: var(--cp-logo) center / 100% 100% no-repeat;
+		mix-blend-mode: screen;
+		opacity: 0;
+	}
+	.cpi-logo.is-shimmering::after {
+		animation: cp-shimmer 1.8s cubic-bezier(0.3, 0.1, 0.4, 1);
+	}
+	@keyframes cp-shimmer {
+		0% {
+			background-position: 84% 0;
+			opacity: 0;
+		}
+		12% {
+			opacity: 1;
+		}
+		85% {
+			opacity: 1;
+		}
+		100% {
+			background-position: 16% 0;
+			opacity: 0;
+		}
+	}
+	/* As on the banner: three stacked lines, bold white words with
+	   "Together" in its gold. A soft dark-green shadow behind the letters
+	   (no box) keeps them clear of the bright green. */
+	.cpi-sub {
+		margin-top: 1.1rem;
+		display: grid;
+		gap: 0.15rem;
+		font-family: var(--font-display);
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		line-height: 1.2;
+		font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+		color: #fff;
+		text-shadow:
+			0 1px 1px rgb(18 48 27 / 0.55),
+			0 2px 6px rgb(18 48 27 / 0.45),
+			0 0 22px rgb(18 48 27 / 0.35);
+	}
+	.cpi-sub-item b {
+		font-weight: 700;
+		color: #ffc95a;
+	}
+	/* Room for all three: one line, gold dots between them. */
+	@container (min-width: 33.5rem) {
+		.cpi-sub {
+			display: flex;
+			flex-wrap: nowrap;
+			white-space: nowrap;
+			font-size: 1.12rem;
+		}
+		.cpi-sub-item + .cpi-sub-item::before {
+			content: "";
+			display: inline-block;
+			width: 0.32rem;
+			height: 0.32rem;
+			margin: 0 0.6rem;
+			vertical-align: 0.22em;
+			border-radius: 50%;
+			background: #ffc95a;
+			box-shadow: 0 1px 2px rgb(18 48 27 / 0.5);
+		}
+	}
+	/* The three buttons: all on one line when the column has room, otherwise
+	   all stacked at one width, never two and one. */
+	.cpi-copy {
+		container-type: inline-size;
+	}
+	.cpi-actions {
+		flex-direction: column;
+		align-items: stretch;
+		max-width: 20rem;
+	}
+	.cpi-actions .cp-btn {
+		padding-inline: 1.25rem;
+	}
+	@container (min-width: 34rem) {
+		.cpi-actions {
+			flex-direction: row;
+			flex-wrap: nowrap;
+			max-width: none;
+		}
+	}
+	.cpi-intro {
+		margin-top: 1rem;
+		max-width: 34rem;
+		font-size: 1.08rem;
+		line-height: 1.7;
+		color: #fff;
+		text-shadow: 0 1px 2px rgb(18 48 27 / 0.3);
+	}
+	/* The video lifts off the page: a gold edge, a white mat and a
+	   deep shadow that follows its rounded shape. (The wipe's open clip is
+	   wide enough not to cut the shadow off.) */
+	.cpi-video {
+		position: relative;
+		isolation: isolate;
+	}
+	.cpv-frame {
+		aspect-ratio: 16 / 9;
+		border-radius: 0.75rem;
+		overflow: hidden;
+		background: var(--cp-night);
+		box-shadow:
+			0 0 0 2px var(--cp-gold),
+			0 0 0 7px rgb(255 255 255 / 0.85),
+			0 50px 90px -30px rgb(18 48 27 / 0.65),
+			0 20px 40px -20px rgb(0 0 0 / 0.35);
+		transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s;
+	}
+	.cpi-video:hover .cpv-frame {
+		transform: translateY(-4px);
+	}
+	[data-cp-wipe] {
+		clip-path: inset(0 50% 0 50% round 0.75rem);
+		transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	[data-cp-wipe].is-in {
+		clip-path: inset(-120px -120px -120px -120px round 0.75rem);
+	}
+	.cpv-play,
+	.cpv-frame :global(iframe) {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+	/* "Last year's campaign video": a tag on the cover, gone once it plays. */
+	.cpv-note {
+		position: absolute;
+		top: 0.9rem;
+		inset-inline-end: 0.9rem;
+		padding: 0.35rem 0.75rem;
+		border-radius: 0.125rem;
+		background: rgb(18 48 27 / 0.82);
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		backdrop-filter: blur(4px);
+	}
+	.cpv-play img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.cpv-btn {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 5.25rem;
+		height: 5.25rem;
+		display: grid;
+		place-items: center;
+		border-radius: 999px;
+		background: #ecc462;
+		box-shadow: 0 0 0 10px rgb(236 196 98 / 0.28), 0 16px 30px -10px rgb(0 0 0 / 0.6);
+		transition: transform 0.2s, box-shadow 0.2s;
+	}
+	.cpv-btn svg {
+		width: 1.8rem;
+		fill: var(--cp-night);
+		translate: 2px 0;
+	}
+	.cpv-play:hover .cpv-btn {
+		transform: scale(1.06);
+		box-shadow: 0 0 0 16px rgb(236 196 98 / 0.22), 0 16px 30px -10px rgb(0 0 0 / 0.6);
+	}
+	@media (max-width: 899px) {
+		.cpi-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* ── Together cards ─────────────────────────────────────────── */
+	.cpt {
+		padding-block: var(--cp-pad);
+	}
+	.cpt-cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(1rem, 2.5vw, 2rem);
+	}
+	.cpt-photo {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: 0.375rem;
+	}
+	.cpt-word {
+		margin-top: 1rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+		line-height: 1;
+		color: var(--cp-deep);
+	}
+	.cpt-word span {
+		color: var(--cp-leaf);
+	}
+	.cpt-text {
+		margin-top: 0.6rem;
+		line-height: 1.65;
+		color: var(--color-navy-600);
+	}
+	@media (max-width: 760px) {
+		.cpt-cards {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+	}
+
+	/* ── Numbers: the home band, recoloured ─────────────────────── */
+	.cp-stats :global([data-stats-band]) {
+		background: var(--cp-forest);
+	}
+
+	/* ── Dinner ─────────────────────────────────────────────────── */
+	.cpd {
+		padding-top: var(--cp-pad);
+		background: #fff;
+		scroll-margin-top: 5rem;
+	}
+	.cpd-grid {
+		display: grid;
+		grid-template-columns: 1.1fr 0.9fr;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: center;
+	}
+	.cpd-date {
+		margin-top: 1rem;
+		display: inline-block;
+		padding: 0.4rem 0.9rem;
+		background: var(--cp-pale);
+		color: var(--cp-deep);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		border-radius: 0.125rem;
+	}
+	.cpd-facts {
+		margin-top: 1.4rem;
+		display: grid;
+		grid-template-columns: 1.6fr 1fr 1fr;
+		gap: 1rem;
+		padding-block: 1.1rem;
+		border-block: 1px solid rgb(48 104 59 / 0.18);
+	}
+	.cpd-facts dt {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--cp-leaf);
+	}
+	.cpd-facts dd {
+		margin-top: 0.25rem;
+		display: grid;
+		color: var(--color-navy-700);
+		font-weight: 600;
+	}
+	.cpd-facts dd a {
+		color: var(--cp-deep);
+		text-decoration: underline;
+		text-decoration-color: rgb(48 104 59 / 0.35);
+		text-underline-offset: 3px;
+	}
+	/* The place: a map pin before the hall and address (on the right in Hebrew). */
+	.cpd-place {
+		align-self: center;
+	}
+	.cpd-facts .cpd-place dd {
+		margin-top: 0;
+		display: flex;
+		align-items: flex-start;
+		gap: 0.55rem;
+	}
+	.cpd-pin {
+		flex: none;
+		width: 1.5rem;
+		margin-top: 0.1rem;
+		fill: var(--cp-leaf);
+	}
+	.cpd-pin circle {
+		fill: #fff;
+	}
+	.cpd-place-text {
+		display: grid;
+	}
+	.cpd-place-text > span {
+		font-weight: 400;
+		font-size: 0.92rem;
+		color: var(--color-navy-500, #5a6780);
+	}
+	.cpd-facts dd.cpd-time {
+		font-family: var(--font-display);
+		font-size: 1.7rem;
+		line-height: 1;
+		font-weight: 500;
+	}
+	.cpd-feature {
+		margin-top: 1rem;
+		font-style: italic;
+		font-weight: 600;
+		color: var(--cp-gold-deep);
+		font-size: 1.05rem;
+	}
+	.cpd-flyer {
+		max-width: 26rem;
+		justify-self: center;
+		width: 100%;
+	}
+	.cpd-strip {
+		margin-top: var(--cp-pad);
+		padding-bottom: 2.5rem;
+	}
+	.cp-strip {
+		overflow: hidden;
+	}
+	.cp-strip-track {
+		display: flex;
+		width: max-content;
+		animation: cp-run var(--cp-dur, 90s) linear infinite;
+		animation-play-state: paused;
+	}
+	.cp-strip.is-near .cp-strip-track {
+		animation-play-state: running;
+	}
+	@keyframes cp-run {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	.cp-strip-half {
+		display: flex;
+		gap: 0.75rem;
+		padding-right: 0.75rem;
+	}
+	.cp-strip-photo {
+		height: clamp(11rem, 20vw, 15rem);
+		width: auto;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		border-radius: 0.375rem;
+		user-select: none;
+	}
+	@media (max-width: 899px) {
+		.cpd-grid {
+			grid-template-columns: 1fr;
+		}
+		.cpd-facts {
+			grid-template-columns: 1fr 1fr;
+		}
+		.cpd-facts > div:first-child {
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* ── Ambassadors ────────────────────────────────────────────── */
+	.cpa {
+		background: var(--cp-mist);
+		padding-block: var(--cp-pad);
+		scroll-margin-top: 4rem;
+	}
+	.cpa-grid {
+		display: grid;
+		grid-template-columns: 0.85fr 1.15fr;
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: center;
+	}
+	.cpa-photo {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 40% 50%;
+		border-radius: 0.5rem;
+		box-shadow: 0 30px 60px -30px rgb(18 48 27 / 0.55);
+	}
+	.cpa-copy {
+		max-width: 36rem;
+	}
+	.cpa-easy {
+		margin-top: 1.75rem;
+	}
+	.cpa-sub {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--cp-leaf);
+		font-size: 1.1rem;
+	}
+	.cpa-steps {
+		margin-top: 0.9rem;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.9rem 2rem;
+	}
+	.cpa-steps li {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+		color: var(--color-navy-700);
+		line-height: 1.45;
+	}
+	.cpa-steps svg {
+		flex: none;
+		width: 0.9rem;
+		translate: 0 0.1rem;
+		fill: var(--cp-green);
+	}
+	@media (max-width: 560px) {
+		.cpa-steps {
+			grid-template-columns: 1fr;
+		}
+	}
+	.cpa-note {
+		margin-top: 1.25rem;
+		color: var(--color-navy-600);
+		line-height: 1.6;
+	}
+	@media (max-width: 899px) {
+		.cpa-grid {
+			grid-template-columns: 1fr;
+		}
+		.cpa-photo {
+			aspect-ratio: 16 / 10;
+		}
+	}
+
+	/* ── Give ───────────────────────────────────────────────────── */
+	.cpg {
+		padding-block: var(--cp-pad);
+		background:
+			radial-gradient(50% 60% at 85% 20%, rgb(153 197 100 / 0.25), transparent 70%),
+			radial-gradient(40% 50% at 10% 90%, rgb(217 178 92 / 0.18), transparent 70%),
+			linear-gradient(160deg, var(--cp-forest), var(--cp-deep) 70%);
+		color: #fff;
+		scroll-margin-top: 4rem;
+	}
+	.cpg-inner {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: center;
+	}
+	.cpg-dates {
+		display: inline-block;
+		margin-bottom: 1rem;
+		padding: 0.4rem 0.9rem;
+		border-radius: 0.125rem;
+		background: #ecc462;
+		color: var(--cp-night);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.cpg-card {
+		display: grid;
+		gap: 1.2rem;
+		justify-items: center;
+		text-align: center;
+		padding: clamp(1.5rem, 3vw, 2.2rem);
+		border-radius: 0.75rem;
+		background: rgb(255 255 255 / 0.06);
+		box-shadow: inset 0 0 0 1px rgb(243 217 143 / 0.35), 0 30px 60px -30px rgb(0 0 0 / 0.6);
+	}
+	.cpg-receipt {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+	}
+	.cpg-tabs {
+		display: inline-flex;
+		padding: 0.25rem;
+		border-radius: 0.375rem;
+		background: rgb(0 0 0 / 0.18);
+	}
+	.cpg-tab {
+		padding: 0.45rem 1.1rem;
+		border-radius: 0.25rem;
+		font-weight: 700;
+		color: rgb(255 255 255 / 0.85);
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.cpg-tab:hover {
+		color: #fff;
+	}
+	.cpg-tab[aria-checked="true"] {
+		background: #ecc462;
+		color: var(--cp-night);
+	}
+	.cpg-hint {
+		margin-top: -0.4rem;
+		max-width: 22rem;
+		font-size: 0.88rem;
+		line-height: 1.45;
+		color: rgb(255 255 255 / 0.8);
+	}
+	.cpg-contact {
+		margin-top: 1.25rem;
+		max-width: 38rem;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: rgb(255 255 255 / 0.8);
+	}
+	.cpg-contact a {
+		color: #fff;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: rgb(243 217 143 / 0.6);
+		text-underline-offset: 3px;
+		white-space: nowrap;
+	}
+	.cpg-amounts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+	.cpg-chip {
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		font-weight: 700;
+		color: #fff;
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+		transition: background-color 0.15s, color 0.15s;
+		font-variant-numeric: tabular-nums;
+	}
+	.cpg-chip:hover {
+		background: rgb(255 255 255 / 0.1);
+	}
+	.cpg-chip[aria-pressed="true"] {
+		background: #fff;
+		color: var(--cp-deep);
+		box-shadow: none;
+	}
+	.cpg-other {
+		flex-basis: 100%;
+		display: flex;
+		align-items: center;
+		max-width: 14rem;
+		margin: 0.25rem auto 0;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--cp-deep);
+		padding-inline: 1rem;
+	}
+	.cpg-other[hidden] {
+		display: none;
+	}
+	.cpg-other-sym {
+		font-weight: 700;
+	}
+	.cpg-other input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.55rem 0.4rem;
+		background: transparent;
+		border: 0;
+		outline: none;
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: inherit;
+		font-variant-numeric: tabular-nums;
+	}
+	.cpg-other input::placeholder {
+		color: rgb(18 48 27 / 0.45);
+		font-weight: 500;
+	}
+	.cpg-other:focus-within {
+		box-shadow: 0 0 0 3px #ecc462;
+	}
+	.cpg-sum {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: clamp(0.8rem, 2.5vw, 1.6rem);
+		flex-wrap: wrap;
+	}
+	.cpg-you,
+	.cpg-they {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.cpg-small {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.7);
+	}
+	.cpg-big {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+	.cpg-big--gold {
+		color: var(--cp-gold-light);
+	}
+	.cpg-x {
+		align-self: end;
+		padding: 0.3rem 0.6rem;
+		border-radius: 999px;
+		background: var(--cp-gold-light);
+		color: var(--cp-night);
+		font-weight: 800;
+		font-size: 1rem;
+	}
+	.cpg-they.is-pop .cpg-big {
+		animation: cpg-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+	@keyframes cpg-pop {
+		40% {
+			transform: scale(1.12);
+		}
+	}
+	.cpg-go {
+		min-width: min(100%, 18rem);
+	}
+	.cpg-bank {
+		font-size: 0.9rem;
+		color: rgb(255 255 255 / 0.8);
+	}
+	.cpg-bank summary {
+		cursor: pointer;
+	}
+	.cpg-bank p {
+		margin-top: 0.5rem;
+		display: grid;
+	}
+	@media (max-width: 899px) {
+		.cpg-inner {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* ── Campaign Pillars ───────────────────────────────────────── */
+	.cpp {
+		background: var(--cp-mist);
+		padding-block: var(--cp-pad);
+		text-align: center;
+		border-top: 1px solid rgb(48 104 59 / 0.1);
+	}
+	.cpp-sprig {
+		width: 9rem;
+		margin: 0 auto;
+	}
+	.cpp-sprig path {
+		fill: none;
+		stroke: var(--cp-gold);
+		stroke-width: 1.5;
+	}
+	.cpp-sprig .leaf {
+		fill: var(--cp-green);
+		stroke: none;
+	}
+	.cpp-kicker {
+		margin-top: 0.9rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--cp-gold-deep);
+	}
+	.cpp-title {
+		margin-top: 0.4rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+		line-height: 1.05;
+		color: var(--cp-deep);
+	}
+	.cpp-list {
+		margin: 2.25rem auto 0;
+		max-width: 60rem;
+		columns: 3 15rem;
+		column-gap: 2.5rem;
+		padding-block: 1.5rem;
+		border-block: 1px solid rgb(217 178 92 / 0.55);
+	}
+	.cpp-list li {
+		break-inside: avoid;
+		padding-block: 0.4rem;
+		color: var(--color-navy-700);
+		font-weight: 600;
+	}
+
+	/* ── Floating Donate ────────────────────────────────────────── */
+	.cp-pill {
+		position: fixed;
+		right: clamp(1rem, 3vw, 2rem);
+		bottom: clamp(1rem, 3vw, 2rem);
+		z-index: 40;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.95rem 1.7rem;
+		border-radius: 999px;
+		background: #ecc462;
+		color: var(--cp-night);
+		font-weight: 700;
+		font-size: 1.05rem;
+		box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9), 0 18px 34px -12px rgb(18 48 27 / 0.65);
+		opacity: 0;
+		translate: 0 1.5rem;
+		pointer-events: none;
+		transition: opacity 0.3s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.cp-pill svg {
+		width: 1.15rem;
+		fill: var(--cp-forest);
+	}
+	.cp-pill.is-on {
+		opacity: 1;
+		translate: 0 0;
+		pointer-events: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cpi-logo.is-shimmering::after {
+			animation: none;
+		}
+		.cpi::after,
+		.cp-strip-track {
+			animation: none;
+		}
+		[data-cp-word] {
+			opacity: 1;
+			translate: none;
+		}
+		[data-cp-wipe] {
+			clip-path: none;
+		}
+	}
+</style>
+
+<script>
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	// ── Words and wipes that arrive once.
+	const revealFor = new Map<Element, Element>();
+	const once = new IntersectionObserver(
+		(entries) => {
+			for (const e of entries) {
+				if (!e.isIntersecting) continue;
+				(revealFor.get(e.target) ?? e.target).classList.add("is-in");
+				once.unobserve(e.target);
+			}
+		},
+		{ threshold: 0.35 },
+	);
+	document.querySelectorAll("[data-cp-word]").forEach((el) => once.observe(el));
+	document.querySelectorAll("[data-cp-wipe]").forEach((el) => {
+		const watch = el.parentElement ?? el;
+		revealFor.set(watch, el);
+		once.observe(watch);
+	});
+
+	// ── Logo shimmer: on load, when it comes into view or the page scrolls past it, and on hover.
+	document.querySelectorAll<HTMLElement>("[data-cp-shimmer]").forEach((logo) => {
+		if (reduced) return;
+		const shine = () => {
+			if (logo.classList.contains("is-shimmering")) return;
+			logo.classList.add("is-shimmering");
+		};
+		logo.addEventListener("animationend", () => logo.classList.remove("is-shimmering"));
+		logo.addEventListener("mouseenter", shine);
+		// Right away when it comes into view, and when the page scrolls while
+		// it's on screen (at most every few seconds, so it stays quiet).
+		let inView = false;
+		let last = 0;
+		const shineNow = () => {
+			if (performance.now() - last < 4000) return;
+			last = performance.now();
+			shine();
+		};
+		new IntersectionObserver(
+			([e]) => {
+				inView = e.isIntersecting;
+				if (inView) shineNow();
+			},
+			{ threshold: 0.3 },
+		).observe(logo);
+		addEventListener("scroll", () => inView && shineNow(), { passive: true });
+	});
+
+	// ── Language switch: open the other page at the section being read.
+	// The link itself is kept pointing at the current section as you scroll,
+	// so the click is an ordinary link: the page loader (#088) shows and the
+	// prefetched page (#092) is used.
+	const langLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-cp-lang]")];
+	if (langLinks.length) {
+		const sections = [...document.querySelectorAll<HTMLElement>("main.cp > [id]")];
+		let queued = false;
+		const aim = () => {
+			queued = false;
+			const line = innerHeight * 0.35;
+			const current = sections.filter((s) => s.getBoundingClientRect().top <= line).pop();
+			const hash = current && current.id !== "top" ? `#${current.id}` : "";
+			langLinks.forEach((l) => (l.hash = hash));
+		};
+		addEventListener("scroll", () => {
+			if (!queued) (queued = true), requestAnimationFrame(aim);
+		}, { passive: true });
+		aim();
+	}
+
+	// Arriving at a section (#give, or from the switch): jump there as soon as
+	// the page is here, and once more when the pictures have loaded (they can
+	// push it down), unless the visitor has scrolled since.
+	const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+	if (target && target.closest("main.cp")) {
+		const jump = () => target.scrollIntoView({ behavior: "instant", block: "start" });
+		jump();
+		const landed = scrollY;
+		if (document.readyState !== "complete") {
+			addEventListener("load", () => Math.abs(scrollY - landed) < 4 && jump(), { once: true });
+		}
+	}
+
+	// ── Video: the YouTube player loads only on tap.
+	document.querySelectorAll<HTMLButtonElement>("[data-cpv]").forEach((btn) =>
+		btn.addEventListener("click", () => {
+			const f = document.createElement("iframe");
+			f.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.cpv}?autoplay=1&rel=0`;
+			f.title = btn.dataset.cpvTitle ?? "RCK campaign video";
+			f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+			f.allowFullscreen = true;
+			btn.replaceWith(f);
+		}),
+	);
+
+	// ── Photo loop: the duration follows the width (~30px/s); runs only near view.
+	document.querySelectorAll<HTMLElement>("[data-cp-strip]").forEach((strip) => {
+		const half = strip.querySelector<HTMLElement>("[data-cp-strip-track]")?.firstElementChild as HTMLElement | null;
+		if (!half) return;
+		let lastW = 0;
+		const setDur = () => {
+			const w = half.offsetWidth;
+			if (w > 0 && Math.abs(w - lastW) > 40) {
+				lastW = w;
+				strip.style.setProperty("--cp-dur", `${(w / 30).toFixed(1)}s`);
+			}
+		};
+		setDur();
+		new ResizeObserver(setDur).observe(half);
+		new IntersectionObserver(([e]) => strip.classList.toggle("is-near", e.isIntersecting), { rootMargin: "200px 0px" }).observe(strip);
+	});
+
+	// ── Give: pick an amount; the matched sum counts up to it.
+	const card = document.querySelector<HTMLElement>(".cpg-card");
+	if (card) {
+		const ratio = Number(card.dataset.ratio) || 1;
+		const base = card.dataset.href ?? "/donate";
+		const youEl = card.querySelector<HTMLElement>("[data-cpg-you]");
+		const theyEl = card.querySelector<HTMLElement>("[data-cpg-they]");
+		const theyBox = theyEl?.closest<HTMLElement>(".cpg-they");
+		const go = card.querySelector<HTMLAnchorElement>("[data-cpg-go]");
+		const chips = [...card.querySelectorAll<HTMLButtonElement>("[data-cpg-amount]")];
+		let shown = Number((theyEl?.textContent ?? "0").replace(/\D/g, ""));
+		const animateTo = (target: number) => {
+			if (!theyEl) return;
+			const from = shown;
+			shown = target;
+			if (reduced) {
+				theyEl.textContent = target.toLocaleString("en-US");
+				return;
+			}
+			const t0 = performance.now();
+			const step = (t: number) => {
+				const p = Math.min(1, (t - t0) / 650);
+				theyEl.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US");
+				if (p < 1) requestAnimationFrame(step);
+			};
+			requestAnimationFrame(step);
+			theyBox?.classList.remove("is-pop");
+			void theyBox?.offsetWidth;
+			theyBox?.classList.add("is-pop");
+		};
+		// The receipt choice: currency sign, link and the line under the button.
+		const tabs = [...card.querySelectorAll<HTMLButtonElement>("[data-cpg-cur]")];
+		const hint = card.querySelector<HTMLElement>("[data-cpg-hint]");
+		let href = base;
+		let amount = Number(card.querySelector<HTMLButtonElement>('[data-cpg-amount][aria-pressed="true"]')?.dataset.cpgAmount) || 0;
+		const setLink = () => {
+			if (!go) return;
+			// Our /donate (shekels) takes the amount along; outside pages open as they are.
+			const own = href.startsWith("/");
+			go.href = own && amount ? `${href}?amount=${amount}` : href;
+			go.target = own ? "" : "_blank";
+			go.rel = own ? "" : "noopener";
+		};
+		tabs.forEach((tab) =>
+			tab.addEventListener("click", () => {
+				tabs.forEach((t) => t.setAttribute("aria-checked", String(t === tab)));
+				card.querySelectorAll("[data-cpg-sym]").forEach((el) => (el.textContent = tab.dataset.sym ?? "₪"));
+				if (hint) hint.textContent = tab.dataset.hint ?? "";
+				href = tab.dataset.href || base;
+				setLink();
+			}),
+		);
+		const otherChip = card.querySelector<HTMLButtonElement>("[data-cpg-other]");
+		const otherBox = card.querySelector<HTMLElement>(".cpg-other");
+		const otherInput = card.querySelector<HTMLInputElement>("[data-cpg-other-input]");
+		const pick = (n: number, chosen: HTMLButtonElement | null) => {
+			amount = n;
+			[...chips, otherChip].forEach((c) => c?.setAttribute("aria-pressed", String(c === chosen)));
+			if (youEl) youEl.textContent = amount.toLocaleString("en-US");
+			setLink();
+			animateTo(amount * ratio);
+		};
+		chips.forEach((chip) =>
+			chip.addEventListener("click", () => {
+				if (otherBox) otherBox.hidden = true;
+				pick(Number(chip.dataset.cpgAmount), chip);
+			}),
+		);
+		// "Other": a box for any amount; the sums follow what's typed.
+		const readOther = () => Number((otherInput?.value ?? "").replace(/\D/g, "")) || 0;
+		otherChip?.addEventListener("click", () => {
+			if (otherBox) otherBox.hidden = false;
+			otherInput?.focus();
+			pick(readOther(), otherChip);
+		});
+		otherInput?.addEventListener("input", () => {
+			const n = readOther();
+			otherInput.value = n ? n.toLocaleString("en-US") : "";
+			pick(n, otherChip);
+		});
+		otherInput?.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" && go) go.click();
+		});
+	}
+
+	// ── Floating Donate: after the opening, hidden at the Give section.
+	const pill = document.querySelector<HTMLElement>("[data-cp-pill]");
+	const opening = document.querySelector<HTMLElement>(".cpi");
+	const give = document.querySelector<HTMLElement>("[data-cpg]");
+	let ticking = false;
+	const frame = () => {
+		ticking = false;
+		if (!pill || !opening) return;
+		const vh = innerHeight;
+		const past = opening.getBoundingClientRect().bottom < vh * 0.3;
+		const g = give?.getBoundingClientRect();
+		const atGive = g ? g.top < vh * 0.8 && g.bottom > vh * 0.2 : false;
+		pill.classList.toggle("is-on", past && !atGive);
+	};
+	addEventListener(
+		"scroll",
+		() => {
+			if (!ticking) {
+				ticking = true;
+				requestAnimationFrame(frame);
+			}
+		},
+		{ passive: true },
+	);
+	frame();
+</script>

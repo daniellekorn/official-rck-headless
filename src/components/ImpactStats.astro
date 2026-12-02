@@ -108,6 +108,9 @@ const labelClasses =
 		};
 
 		const DURATION = 1500;
+		// A small count (7) spread over the full 1.5s ticks only every ~200ms
+		// and looks sluggish beside the others; give it ~70ms a step instead.
+		const durationFor = (target: number) => Math.min(DURATION, Math.max(500, target * 70));
 		// Linear, not eased — an ease-out curve decelerates near the target, so a
 		// count like 27 spends most of its 1.5s crawling through the last few
 		// numbers while the early ones fly by. A constant rate keeps every count
@@ -126,7 +129,7 @@ const labelClasses =
 			const start = performance.now();
 			const step = (now: number) => {
 				if (runIds.get(el) !== runId) return; // superseded by a newer run
-				const t = Math.min(1, (now - start) / DURATION);
+				const t = Math.min(1, (now - start) / durationFor(parsed.target));
 				const current = Math.round(parsed.target * linear(t));
 				const formatted = parsed.grouped ? current.toLocaleString("en-US") : String(current);
 				el.textContent = `${parsed.prefix}${formatted}${parsed.suffix}`;

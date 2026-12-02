@@ -1,6 +1,6 @@
 # 047 — Community page: FAQ topics + "meet our members"
 
-**Status:** implemented
+**Status:** implemented — FAQ section look and open/close behavior amended 2026-12-01 (see Addendum)
 **Date:** 2026-07-12
 **Author:** claude-session (danielle directing)
 **Related:** [#025](025-team-page-two-sections.md) (hover-reveal card pattern reused), [#019](019-generic-split-section-field-names.md) (single-row, grouped-field precedent), [#044](044-whatsapp-groups-collection.md) (the previous "Community" nav label)
@@ -50,3 +50,14 @@ Nav already had a "Community" label — a submenu item under Home pointing at th
 ## Verification
 
 `astro check` is clean for all new/changed files (the 3 pre-existing `index.astro` errors predate this change — confirmed via `git stash`). `/community` renders with the seeded `CommunityPage` row (Saul Kaplan, Rav Horwitz, Rav Yogel, Beis Din description show; empty fields degrade to "coming soon" copy rather than blank space) and an empty `CommunityMembers` "coming soon" placeholder. Nav's new top-level "Community" item and its six anchors, and the renamed "WhatsApp Groups" Home-submenu link, both confirmed in `Nav.astro`.
+
+## Addendum (2026-12-01): FAQ background photo and smooth accordion
+
+What's now true, replacing "white FAQ section" and "zero JS" above:
+
+- **Background.** The FAQ section is no longer white. It sits on an aerial photo of Ra'anana (`public/raanana-aerial.webp`, 2400px, from Wikimedia Commons "File:רעננה 6.JPG" by Dvirraz, **CC BY-SA 3.0**). The photo keeps its natural colors under a see-through navy gradient that starts at the header's `navy-700`, so the header flows straight into the section, plus a warm sunrise band (plum → coral → gold, `mix-blend-screen`) over the photo's horizon. The questions sit on a slightly see-through white card (`bg-white/90`, `backdrop-blur-sm`, `rounded-lg`), so the navy text and all the panel styling inside are unchanged.
+  - **The license requires the "Photo: Dvirraz, CC BY-SA 3.0" credit link** in the section's bottom-right corner. Keep it as long as this photo is used; drop it only if the photo is replaced with one that doesn't need credit.
+  - A stock photo was tried first and dropped because its license wasn't clear.
+  - The background box is pinned to the section's height with every question closed (`--faq-bg-h`, measured by the page script on load, after fonts load, and on resize while all are closed). Before this, `object-cover` on a box that grew with the open answers made the photo visibly zoom as questions opened. Now the photo stays put, its bottom edge fades into `navy-700`, and any extra height from open answers is plain navy.
+- **Open/close.** Still native `<details>`/`<summary>` (the reasoning in the Q&A above stands: independent items, keyboard support), but a small script in `community.astro` now animates the height (Web Animations API) instead of letting it snap open. `data-closing` turns the chevron back as soon as closing starts; `open` comes off only once the fold-up finishes. Without JS, or with "reduce motion" turned on, it falls back to the instant native toggle. Hooks: `.faq-item`, `.faq-panel`, `.faq-chevron` on the shared class strings.
+

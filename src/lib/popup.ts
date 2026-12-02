@@ -1,6 +1,8 @@
 import { items, auth } from "./wix-cms-admin";
 import { cmsDateStr, israelDateStr, getFeaturedFlyer, flyerAlt } from "./flyers";
 import { extractYouTubeId, resolveImageFitManual, scaleFlyerImage } from "./wix-media";
+import { getCampaignPage } from "./campaign";
+import { getSummerKollelPage } from "./summer-kollel";
 
 const CAMPAIGNS_COLLECTION_ID = "PopupCampaigns";
 
@@ -55,7 +57,10 @@ async function getActiveCampaign(now: Date): Promise<PopupConfig | null> {
 		const start = cmsDateStr(row.startDate);
 		const end = cmsDateStr(row.endDate);
 		if ((start && today < start) || (end && today > end)) continue;
-		if (!row.buttonUrl) continue;
+		// The button goes to `buttonUrl`; empty, it goes to /campaign while that
+		// page is live (#091). With neither there's nowhere to send people.
+		const link = popupLinkOverride(row.buttonUrl) ?? (await campaignPageLink());
+		if (!link) continue;
 
 		const poster = resolveImageFitManual(row.image, 800, 1280);
 		const youtubeId = row.mediaType?.trim().toLowerCase() === "video" ? extractYouTubeId(row.youtubeUrl) : undefined;
@@ -72,9 +77,35 @@ async function getActiveCampaign(now: Date): Promise<PopupConfig | null> {
 			id: row._id,
 			heading: row.heading?.trim() || "Support RCK",
 			media,
-			cta: { label: row.buttonLabel?.trim() || "Donate now!", href: row.buttonUrl, external: true },
+			cta: { label: row.buttonLabel?.trim() || "Donate now!", ...link },
 			dismiss: "minimize",
 		};
+	}
+	return null;
+}
+
+/** /campaign, while the campaign page is switched on (#091). */
+async function campaignPageLink(): Promise<{ href: string; external: false } | null> {
+	return (await getCampaignPage()).isLive ? { href: "/campaign", external: false } : null;
+}
+
+/**
+ * Flyers that have a page of their own: a Summer Kollel flyer goes to
+ * /summer-kollel (#090) once that page has its CMS row, and a campaign flyer
+ * (Torah Together, the gala dinner) to /campaign while it's live (#091).
+ * Recognised by the flyer's title, English or Hebrew.
+ */
+async function ownPageFor(title: string | undefined): Promise<{ href: string; external: false } | null> {
+	const t = title ?? "";
+	if (/summer\s*kollel|כולל\s*(ה)?קיץ/i.test(t)) {
+		return (await getSummerKollelPage()) ? { href: "/summer-kollel", external: false } : null;
+	}
+	if (/torah\s*together|campaign|gala\s*dinner|תורה\s*יחדיו|קמפיין|דינר/i.test(t)) {
+		const live = await campaignPageLink();
+		if (!live) return null;
+		// A flyer titled in Hebrew only opens the Hebrew page (#093).
+		const base = /[\u0590-\u05FF]/.test(t) && !/[A-Za-z]/.test(t) ? "/campaign/he" : live.href;
+		return { href: /dinner|דינר/i.test(t) ? `${base}#dinner` : base, external: false };
 	}
 	return null;
 }
@@ -115,8 +146,9 @@ async function getFeaturedFlyerPopup(now: Date): Promise<PopupConfig | null> {
 		cta: {
 			label: isEvent ? "Join us!" : "Learn with us!",
 			// `popupLink` on the row sends the button elsewhere (e.g. a youth
-			// program's section); otherwise the category's own page.
-			...(popupLinkOverride(flyer.popupLink) ?? {
+			// program's section); then a flyer with a page of its own (Summer
+			// Kollel, the campaign); otherwise the category's own page.
+			...(popupLinkOverride(flyer.popupLink) ?? (await ownPageFor(flyer.title)) ?? {
 				href: isEvent ? "/events" : "/learn",
 				external: false,
 			}),

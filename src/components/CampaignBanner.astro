@@ -1,0 +1,103 @@
+---
+/**
+ * The green strip pointing to the campaign page, its words running in an
+ * endless loop (design-log #091), built like the Summer Kollel strip (#090).
+ * It shows on the home page while the campaign is on (`isLive`) and
+ * `bannerOnHome` isn't switched off.
+ *
+ * The words alternate English and Hebrew (#093): `bannerText` links to
+ * /campaign, its Hebrew (built in, or `bannerTextHe`) to /campaign/he.
+ */
+import { getCampaignPage } from "../lib/campaign";
+import { campaignIn } from "../lib/campaign-he";
+
+const page = await getCampaignPage();
+const text = page.bannerText.trim();
+const on = page.isLive && page.bannerOnHome !== false && text.length > 0;
+const textHe = campaignIn(page, "he").bannerText.trim();
+const items = [
+	{ text, href: "/campaign", lang: "en", dir: "ltr" },
+	...(textHe ? [{ text: textHe, href: "/campaign/he", lang: "he", dir: "rtl" }] : []),
+];
+// Enough copies to cover a wide screen, alternating languages; the track
+// holds two identical halves and slides by exactly one half, so the loop has
+// no seam.
+const copies = 4;
+---
+
+{on && (
+	<nav class="cpb" aria-label="Campaign">
+		{/* For keyboards and screen readers: the moving links below are for the mouse and fingers. */}
+		<span class="sr-only">
+			{items.map((i) => <a href={i.href} lang={i.lang} dir={i.dir}>{i.text}</a>)}
+		</span>
+		<span class="cpb-track" aria-hidden="true">
+			{[0, 1].map(() => (
+				<span class="cpb-half">
+					{Array.from({ length: copies }, (_, n) => items[n % items.length]).map((i) => (
+						<a href={i.href} class="cpb-item" lang={i.lang} dir={i.dir} tabindex="-1">
+							<span class="cpb-text">{i.text}</span>
+						</a>
+					))}
+				</span>
+			))}
+		</span>
+	</nav>
+)}
+
+<style>
+	/* The banner's bright spring green, with its deep-green lettering (white
+	   type doesn't read on a green this light). */
+	.cpb {
+		display: block;
+		overflow: hidden;
+		background: linear-gradient(180deg, #9ccb62, #84b845);
+		color: #12301b;
+	}
+	.cpb-track {
+		display: flex;
+		width: max-content;
+		animation: cpb-run 38s linear infinite;
+	}
+	.cpb:hover .cpb-track,
+	.cpb:focus-within .cpb-track {
+		animation-play-state: paused;
+	}
+	.cpb-half {
+		display: flex;
+		flex-shrink: 0;
+	}
+	.cpb-item {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.8rem 2rem;
+		margin-right: 2rem;
+		white-space: nowrap;
+		transition: background-color 0.18s;
+	}
+	.cpb-item:hover {
+		background: rgb(255 255 255 / 0.22);
+	}
+	.cpb-text {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		font-size: clamp(1rem, 1.8vw, 1.2rem);
+	}
+	.cpb-item:lang(he) .cpb-text {
+		font-family: var(--font-hebrew);
+		font-weight: 700;
+		letter-spacing: normal;
+	}
+	@keyframes cpb-run {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.cpb-track {
+			animation: none;
+		}
+	}
+</style>

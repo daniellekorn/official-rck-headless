@@ -426,6 +426,16 @@ const freqBtn =
 			amountBtns.forEach((b) => b.removeAttribute("data-selected"));
 			updatePayLabel();
 		});
+		// ?amount=360 (from the campaign page, #091) picks that amount.
+		const askedAmount = new URLSearchParams(location.search).get("amount")?.replace(/\D/g, "");
+		if (askedAmount) {
+			const match = amountBtns.find((b) => b.dataset.amount === askedAmount);
+			if (match) match.click();
+			else {
+				customAmount.value = askedAmount;
+				customAmount.dispatchEvent(new Event("input"));
+			}
+		}
 
 		// --- teudat zehut (digits only as typed) ---
 		const teudatZehutInput = input("donorTeudatZehut");

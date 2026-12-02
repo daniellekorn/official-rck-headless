@@ -1,6 +1,7 @@
 ---
 import { getYouthPrograms } from "../lib/youth-programs";
 import { getTeam, groupByRole, ROLE_GROUPS } from "../lib/team";
+import { getCampaignPage } from "../lib/campaign";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -48,6 +49,11 @@ const baseLinks: NavItem[] = [
 	{ label: "Events", href: "/events" },
 	{ label: "Youth", href: "/youth", children: youthChildren },
 ];
+
+// While the campaign is on (#091), a green "Campaign" link sits beside Donate.
+const campaign = await getCampaignPage();
+const campaignOn = campaign.isLive;
+const isCampaignActive = pathname === "/campaign" || pathname === "/campaign/he";
 
 const navLinks = baseLinks.map((l) => ({
 	...l,
@@ -177,6 +183,16 @@ const isContactActive = pathname === "/contact";
 						/>
 					)}
 				</a>
+				{campaignOn && (
+					<a
+						href="/campaign"
+						aria-current={isCampaignActive ? "page" : undefined}
+						class="group inline-flex items-center gap-1.5 rounded-sm bg-[#30683b] px-4 py-2 text-[17.5px] 2xl:text-[20.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#1d4527] hover:shadow-md whitespace-nowrap"
+					>
+						<img src="/campaign/causematch-icon.png" alt="" aria-hidden="true" width="62" height="96" class="h-[1.1em] w-auto" />
+						Campaign
+					</a>
+				)}
 				<a
 					href="/donate"
 					class="group inline-flex items-center gap-1.5 rounded-sm bg-gold-500/85 px-5 py-2 text-[17.5px] 2xl:text-[20.5px] font-semibold text-navy-700 shadow-sm transition-all hover:bg-gold-400/90 hover:shadow-md whitespace-nowrap"
@@ -273,6 +289,17 @@ const isContactActive = pathname === "/contact";
 						Contact
 					</a>
 				</li>
+				{campaignOn && (
+					<li class="px-2 pt-2">
+						<a
+							href="/campaign"
+							class="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#30683b] px-4 py-3 text-base font-semibold text-white hover:bg-[#1d4527] transition-colors"
+						>
+							<img src="/campaign/causematch-icon.png" alt="" aria-hidden="true" width="62" height="96" class="h-[1.1em] w-auto" />
+							Campaign: Torah Together
+						</a>
+					</li>
+				)}
 				<li class="p-2">
 					<a
 						href="/donate"
