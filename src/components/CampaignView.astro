@@ -242,7 +242,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			</div>
 		</section>
 
-		{/* ── Give: the doubling button ──────────────────────────────── */}
+		{/* ── Give: amounts, the match, the button ──────────────────────────────── */}
 		<section id="give" class="cpg" data-cpg>
 			<div class="cpg-inner container-page">
 				<div class="cpg-copy">
@@ -260,10 +260,14 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					)}
 				</div>
 
+				{/* No card: the controls sit straight on the green, in the flyers'
+				   look (square corners, gold label strips). */}
 				<div class="cpg-card" data-reveal="up" data-reveal-delay="180" data-ratio={ratio} data-href={donateBase}>
+					{ratio > 1 && <p class="cpg-match">{ratio === 2 ? t.matchDoubled : `${t.matchTimes} ×${ratio}`}</p>}
+					{/* First: the receipt decides the currency and where Donate goes. */}
 					<div class="cpg-receipt">
-						<span class="cpg-small" id="cpg-receipt-label">{t.receiptFor}</span>
-						<div class="cpg-tabs" role="radiogroup" aria-labelledby="cpg-receipt-label">
+						<span id="cpg-receipt-label">{t.receiptFor}</span>
+						<span class="cpg-tabs" role="radiogroup" aria-labelledby="cpg-receipt-label">
 							{receipts.map((r, i) => (
 								<button
 									type="button"
@@ -278,7 +282,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 									{r.label} <span aria-hidden="true">{r.sym}</span>
 								</button>
 							))}
-						</div>
+						</span>
 					</div>
 					{amounts.length > 0 && (
 						<div class="cpg-amounts" role="group" aria-label={t.chooseAmount}>
@@ -295,21 +299,21 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 							</label>
 						</div>
 					)}
-					<div class="cpg-sum" aria-live="polite">
+					<p class="cpg-sum" aria-live="polite">
 						<span class="cpg-you">
-							<span class="cpg-small">{t.youGive}</span>
+							<span class="cpg-tag">{t.youGive}</span>
 							<span class="cpg-big"><span data-cpg-sym>₪</span><span data-cpg-you>{fmt(startAmount)}</span></span>
 						</span>
 						{ratio > 1 && (
 							<>
-								<span class="cpg-x" aria-hidden="true">×{ratio}</span>
+								<svg class="cpg-arrow" viewBox="0 0 32 16" aria-hidden="true"><path d="M2 8h26M21 2l7 6-7 6" /></svg>
 								<span class="cpg-they">
-									<span class="cpg-small">{t.rckReceives}</span>
+									<span class="cpg-tag">{t.rckReceives}</span>
 									<span class="cpg-big cpg-big--gold"><span data-cpg-sym>₪</span><span data-cpg-they>{fmt(startAmount * ratio)}</span></span>
 								</span>
 							</>
 						)}
-					</div>
+					</p>
 					<a href={donateHref(startAmount)} class="cp-btn cp-btn--gold cp-btn--lg cpg-go" data-cpg-go {...ext}>{t.donateNow}</a>
 					<p class="cpg-hint" data-cpg-hint>{receipts[0].hint}</p>
 					{bank.length > 0 && (
@@ -1101,47 +1105,62 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
+	/* The controls: no box, start-aligned with the heading. */
 	.cpg-card {
 		display: grid;
-		gap: 1.2rem;
-		justify-items: center;
-		text-align: center;
-		padding: clamp(1.5rem, 3vw, 2.2rem);
-		border-radius: 0.75rem;
-		background: rgb(255 255 255 / 0.06);
-		box-shadow: inset 0 0 0 1px rgb(243 217 143 / 0.35), 0 30px 60px -30px rgb(0 0 0 / 0.6);
+		gap: 1.25rem;
+		justify-items: start;
+		max-width: 38rem;
+		container-type: inline-size;
+		width: 100%;
 	}
+	/* "Every gift doubled": the headline the old ×2 badge was trying to say. */
+	.cpg-match {
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+		line-height: 1.1;
+		color: #ecc462;
+	}
+	.cpg-match:lang(he) {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+	}
+	/* Receipt choice under the button: plain words, the chosen one underlined in gold. */
 	.cpg-receipt {
-		display: grid;
-		gap: 0.5rem;
-		justify-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.3rem 0.9rem;
+		font-size: 0.95rem;
+		color: rgb(255 255 255 / 0.75);
 	}
 	.cpg-tabs {
 		display: inline-flex;
-		padding: 0.25rem;
-		border-radius: 0.375rem;
-		background: rgb(0 0 0 / 0.18);
+		flex-wrap: wrap;
+		gap: 0.3rem 0.9rem;
 	}
 	.cpg-tab {
-		padding: 0.45rem 1.1rem;
-		border-radius: 0.25rem;
-		font-weight: 700;
-		color: rgb(255 255 255 / 0.85);
-		transition: background-color 0.15s, color 0.15s;
+		padding-block: 0.15rem;
+		font-weight: 600;
+		color: rgb(255 255 255 / 0.8);
+		border-bottom: 2px solid transparent;
+		transition: color 0.15s, border-color 0.15s;
 	}
 	.cpg-tab:hover {
 		color: #fff;
 	}
 	.cpg-tab[aria-checked="true"] {
-		background: #ecc462;
-		color: var(--cp-night);
+		color: #fff;
+		border-bottom-color: #ecc462;
 	}
 	.cpg-hint {
-		margin-top: -0.4rem;
-		max-width: 22rem;
+		min-height: 2.9em;
 		font-size: 0.88rem;
 		line-height: 1.45;
-		color: rgb(255 255 255 / 0.8);
+		color: rgb(255 255 255 / 0.7);
 	}
 	.cpg-contact {
 		margin-top: 1.25rem;
@@ -1161,15 +1180,16 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	.cpg-amounts {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: center;
 		gap: 0.5rem;
 	}
+	/* Square corners like the site's buttons; chosen = solid gold. */
 	.cpg-chip {
-		padding: 0.5rem 1rem;
-		border-radius: 999px;
+		min-width: 4.5rem;
+		padding: 0.6rem 0.9rem;
+		border-radius: 0.125rem;
 		font-weight: 700;
 		color: #fff;
-		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
 		transition: background-color 0.15s, color 0.15s;
 		font-variant-numeric: tabular-nums;
 	}
@@ -1177,20 +1197,21 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		background: rgb(255 255 255 / 0.1);
 	}
 	.cpg-chip[aria-pressed="true"] {
-		background: #fff;
-		color: var(--cp-deep);
+		background: #ecc462;
+		color: var(--cp-night);
 		box-shadow: none;
 	}
+	.cpg-chip[hidden] {
+		display: none;
+	}
 	.cpg-other {
-		flex-basis: 100%;
 		display: flex;
 		align-items: center;
-		max-width: 14rem;
-		margin: 0.25rem auto 0;
-		border-radius: 999px;
+		width: 7.75rem;
+		border-radius: 0.125rem;
 		background: #fff;
 		color: var(--cp-deep);
-		padding-inline: 1rem;
+		padding-inline: 0.9rem;
 	}
 	.cpg-other[hidden] {
 		display: none;
@@ -1201,7 +1222,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	.cpg-other input {
 		flex: 1;
 		min-width: 0;
-		padding: 0.55rem 0.4rem;
+		padding: 0.6rem 0.3rem;
 		background: transparent;
 		border: 0;
 		outline: none;
@@ -1217,50 +1238,80 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	.cpg-other:focus-within {
 		box-shadow: 0 0 0 3px #ecc462;
 	}
+	/* "[You give] ₪360 → [RCK receives] ₪720" on one line, as the flyer sets
+	   "RECEPTION 19:15": a gold label strip, then the figure. */
+	/* Narrow: two stacked lines, labels lined up, no arrow. Wide enough:
+	   one line with the arrow between. */
 	.cpg-sum {
-		display: flex;
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: start;
 		align-items: center;
-		justify-content: center;
-		gap: clamp(0.8rem, 2.5vw, 1.6rem);
-		flex-wrap: wrap;
+		gap: 0.6rem 0.75rem;
 	}
 	.cpg-you,
 	.cpg-they {
-		display: grid;
-		gap: 0.2rem;
+		display: contents;
 	}
-	.cpg-small {
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
+	.cpg-arrow {
+		display: none;
+	}
+	@container (min-width: 26rem) {
+		.cpg-sum {
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 1rem;
+		}
+		.cpg-you,
+		.cpg-they {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.6rem;
+		}
+		.cpg-arrow {
+			display: block;
+		}
+	}
+	.cpg-tag {
+		padding: 0.25rem 0.6rem;
+		border-radius: 0.125rem;
+		background: #ecc462;
+		color: var(--cp-night);
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: rgb(255 255 255 / 0.7);
+		white-space: nowrap;
 	}
 	.cpg-big {
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+		font-size: clamp(1.9rem, 3.2vw, 2.4rem);
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.cpg-big--gold {
-		color: var(--cp-gold-light);
+		color: #f3d27e;
 	}
-	.cpg-x {
-		align-self: end;
-		padding: 0.3rem 0.6rem;
-		border-radius: 999px;
-		background: var(--cp-gold-light);
-		color: var(--cp-night);
-		font-weight: 800;
-		font-size: 1rem;
+	.cpg-arrow {
+		flex: none;
+		width: 2rem;
+		fill: none;
+		stroke: #ecc462;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.cp[dir="rtl"] .cpg-arrow {
+		scale: -1 1;
 	}
 	.cpg-they.is-pop .cpg-big {
 		animation: cpg-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
 	@keyframes cpg-pop {
 		40% {
-			transform: scale(1.12);
+			transform: scale(1.1);
 		}
 	}
 	.cpg-go {
@@ -1268,7 +1319,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	}
 	.cpg-bank {
 		font-size: 0.9rem;
-		color: rgb(255 255 255 / 0.8);
+		color: rgb(255 255 255 / 0.75);
 	}
 	.cpg-bank summary {
 		cursor: pointer;
@@ -1562,12 +1613,15 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		chips.forEach((chip) =>
 			chip.addEventListener("click", () => {
 				if (otherBox) otherBox.hidden = true;
+				if (otherChip) otherChip.hidden = false;
 				pick(Number(chip.dataset.cpgAmount), chip);
 			}),
 		);
 		// "Other": a box for any amount; the sums follow what's typed.
 		const readOther = () => Number((otherInput?.value ?? "").replace(/\D/g, "")) || 0;
 		otherChip?.addEventListener("click", () => {
+			// The box takes the chip's place in the row, so nothing below moves.
+			otherChip.hidden = true;
 			if (otherBox) otherBox.hidden = false;
 			otherInput?.focus();
 			pick(readOther(), otherChip);

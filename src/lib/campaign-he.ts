@@ -47,7 +47,7 @@ export const CAMPAIGN_HE = {
 
 	donateTitle: "הכפילו את ההשפעה",
 	donateText:
-		"במהלך הקמפיין כל תרומה מוכפלת, כך שכל מה שתתנו עושה פי שניים: שומר על בית המדרש פתוח, על השיעורים ועל משפחות הכולל שמלמדות.",
+		"במהלך הקמפיין כל תרומה מוכפלת, כך שכל מה שתתנו עושה פי שניים: שומר על בית המדרש פתוח, על השיעורים ועל הקהילה שממשיכה לצמוח.",
 	bankDetails: "הליכות שלום רעננה\nבנק מזרחי, סניף 423\nחשבון 105801",
 
 	pillarsTitle: "תודה לעמודי התווך של הקמפיין",
@@ -77,7 +77,9 @@ export const CAMPAIGN_UI = {
 		easy: "We make it easy",
 		joinNow: "Become ambassador now",
 		contact: ["Questions about donating or the campaign? Contact", "at", "or"],
-		receiptFor: "Tax receipt for",
+		receiptFor: "Tax receipt for:",
+		matchDoubled: "Every gift doubled",
+		matchTimes: "Every gift matched",
 		receipts: {
 			ils: { label: "Israel", hint: "On the donation page, choose ILS for an Israeli tax-exempt receipt." },
 			usd: { label: "USA", hint: "On the donation page, choose USD for a US tax-deductible receipt." },
@@ -86,7 +88,7 @@ export const CAMPAIGN_UI = {
 		chooseAmount: "Choose an amount",
 		other: "Other",
 		yourAmount: "Your amount",
-		enterAmount: "Enter amount",
+		enterAmount: "Amount",
 		youGive: "You give",
 		rckReceives: "RCK receives",
 		donateNow: "Donate now",
@@ -115,7 +117,9 @@ export const CAMPAIGN_UI = {
 		easy: "אנחנו עושים את זה פשוט",
 		joinNow: "להצטרפות כשגרירים",
 		contact: ["שאלות על תרומה או על הקמפיין? פנו אל", "בטלפון", "או במייל"],
-		receiptFor: "קבלה לצורכי מס עבור",
+		receiptFor: "קבלה לצורכי מס:",
+		matchDoubled: "כל תרומה מוכפלת",
+		matchTimes: "כל תרומה מוגדלת",
 		receipts: {
 			ils: { label: "ישראל", hint: "בעמוד התרומה בחרו ILS לקבלה לפי סעיף 46." },
 			usd: { label: "ארה״ב", hint: "בעמוד התרומה בחרו USD לקבלה מוכרת לצורכי מס בארה״ב." },
@@ -124,7 +128,7 @@ export const CAMPAIGN_UI = {
 		chooseAmount: "בחרו סכום",
 		other: "אחר",
 		yourAmount: "הסכום שלכם",
-		enterAmount: "הקלידו סכום",
+		enterAmount: "סכום",
 		youGive: "אתם נותנים",
 		rckReceives: "RCK מקבל",
 		donateNow: "לתרומה עכשיו",

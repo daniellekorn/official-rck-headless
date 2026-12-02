@@ -103,6 +103,8 @@ Yosef: "There are too many sections - can we cut them down." What changed:
 
 - **Hebrew version built (#093).** The page now lives in `src/components/CampaignView.astro`; `src/pages/campaign.astro` and `src/pages/campaign/he.astro` render it in English and Hebrew. Earlier mentions of `src/pages/campaign.astro` as the page itself now mean that component. The Hebrew page is no longer on hold.
 
+- **Donate section restyled (it read as a generic app widget).** No card: the controls sit on the green, start-aligned. "Every gift doubled" in gold as the headline instead of a ×2 badge; square-cornered amount chips (chosen = gold); "[You give] ₪360 → [RCK receives] ₪720" on one line with gold label strips, as the flyer sets "RECEPTION 19:15" (stacked, without the arrow, when narrow); the receipt choice as plain words, the chosen one underlined in gold, placed first (under the headline) because it decides the currency and where Donate goes. "Other" turns into the amount box in its own place in the row, and the receipt note keeps two lines' room, so neither moves the section or the text beside it.
+
 **Going live, revised:** (1) create `CampaignPage` with `isLive` on and `donateUrl` (CauseMatch); the dates are already in the defaults; (2) optionally a `PopupCampaigns` row (#083); (3) release. No `SignupForms` rows are needed.
 
 Checked on the dev server at 1440 and 375 widths: every section renders, the numbers count, the Register / ambassador links point out in new tabs, no sideways scroll on phones. Type check: only the existing `index.astro` error.

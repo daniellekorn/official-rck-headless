@@ -166,7 +166,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 
 	donateTitle: "Double your impact",
 	donateText:
-		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the kollel families teaching.",
+		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the community growing.",
 	// The CauseMatch campaign page goes here once it's up.
 	donateUrl: "",
 	donateUrlUK: "https://donate.achisomoch.org/1164",
