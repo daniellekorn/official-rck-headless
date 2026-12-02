@@ -52,6 +52,29 @@ const orgJsonLd = {
 		"https://chat.whatsapp.com/Ls2B6uarLZ8Eekn08aZSfc",
 	],
 };
+
+// Preload a page as soon as the visitor shows intent to open it (hovering a
+// link on desktop, starting a tap on a phone), so the server's ~1 s render
+// happens before the click instead of after it. Speculation Rules: Chrome,
+// Edge, Samsung Internet; other browsers ignore the tag. Prefetch only, never
+// prerender: no page script runs until the visitor really arrives.
+// See design-log/092.
+const speculationRules = {
+	prefetch: [
+		{
+			where: {
+				and: [
+					{ href_matches: "/*" },
+					// API routes, files (PDFs, images) and opted-out links.
+					{ not: { href_matches: "/api/*" } },
+					{ not: { href_matches: "/*.*" } },
+					{ not: { selector_matches: "[download], [data-no-prefetch]" } },
+				],
+			},
+			eagerness: "moderate",
+		},
+	],
+};
 ---
 
 <!doctype html>
@@ -71,6 +94,7 @@ const orgJsonLd = {
 		/>
 		<meta name="generator" content={Astro.generator} />
 		<script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+		<script type="speculationrules" is:inline set:html={JSON.stringify(speculationRules)} />
 		{themeStyle && <style is:inline set:html={themeStyle}></style>}
 		<!-- Dynamic pages fill this slot with Wix-resolved SEO tags. Static pages
 		     leave it empty and rely on Wix's automatic tag injection. -->
