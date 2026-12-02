@@ -26,7 +26,11 @@ if (!summerKollelVisibleFor(Astro.locals)) return Astro.redirect("/learn", 302);
 const page = await getSummerKollelPage();
 if (!page) return Astro.redirect("/learn", 302);
 
-const form = page.signupSlug ? await getSignupFormBySlug(page.signupSlug) : null;
+// Both sign-up forms at once, not one after the other (#095).
+const [form, chForm] = await Promise.all([
+	page.signupSlug ? getSignupFormBySlug(page.signupSlug) : null,
+	page.chavrusaSlug ? getSignupFormBySlug(page.chavrusaSlug) : null,
+]);
 const open = page.registrationOpen !== false && form !== null && (!isClosed(form, null) || import.meta.env.DEV);
 // The application layer shows the flyer beside the form; it isn't a Flyers row.
 const flyer = {
@@ -39,7 +43,6 @@ const flyer = {
 // Community chavrusas with the bachurim: the section always shows (it builds
 // interest); its sign-up only once that form is switched on. On the dev
 // server, ?chavrusa shows the open state.
-const chForm = page.chavrusaSlug ? await getSignupFormBySlug(page.chavrusaSlug) : null;
 const chOpen =
 	chForm !== null && (import.meta.env.DEV ? Astro.url.searchParams.has("chavrusa") || !isClosed(chForm, null) : !isClosed(chForm, null));
 const chFlyer = {
@@ -108,7 +111,7 @@ const email = page.contactEmail?.trim();
 			<div class="skh-scrim" aria-hidden="true"></div>
 
 			<div class="skh-copy container-page" data-depth="-0.08">
-				<img class="skh-logo" src="/summer-kollel/logo.png" alt="RCK Ra'anana Community Kollel: Summer Kollel" width="1400" height="357" />
+				<img class="skh-logo" src="/summer-kollel/logo.webp" alt="RCK Ra'anana Community Kollel: Summer Kollel" width="1040" height="265" />
 				{page.dates && <p class="skh-dates">{page.dates}</p>}
 				<h1 class="skh-title">
 					<span data-skh-line1>{page.heroLine1}</span>

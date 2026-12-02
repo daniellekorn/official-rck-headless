@@ -30,9 +30,12 @@ interface Props {
 	payment: DonateConfig | null;
 	/** Sign-ups are closed: the flyer still shows, with a note instead of the form. */
 	closed?: boolean;
+	/** Load the flyer straight away (its own page). False inside a hidden
+	 *  SignupLayer, so the flyer only downloads when the layer opens (#095). */
+	eager?: boolean;
 }
 
-const { form, flyer, payment, closed = false } = Astro.props;
+const { form, flyer, payment, closed = false, eager = true } = Astro.props;
 const slug = form.slug;
 const paid = form.questions.some((q) => q.options?.some((o) => (o.price ?? 0) > 0));
 const mosad = payment?.mosadId?.trim();
@@ -73,14 +76,14 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 	data-flyer-id={flyer._id}
 	data-view="english"
 >
-	{backdrop && <img src={backdrop} alt="" aria-hidden="true" class="su-backdrop" />}
+	{backdrop && <img src={backdrop} alt="" aria-hidden="true" class="su-backdrop" loading={eager ? "eager" : "lazy"} />}
 	<div class="su-grid container-page">
 		<div class="su-flyer">
 			<div class="su-flyer-card">
 				{bilingual ? (
 					<FlyerFlip imageUrl={flyer.imageUrl!} imageUrlHebrew={flyer.imageUrlHebrew!} title={flyer.title} titleHebrew={flyer.titleHebrew} />
 				) : (
-					<Flyer imageUrl={flyer.imageUrl} pdfUrl={flyer.pdfUrl} title={flyer.title} eager />
+					<Flyer imageUrl={flyer.imageUrl} pdfUrl={flyer.pdfUrl} title={flyer.title} eager={eager} />
 				)}
 			</div>
 			<p class="mt-3 text-center text-sm text-navy-400 lg:hidden" data-t="zoomHint">Tap the flyer to see it full size</p>

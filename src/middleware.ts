@@ -89,9 +89,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const response = await next();
 	if (context.locals.skPreview) {
-		// Never cache or index a page rendered for a preview visitor.
+		// Never let a shared cache (CDN) keep or index a page rendered for a
+		// preview visitor. `private, no-cache` rather than `no-store`: the
+		// preview browser may keep its own copy, so Back/Forward and preloaded
+		// pages stay instant (no-store made every Back/Forward on the whole
+		// site re-ask the server, ~1 s). See #095.
 		try {
-			response.headers.set("Cache-Control", "private, no-store");
+			response.headers.set("Cache-Control", "private, no-cache");
 			response.headers.set("X-Robots-Tag", "noindex, nofollow");
 		} catch {
 			/* immutable headers (e.g. some redirects): nothing to protect there */

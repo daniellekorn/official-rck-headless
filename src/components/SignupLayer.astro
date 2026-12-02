@@ -42,7 +42,7 @@ const { form, flyer, payment, backLabel, url } = Astro.props;
 			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
 		</button>
 	</div>
-	<EventSignup form={form} flyer={flyer} payment={payment} />
+	<EventSignup form={form} flyer={flyer} payment={payment} eager={false} />
 </div>
 
 <style>

@@ -49,7 +49,7 @@ Yosef: "the entire page is a mess… too many images… the words all over the p
 
 - **Colors from the flyer:** sky blue `#3fa2dc` (light `#78c0e4`, pale `#d9effb`, deep `#1f74b8`), sunny yellow `#fcd84c`, and the icons' amber `#ffbd59`, sampled from the Canva export. They're page-scoped tokens (`--sk-*`); the rest of the site keeps rck-brand navy and gold. No cream, no mauve.
   - **The day's light** is blues only (pale sky → bright sky → royal → navy), because any yellow-to-blue blend turns gray or mauve. The sun, the dial and the photo frame carry the yellow.
-- **The hero** shows the Summer Kollel title logo (Canva `DAHNRvrb31g`, `public/summer-kollel/logo.png`) and the dates in a sky tag, instead of a text kicker.
+- **The hero** shows the Summer Kollel title logo (Canva `DAHNRvrb31g`, `public/summer-kollel/logo.webp` since #095, was `logo.png`) and the dates in a sky tag, instead of a text kicker.
   - The headline is smaller and on two lines.
   - The hero is sized close to the video's own aspect, so it's upscaled less.
   - The video is slowed to about 60% (`setpts=1.65*PTS`), encoded at higher quality and dimmed.
@@ -265,7 +265,7 @@ Yosef wants the on-site sign-up forms and the Community page changes published, 
 
 ## Addendum — private preview link (2026-12-02)
 
-Yosef wants coworkers to see the page without it going public. `wix preview` didn't work for this site (its preview host answers "This domain isn't connected to a site", and the dashboard link needs a Wix login), so the live site has a private link instead: `/summer-kollel?preview=<SK_PREVIEW_KEY>`. The key is a Wix env variable (`wix env set`), never in this public repo. The middleware checks it and keeps it in an httpOnly cookie for 90 days, so that browser sees the page, the menu link and the banner; `?preview=off` clears it. Every response for a preview visitor is `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`. Everyone else still goes to /learn, and the sitemap still leaves the page out. To retire the link, change or remove the env variable. Submissions from the preview are real (CMS row and emails).
+Yosef wants coworkers to see the page without it going public. `wix preview` didn't work for this site (its preview host answers "This domain isn't connected to a site", and the dashboard link needs a Wix login), so the live site has a private link instead: `/summer-kollel?preview=<SK_PREVIEW_KEY>`. The key is a Wix env variable (`wix env set`), never in this public repo. The middleware checks it and keeps it in an httpOnly cookie for 90 days, so that browser sees the page, the menu link and the banner; `?preview=off` clears it. Every response for a preview visitor is `Cache-Control: private, no-cache` (was `no-store` until #095, which made Back/Forward slow on every page) and `X-Robots-Tag: noindex, nofollow`. Everyone else still goes to /learn, and the sitemap still leaves the page out. To retire the link, change or remove the env variable. Submissions from the preview are real (CMS row and emails).
 
 ## Addendum — Learn menu opens on click (2026-12-02)
 
