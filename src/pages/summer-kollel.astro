@@ -14,7 +14,7 @@ import Footer from "../components/Footer.astro";
 import SignupLayer from "../components/SignupLayer.astro";
 import PaidIcon from "../components/PaidIcon.astro";
 import Highlight from "../components/Highlight.astro";
-import { getSummerKollelPage, sortedSchedule, clockLabel, hoursOf, summerKollelVisible } from "../lib/summer-kollel";
+import { getSummerKollelPage, sortedSchedule, clockLabel, hoursOf, summerKollelVisibleFor } from "../lib/summer-kollel";
 import { getSignupFormBySlug, isClosed } from "../lib/event-signup";
 import type { Flyer } from "../lib/flyers";
 
@@ -22,7 +22,7 @@ export const prerender = false;
 
 // Not public yet: the live site sends visitors to Learn, as if the page
 // did not exist (see SUMMER_KOLLEL_PUBLIC).
-if (!summerKollelVisible) return Astro.redirect("/learn", 302);
+if (!summerKollelVisibleFor(Astro.locals)) return Astro.redirect("/learn", 302);
 const page = await getSummerKollelPage();
 if (!page) return Astro.redirect("/learn", 302);
 

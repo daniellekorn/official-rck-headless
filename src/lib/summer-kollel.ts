@@ -15,6 +15,16 @@ import { items, auth } from "./wix-cms-admin";
 export const SUMMER_KOLLEL_PUBLIC = false;
 export const summerKollelVisible = SUMMER_KOLLEL_PUBLIC || import.meta.env.DEV;
 
+/**
+ * Private preview while it is hidden: a visitor who opened
+ * /summer-kollel?preview=<SK_PREVIEW_KEY> (the key is a Wix env variable, set
+ * with `wix env set`, never in this public repo) sees the page, the menu link
+ * and the banner, in that browser only. The middleware checks the key, keeps
+ * it in a cookie and marks those responses private and noindex.
+ */
+export const SK_PREVIEW_COOKIE = "sk_preview";
+export const summerKollelVisibleFor = (locals: App.Locals) => summerKollelVisible || locals.skPreview === true;
+
 export interface ScheduleItem {
 	/** 24-hour "HH:MM", Israel time. */
 	time: string;
