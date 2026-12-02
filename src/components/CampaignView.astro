@@ -212,15 +212,16 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		{/* ── Ambassadors: one photo, one tidy column ────────────────── */}
 		<section id="ambassador" class="cpa">
 			<div class="cpa-grid container-page">
-				<img
-					class="cpa-photo"
-					src="/campaign/photos/dinner-four-m.jpg"
-					srcset="/campaign/photos/dinner-four-m.jpg 900w, /campaign/photos/dinner-four.jpg 1800w"
-					sizes="(min-width: 900px) 40vw, 100vw"
-					alt=""
-					loading="lazy"
-					data-reveal={fromStart}
-				/>
+				<figure class="cpa-figure" data-reveal={fromStart}>
+					<img
+						class="cpa-photo"
+						src="/campaign/photos/dinner-four-m.jpg"
+						srcset="/campaign/photos/dinner-four-m.jpg 900w, /campaign/photos/dinner-four.jpg 1800w"
+						sizes="(min-width: 900px) 40vw, 100vw"
+						alt=""
+						loading="lazy"
+					/>
+				</figure>
 				<div class="cpa-copy">
 					<h2 class="cp-h2">
 						<span data-cp-word>{page.ambassadorTitle}</span>
@@ -349,13 +350,20 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 22.8 8.8 21.3 12 19 16.6 12 21 12 21Z" /></svg>
 		{t.pill}
 	</a>
+
+	{/* The same switch, kept on screen once the one at the top has scrolled away. */}
+	<a href={t.switchTo.href} class="cp-lang cp-lang-float" lang={t.switchTo.lang} hreflang={t.switchTo.lang} aria-label={t.switchTo.aria} data-cp-lang data-cp-lang-float>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
+		{t.switchTo.label}
+	</a>
 </Layout>
 
 <style>
 	/* The campaign's palette, sampled from the "Torah Together" banners:
 	   spring green, deep forest green and the gold of the lettering. */
 	.cp,
-	.cp-pill {
+	.cp-pill,
+	.cp-lang-float {
 		--cp-lime: #99c564;
 		--cp-spring: #8fc049;
 		--cp-green: #6fa83a;
@@ -492,6 +500,25 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	}
 	.cp-lang:lang(he) {
 		font-family: var(--font-hebrew);
+	}
+	/* The floating copy: bottom corner opposite the Donate pill, shown once
+	   the switch at the top is out of sight. */
+	.cp-lang-float {
+		position: fixed;
+		inset: auto auto clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
+		z-index: 40;
+		/* Same shape as the switch at the top; a touch more shadow to lift it off the page. */
+		box-shadow: 0 0 0 1px rgb(18 48 27 / 0.1), 0 10px 24px -10px rgb(18 48 27 / 0.55);
+		opacity: 0;
+		visibility: hidden;
+		translate: 0 1.5rem;
+		transition: opacity 0.3s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.35s, background-color 0.15s;
+	}
+	.cp-lang-float.is-on {
+		opacity: 1;
+		visibility: visible;
+		translate: 0 0;
+		transition: opacity 0.3s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.15s;
 	}
 
 	/* ── Hebrew: right to left ─────────────────────────────────────── */
@@ -684,7 +711,10 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		max-width: 20rem;
 	}
 	.cpi-actions .cp-btn {
+		padding-block: 0;
 		padding-inline: 1.25rem;
+		min-height: 3.25rem;
+		line-height: 1.2;
 	}
 	@container (min-width: 34rem) {
 		.cpi-actions {
@@ -761,27 +791,46 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 5.25rem;
-		height: 5.25rem;
+		width: clamp(3.25rem, 6vw, 4.25rem);
+		height: clamp(3.25rem, 6vw, 4.25rem);
 		display: grid;
 		place-items: center;
 		border-radius: 999px;
-		background: #ecc462;
-		box-shadow: 0 0 0 10px rgb(236 196 98 / 0.28), 0 16px 30px -10px rgb(0 0 0 / 0.6);
+		background: rgb(236 196 98 / 0.78);
+		backdrop-filter: blur(3px);
+		box-shadow: 0 0 0 7px rgb(236 196 98 / 0.2), 0 12px 24px -10px rgb(0 0 0 / 0.5);
 		transition: transform 0.2s, box-shadow 0.2s;
 	}
 	.cpv-btn svg {
-		width: 1.8rem;
+		width: clamp(1.2rem, 2.2vw, 1.5rem);
 		fill: var(--cp-night);
 		translate: 2px 0;
 	}
 	.cpv-play:hover .cpv-btn {
 		transform: scale(1.06);
-		box-shadow: 0 0 0 16px rgb(236 196 98 / 0.22), 0 16px 30px -10px rgb(0 0 0 / 0.6);
+		background: rgb(236 196 98 / 0.95);
+		box-shadow: 0 0 0 11px rgb(236 196 98 / 0.18), 0 12px 24px -10px rgb(0 0 0 / 0.5);
 	}
 	@media (max-width: 899px) {
 		.cpi-grid {
 			grid-template-columns: 1fr;
+		}
+	}
+	/* Phones: the three "… Together" lines and the buttons centred, with
+	   more room between the logo, the lines and the paragraph. */
+	@media (max-width: 760px) {
+		.cpi-sub {
+			margin-block: 1.75rem 1.5rem;
+			justify-items: center;
+			text-align: center;
+		}
+		.cpi-actions {
+			margin-inline: auto;
+			width: 100%;
+		}
+		/* The switch lives at the bottom corner on phones (see the script). */
+		.cp-lang:not(.cp-lang-float) {
+			display: none;
 		}
 	}
 
@@ -992,22 +1041,42 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		background: var(--cp-mist);
 		padding-block: var(--cp-pad);
 		scroll-margin-top: 4rem;
+		overflow-x: clip;
 	}
 	.cpa-grid {
 		display: grid;
 		/* A smaller, squarer photo, so the section is no taller than its text. */
-		grid-template-columns: minmax(0, 24rem) minmax(0, 36rem);
+		grid-template-columns: minmax(0, 28rem) minmax(0, 36rem);
 		justify-content: center;
 		gap: clamp(2rem, 5vw, 4rem);
 		align-items: center;
 	}
+	/* The photo with a gold frame offset behind it (logical sides, so the
+	   Hebrew page mirrors it). */
+	.cpa-figure {
+		position: relative;
+		isolation: isolate;
+		margin: 0;
+		margin-block-start: 0.9rem;
+		margin-inline-end: 0.9rem;
+	}
+	.cpa-figure::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		border-radius: 0.5rem;
+		inset-block: -0.9rem 0.9rem;
+		inset-inline: 0.9rem -0.9rem;
+		border: 2px solid var(--cp-gold);
+	}
 	.cpa-photo {
+		display: block;
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
 		object-position: 50% 35%;
 		border-radius: 0.5rem;
-		box-shadow: 0 30px 60px -30px rgb(18 48 27 / 0.55);
+		box-shadow: 0 30px 60px -30px rgb(18 48 27 / 0.7);
 	}
 	.cpa-copy {
 		max-width: 36rem;
@@ -1504,6 +1573,26 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			if (!queued) (queued = true), requestAnimationFrame(aim);
 		}, { passive: true });
 		aim();
+
+		// The floating copy shows whenever the switch at the top can't be seen.
+		const top = langLinks.find((l) => !l.hasAttribute("data-cp-lang-float"));
+		const float = langLinks.find((l) => l.hasAttribute("data-cp-lang-float"));
+		// On phones the top one is hidden, and the floating one shows near the
+		// top of the page and whenever you scroll back up.
+		if (top && float) {
+			const phone = matchMedia("(max-width: 760px)");
+			let topGone = false;
+			let up = true;
+			let lastY = scrollY;
+			const show = () => float.classList.toggle("is-on", phone.matches ? up || scrollY < 120 : topGone);
+			new IntersectionObserver(([e]) => ((topGone = !e.isIntersecting), show()), { rootMargin: "-100px 0px 0px 0px" }).observe(top);
+			addEventListener("scroll", () => {
+				const y = scrollY;
+				if (Math.abs(y - lastY) > 6) (up = y < lastY), (lastY = y), show();
+			}, { passive: true });
+			phone.addEventListener("change", show);
+			show();
+		}
 	}
 
 	// Arriving at a section (#give, or from the switch): jump there as soon as

@@ -102,7 +102,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 		{
 			word: "Learning",
 			text: "Over 90 shiurim every week and 1,000 hours of Torah, for every age and every level. Chavrusas, chaburos, night seder and a summer kollel.",
-			photo: `${P}chavrusa-sefer.jpg`,
+			photo: `${P}learning-table.jpg`,
 		},
 		{
 			word: "Growing",
