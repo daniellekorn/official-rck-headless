@@ -1,8 +1,8 @@
 ---
-import { getContactInfo } from "../lib/contact-info";
+import { siteData } from "../lib/site-data";
 import { googleMapsUrl } from "../lib/maps";
 
-const contact = await getContactInfo();
+const contact = await siteData(Astro.locals).contact;
 
 // Quick Links mirror the primary nav (structural, not content — same rationale
 // as the nav links themselves).
@@ -54,7 +54,10 @@ const mapSrc = contact?.address
 					class="shrink-0"
 				>
 					<img
-						src="/logo-vertical-light.png"
+						src="/logo-vertical-light.webp"
+						width="544"
+						height="336"
+						loading="lazy"
 						alt="RCK — Ra'anana Community Kollel"
 						class="h-24 sm:h-28 w-auto"
 					/>

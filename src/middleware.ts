@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { startSiteData } from "./lib/site-data";
 
 // 301s from the old WordPress site (rckollel.com, 13 URLs total) to their
 // closest equivalent here. The domain doesn't change, so these have to live on
@@ -55,6 +56,13 @@ export const onRequest = defineMiddleware((context, next) => {
 	// 301 (not 308) because these are GET-only legacy pages and 301 is what SEO
 	// tooling and Google Search Console expect for a permanent move.
 	if (target) return context.redirect(target, 301);
+
+	// Page requests: start the CMS queries every page needs (colours, menu,
+	// footer, pop-up) now, so they run alongside the page's own queries
+	// instead of one after another. Not for API routes or files. See #093.
+	if (context.request.method === "GET" && !path.startsWith("/api/") && !/\.[a-z0-9]+$/i.test(path)) {
+		context.locals.site = startSiteData();
+	}
 
 	return next();
 });

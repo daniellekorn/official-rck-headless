@@ -1,7 +1,7 @@
 ---
-import { getYouthPrograms } from "../lib/youth-programs";
-import { getTeam, groupByRole, ROLE_GROUPS } from "../lib/team";
+import { groupByRole, ROLE_GROUPS } from "../lib/team";
 import { summerKollelVisible } from "../lib/summer-kollel";
+import { siteData } from "../lib/site-data";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -9,7 +9,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 // anywhere. Team and Youth are built from the CMS so they always match what's
 // actually on those pages. Links use absolute hrefs (e.g. /youth#dor-ldor) so
 // they work from any page, not just the target page.
-const [youthPrograms, team] = await Promise.all([getYouthPrograms(), getTeam()]);
+const [youthPrograms, team] = await Promise.all([
+	siteData(Astro.locals).youthPrograms,
+	siteData(Astro.locals).team,
+]);
 const grouped = groupByRole(team);
 
 const youthChildren = youthPrograms.map((p) => ({ label: p.title, href: `/youth#${p.slug}` }));

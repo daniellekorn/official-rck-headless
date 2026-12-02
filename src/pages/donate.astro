@@ -9,10 +9,10 @@ import {
 	parseSuggestedAmounts,
 } from "../lib/donate";
 
-const config = await getDonateConfig();
+// Fetched together, not one after another (see design-log #093).
+const [config, purposes] = await Promise.all([getDonateConfig(), getDonatePurposes()]);
 
 const amounts = parseSuggestedAmounts(config?.suggestedAmounts);
-const purposes = await getDonatePurposes();
 const hostedPageUrl = config?.hostedPageUrl?.trim() || null;
 
 // The embedded card form needs both Nedarim Plus credentials. Until the
