@@ -145,7 +145,6 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	dinnerPhotos: [
 		`${P}dinner-hall.jpg`,
 		`${P}dinner-dance.jpg`,
-		`${P}dinner-embrace.jpg`,
 		`${P}dinner-band.jpg`,
 		`${P}dinner-reception.jpg`,
 		`${P}dinner-lift.jpg`,
