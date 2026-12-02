@@ -266,3 +266,7 @@ Yosef wants the on-site sign-up forms and the Community page changes published, 
 ## Addendum — private preview link (2026-12-02)
 
 Yosef wants coworkers to see the page without it going public. `wix preview` didn't work for this site (its preview host answers "This domain isn't connected to a site", and the dashboard link needs a Wix login), so the live site has a private link instead: `/summer-kollel?preview=<SK_PREVIEW_KEY>`. The key is a Wix env variable (`wix env set`), never in this public repo. The middleware checks it and keeps it in an httpOnly cookie for 90 days, so that browser sees the page, the menu link and the banner; `?preview=off` clears it. Every response for a preview visitor is `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`. Everyone else still goes to /learn, and the sitemap still leaves the page out. To retire the link, change or remove the env variable. Submissions from the preview are real (CMS row and emails).
+
+## Addendum — Learn menu opens on click (2026-12-02)
+
+Yosef: clicking "Learn with Us" went straight to /learn, so Summer Kollel could never be picked from the menu. Now a menu whose own page is one of its choices, and that has more than one choice, opens its list on click instead (desktop dropdown and the phone menu's list); hover still opens the desktop dropdown. Today that's only Learn, and only while Summer Kollel shows (private link now, everyone once it's public); for the public it stays a plain link to /learn. Other menus are unchanged.

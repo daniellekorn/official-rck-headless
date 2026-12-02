@@ -67,6 +67,11 @@ const navLinks = baseLinks.map((l) => ({
 			: pathname.startsWith(l.href) || (l.children?.some((c) => pathname.startsWith(c.href.split("#")[0])) ?? false),
 	// Drop empty submenus (e.g. CMS not populated yet) so no empty dropdown shows.
 	children: l.children && l.children.length > 0 ? l.children : undefined,
+	// A menu whose own page is also one of its choices (Learn → "Shiurim &
+	// Chaburos" is /learn) opens its list on click instead of going straight to
+	// that page, so the other choices (Summer Kollel) can be picked.
+	// With nothing else to choose (Summer Kollel hidden), it stays a plain link.
+	opensOnClick: (l.children?.length ?? 0) > 1 && (l.children?.some((c) => c.href === l.href) ?? false),
 }));
 
 const isContactActive = pathname === "/contact";
@@ -103,6 +108,9 @@ const isContactActive = pathname === "/contact";
 							<a
 								href={link.href}
 								aria-current={link.active ? "page" : undefined}
+								data-nav-opener={link.opensOnClick ? "" : undefined}
+								aria-haspopup={link.opensOnClick ? "true" : undefined}
+								aria-expanded={link.opensOnClick ? "false" : undefined}
 								class:list={[
 									"relative inline-flex items-center gap-1 text-[17.5px] 2xl:text-[20.5px] font-medium transition-colors whitespace-nowrap",
 									link.active ? "text-navy-600" : "text-navy-500 hover:text-gold-500",
@@ -118,7 +126,7 @@ const isContactActive = pathname === "/contact";
 								{link.children && (
 									<svg
 										viewBox="0 0 24 24"
-										class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180"
+										class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-data-[open]:rotate-180"
 										fill="none"
 										stroke="currentColor"
 										stroke-width="2.2"
@@ -129,7 +137,7 @@ const isContactActive = pathname === "/contact";
 								)}
 							</a>
 							{link.children && (
-								<div class="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+								<div class="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-data-[open]:visible group-data-[open]:translate-y-0 group-data-[open]:opacity-100">
 									<ul class="min-w-[210px] rounded-sm bg-white p-1.5 ring-1 ring-navy-100 shadow-[0_18px_44px_-16px_rgba(15,23,42,0.4)]">
 										{link.children.map((child) => (
 											<li>
@@ -235,6 +243,7 @@ const isContactActive = pathname === "/contact";
 							<div class="flex items-center">
 								<a
 									href={link.href}
+									data-submenu-opener={link.opensOnClick ? "" : undefined}
 									class:list={[
 										"flex-1 block rounded-md px-4 py-3 text-base font-medium transition-colors",
 										link.active
@@ -388,7 +397,7 @@ const isContactActive = pathname === "/contact";
 		});
 	}
 
-	menu?.querySelectorAll("a").forEach((a) => {
+	menu?.querySelectorAll("a:not([data-submenu-opener])").forEach((a) => {
 		a.addEventListener("click", () => setOpen(false));
 	});
 
@@ -405,8 +414,55 @@ const isContactActive = pathname === "/contact";
 		});
 	});
 
+	// Phone menu: on a menu that opens on click (see opensOnClick), tapping its
+	// name opens its list too, like the caret, instead of leaving the page.
+	menu?.querySelectorAll<HTMLAnchorElement>("[data-submenu-opener]").forEach((a) => {
+		a.addEventListener("click", (e) => {
+			e.preventDefault();
+			a.closest("li")?.querySelector<HTMLButtonElement>("[data-submenu-toggle]")?.click();
+		});
+	});
+
+	// Desktop: clicking such a menu's name opens (or closes) its dropdown,
+	// instead of going to its page; hover still opens it as before.
+	const openers = document.querySelectorAll<HTMLAnchorElement>("[data-nav-opener]");
+	const closeDropdowns = (except?: Element | null) =>
+		openers.forEach((a) => {
+			const li = a.closest("li");
+			if (!li || li === except) return;
+			delete li.dataset.open;
+			a.setAttribute("aria-expanded", "false");
+		});
+	openers.forEach((a) => {
+		a.addEventListener("click", (e) => {
+			e.preventDefault();
+			const li = a.closest("li");
+			if (!li) return;
+			const open = li.dataset.open === undefined;
+			closeDropdowns(li);
+			if (open) li.dataset.open = "";
+			else delete li.dataset.open;
+			a.setAttribute("aria-expanded", String(open));
+			// A mouse click leaves focus on the name, and focus alone keeps the
+			// dropdown showing; drop it when closing so the dropdown really goes.
+			if (!open && e.detail > 0) a.blur();
+		});
+		// Leaving it with the mouse closes it, like the hover-open menus.
+		a.closest("li")?.addEventListener("mouseleave", () => {
+			const li = a.closest("li");
+			if (li?.dataset.open !== undefined && li.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+			closeDropdowns();
+		});
+	});
+	document.addEventListener("click", (e) => {
+		if (!(e.target as Element).closest?.("[data-nav-opener]")) closeDropdowns();
+	});
+
 	document.addEventListener("keydown", (e) => {
-		if (e.key === "Escape") setOpen(false);
+		if (e.key === "Escape") {
+			setOpen(false);
+			closeDropdowns();
+		}
 	});
 
 	// Click anywhere outside the open menu (and outside the toggle button
