@@ -1,5 +1,5 @@
 /**
- * The campaign page in Hebrew (/campaign/he, design-log #093): the same page
+ * The campaign page in Hebrew (/campaign/he, design-log #094): the same page
  * as /campaign, right to left, with Hebrew wording.
  *
  * Wording lives here, not in the CMS, until the office wants to edit the

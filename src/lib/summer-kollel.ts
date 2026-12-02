@@ -5,6 +5,26 @@
  */
 import { items, auth } from "./wix-cms-admin";
 
+/**
+ * Whether the Summer Kollel page is public on the live site (design-log #090).
+ * While false, the live site has no Summer Kollel: /summer-kollel sends
+ * visitors to /learn, and the menu link, the sky-blue banner and the sitemap entry are
+ * left out. The dev server always shows it, so it can still be worked on.
+ * Flip to true (and publish) the day it should go public.
+ */
+export const SUMMER_KOLLEL_PUBLIC = false;
+export const summerKollelVisible = SUMMER_KOLLEL_PUBLIC || import.meta.env.DEV;
+
+/**
+ * Private preview while it is hidden: a visitor who opened
+ * /summer-kollel?preview=<SK_PREVIEW_KEY> (the key is a Wix env variable, set
+ * with `wix env set`, never in this public repo) sees the page, the menu link
+ * and the banner, in that browser only. The middleware checks the key, keeps
+ * it in a cookie and marks those responses private and noindex.
+ */
+export const SK_PREVIEW_COOKIE = "sk_preview";
+export const summerKollelVisibleFor = (locals: App.Locals) => summerKollelVisible || locals.skPreview === true;
+
 export interface ScheduleItem {
 	/** 24-hour "HH:MM", Israel time. */
 	time: string;

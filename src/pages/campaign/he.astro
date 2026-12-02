@@ -1,16 +1,16 @@
 ---
 /**
- * /campaign/he — the campaign page in Hebrew, right to left (design-log #093).
+ * /campaign/he — the campaign page in Hebrew, right to left (design-log #094).
  * Same page and same on/off switch as /campaign; wording from
  * src/lib/campaign-he.ts.
  */
 import CampaignView from "../../components/CampaignView.astro";
-import { getCampaignPage } from "../../lib/campaign";
+import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 
 export const prerender = false;
 
 const page = await getCampaignPage();
-if (!page.isLive) return Astro.redirect("/donate", 302);
+if (!campaignVisibleFor(page, Astro.locals)) return Astro.redirect("/donate", 302);
 ---
 
 <CampaignView page={page} lang="he" />

@@ -1,4 +1,4 @@
-# 093 — The campaign page in Hebrew (/campaign/he)
+# 094 — The campaign page in Hebrew (/campaign/he)
 
 **Status:** trial — on branch `trial/event-signup` with #091, dev server only. Nothing published, nothing written to the live CMS. **The Hebrew wording is a draft and needs a fluent Hebrew reader (Rabbi Horwitz or the office) before it goes live.**
 **Date:** 2026-12-02
@@ -40,3 +40,9 @@ Built 2026-12-02, not committed. Checked on the dev server:
 - The switch both ways, landing on `#give` and `#ambassador` at the section's top.
 - `/campaign` unchanged apart from the "עברית" switch.
 - Type check: only the existing `index.astro` error.
+
+## Addendum — published privately (2026-12-02)
+
+Renumbered from #093: `main` had already used #093 (parallel CMS requests) when this branch was merged into it.
+
+Yosef asked to publish the campaign privately and keep it from the public until he says. The live site's build has `isLive` off (it defaults to on only on the dev server, and the `CampaignPage` row isn't in the live CMS), so `/campaign` and `/campaign/he` still send visitors to /donate, and the menu link and home strip stay hidden. `campaignVisibleFor` in `src/lib/campaign.ts` also lets through anyone holding the site's private preview cookie, set by opening any page with `?preview=<SK_PREVIEW_KEY>`: the same key and cookie as the Summer Kollel's coworker link (#090), so one link shows both. Those responses are marked private and noindex by the middleware. To go public: switch `isLive` on in the CMS row (or set the default) and publish.

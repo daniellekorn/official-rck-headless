@@ -66,6 +66,8 @@ Connection setup: `https://dev.wix.com/docs/mcp/getting-started`:
 Login + grant permission to the site.
 Use the same Wix account you've been given site access on.
 
+> **Some edits take up to 30 seconds to show.** To keep the site fast, the server remembers the parts that are on every page for 30 seconds: **`ThemeSettings`** (colours), **`TeamMembers`** and **`YouthPrograms`** (the menu, plus the Team and Youth pages), **`ContactInfo`** (the footer and Contact page), and the **pop-up** (`PopupCampaigns` and featured flyers). If you change one of these and don't see it, wait half a minute and reload. Everything else shows on the next page load. See [#093](design-log/093-parallel-cms-and-light-logos.md).
+
 ### What you *cannot* change without a code PR
 
 These are code/design changes:
@@ -560,7 +562,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 
 | Field | Type | Notes |
 |---|---|---|
-| `isLive` | Boolean | **The switch.** On: `/campaign` works and a green "Campaign" link shows beside Donate in the menu. Off (or no row): `/campaign` goes to /donate and the link is gone. |
+| `isLive` | Boolean | **The switch.** On: `/campaign` works and a green "Campaign" link shows beside Donate in the menu. Off (or no row): `/campaign` goes to /donate and the link is gone, except for someone who opened the site's private preview link (`?preview=` with the same key as the Summer Kollel's), who sees it all in that browser only. |
 | `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "48 hours · December 27–29"; empty = no chip), and the paragraph under the title. |
 | `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
 | `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
@@ -583,7 +585,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `bankDetails` | Text | "Prefer a bank transfer?" lines, one per line. |
 | `pillarsTitle` / `campaignPillars` | Text | "Thank you to our Campaign Pillars" and the families, **one per line**. |
 | `contactName` / `contactPhone` / `contactEmail` | Text | Who to ask about donating, shown in the Give section (default Rabbi Dovid Horwitz, 054-571-0582, dovidhorwitz@gmail.com). |
-| `…He` (optional, any wording field + `He`) | Text | **The Hebrew page, `/campaign/he`.** Its wording is built in (`src/lib/campaign-he.ts`); to change a Hebrew line yourself, add a field named like the English one with `He` on the end, e.g. `heroIntroHe`, `dinnerTextHe`, `donateTextHe`, `ambassadorStepsHe` (one per line), `pillar1TextHe`. Links, dates, times, amounts and photos are shared with English. **Changing English wording doesn't change the Hebrew.** See [#093](design-log/093-campaign-page-hebrew.md). |
+| `…He` (optional, any wording field + `He`) | Text | **The Hebrew page, `/campaign/he`.** Its wording is built in (`src/lib/campaign-he.ts`); to change a Hebrew line yourself, add a field named like the English one with `He` on the end, e.g. `heroIntroHe`, `dinnerTextHe`, `donateTextHe`, `ambassadorStepsHe` (one per line), `pillar1TextHe`. Links, dates, times, amounts and photos are shared with English. **Changing English wording doesn't change the Hebrew.** See [#094](design-log/093-campaign-page-hebrew.md). |
 | `bannerText` / `bannerOnHome` | Text / Boolean | The green strip under the home page's opening, linking to /campaign. Default "Join our campaign · Donate now!", alternating with its Hebrew ("הצטרפו לקמפיין · תרמו עכשיו!", or `bannerTextHe`), which links to `/campaign/he`. Shows while `isLive`; untick `bannerOnHome` to hide just the strip. **While it shows, the Summer Kollel strip is hidden on the home page.** |
 
 #### `SignupForms` — one row per event that takes sign-ups

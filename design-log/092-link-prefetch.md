@@ -21,7 +21,7 @@ Prefetch, not prerender, because prerender would run each page's scripts (pop-up
 
 - **Astro's built-in `prefetch` (hover strategy, `<link rel=prefetch>`)** works in more browsers, but its hover trigger doesn't fire before a tap on phones, where most visitors are. Its reuse also depends on HTTP caching, which our HTML doesn't allow.
 - **Cache HTML for ~60 s at the CDN.** This would be the biggest speed-up, but office edits would take up to a minute to appear, and #020 found Wix overrides our `Cache-Control`. Left for later.
-- **Running each page's CMS queries in parallel.** This doesn't conflict with prefetching and would also help. Not done yet.
+- **Running each page's CMS queries in parallel.** This doesn't conflict with prefetching and would also help. Done in #093.
 
 ### Limits
 

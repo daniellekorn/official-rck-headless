@@ -5,15 +5,15 @@
  * It shows on the home page while the campaign is on (`isLive`) and
  * `bannerOnHome` isn't switched off.
  *
- * The words alternate English and Hebrew (#093): `bannerText` links to
+ * The words alternate English and Hebrew (#094): `bannerText` links to
  * /campaign, its Hebrew (built in, or `bannerTextHe`) to /campaign/he.
  */
-import { getCampaignPage } from "../lib/campaign";
+import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 import { campaignIn } from "../lib/campaign-he";
 
 const page = await getCampaignPage();
 const text = page.bannerText.trim();
-const on = page.isLive && page.bannerOnHome !== false && text.length > 0;
+const on = campaignVisibleFor(page, Astro.locals) && page.bannerOnHome !== false && text.length > 0;
 const textHe = campaignIn(page, "he").bannerText.trim();
 const items = [
 	{ text, href: "/campaign", lang: "en", dir: "ltr" },

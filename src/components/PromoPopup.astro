@@ -15,7 +15,7 @@
  * screen on a navy backdrop with a large ×. Nothing renders when there's no
  * active pop-up.
  */
-import { getActivePopup } from "../lib/popup";
+import { siteData } from "../lib/site-data";
 
 interface Props {
 	pathname: string;
@@ -24,13 +24,13 @@ interface Props {
 const { pathname } = Astro.props;
 // An event's sign-up page (/events/<slug>, #089) already has its own panel
 // over the flyer — a second pop-up on top would bury it.
-const config = /^\/events\/[^/]+/.test(pathname) ? null : await getActivePopup();
+const config = /^\/events\/[^/]+/.test(pathname) ? null : await siteData(Astro.locals).popup;
 // Someone who lands on the button's own page (/learn for a shiur, /events for
 // an event, or the flyer's `popupLink` page) is already there — don't cover the page, but still count it as
 // this session's first page.
 // Compared on the path alone, so "/youth#dor-ldor-for-boys" matches /youth.
 const ctaPath = config && !config.cta.external ? config.cta.href.split(/[?#]/)[0].replace(/\/$/, "") : null;
-// The campaign's two languages are one page here (#093).
+// The campaign's two languages are one page here (#094).
 const samePage = (path: string) => path.replace(/\/$/, "").replace(/^\/campaign\/he$/, "/campaign");
 const suppress =
 	config?.dismiss === "close" && ctaPath !== null && samePage(pathname) === samePage(ctaPath);

@@ -3,7 +3,8 @@ import "../styles/global.css";
 import Lightbox from "../components/Lightbox.astro";
 import PromoPopup from "../components/PromoPopup.astro";
 import PageLoader from "../components/PageLoader.astro";
-import { getThemeSettings, buildThemeStyle } from "../lib/theme";
+import { buildThemeStyle } from "../lib/theme";
+import { siteData } from "../lib/site-data";
 
 interface Props {
 	lang?: "en" | "he";
@@ -18,7 +19,7 @@ const dir = lang === "he" ? "rtl" : "ltr";
 
 // Client-editable brand colors (ThemeSettings collection). Returns "" when the
 // row is empty/unset, so the code defaults in global.css stand. See design-log/028.
-const themeStyle = buildThemeStyle(await getThemeSettings());
+const themeStyle = buildThemeStyle(await siteData(Astro.locals).theme);
 
 // Sitewide ReligiousOrganization structured data. Wix's dashboard SEO settings
 // already auto-inject a thin LocalBusiness + WebSite JSON-LD block on the

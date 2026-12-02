@@ -14,12 +14,15 @@ import Footer from "../components/Footer.astro";
 import SignupLayer from "../components/SignupLayer.astro";
 import PaidIcon from "../components/PaidIcon.astro";
 import Highlight from "../components/Highlight.astro";
-import { getSummerKollelPage, sortedSchedule, clockLabel, hoursOf } from "../lib/summer-kollel";
+import { getSummerKollelPage, sortedSchedule, clockLabel, hoursOf, summerKollelVisibleFor } from "../lib/summer-kollel";
 import { getSignupFormBySlug, isClosed } from "../lib/event-signup";
 import type { Flyer } from "../lib/flyers";
 
 export const prerender = false;
 
+// Not public yet: the live site sends visitors to Learn, as if the page
+// did not exist (see SUMMER_KOLLEL_PUBLIC).
+if (!summerKollelVisibleFor(Astro.locals)) return Astro.redirect("/learn", 302);
 const page = await getSummerKollelPage();
 if (!page) return Astro.redirect("/learn", 302);
 
@@ -97,7 +100,7 @@ const email = page.contactEmail?.trim();
 		<section class="skh" data-skh>
 			<div class="skh-plane skh-photo" data-depth="0.18">
 				<picture>
-					<source srcset="/summer-kollel/hero-m.jpg" media="(max-width: 700px)" />
+					<source srcset="/summer-kollel/hero-m2.jpg" media="(max-width: 700px)" />
 					<img src="/summer-kollel/hero.jpg" alt="" width="2000" height="960" fetchpriority="high" />
 				</picture>
 			</div>
@@ -584,7 +587,8 @@ const email = page.contactEmail?.trim();
 		font-size: 1.05rem;
 	}
 	.skh-title {
-		margin-top: 1.4rem;
+		/* Room under the dates tag, so the heading doesn't crowd it. */
+		margin-top: clamp(2rem, 3.4vw, 2.75rem);
 		font-family: var(--font-display);
 		font-weight: 500;
 		text-transform: uppercase;
@@ -1543,6 +1547,11 @@ const email = page.contactEmail?.trim();
 		}
 		.skd-now {
 			margin-top: 0;
+		}
+		/* Phones: the time tag covers more of the card, so leave room for it and
+		   keep the icon and name in the middle of what's visible. */
+		.skd-card {
+			padding: 1.25rem 1.25rem 4.5rem;
 		}
 		/* Phones: photo on top, his head over the box's top edge. */
 		.skk {

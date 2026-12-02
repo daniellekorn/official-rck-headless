@@ -207,6 +207,15 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 
 const filled = (v: unknown) => v !== undefined && v !== null && !(typeof v === "string" && !v.trim()) && !(Array.isArray(v) && v.length === 0);
 
+/**
+ * Whether this visitor sees the campaign (page, menu link, home strip): when
+ * it's on (`isLive`), or for someone holding the site's private preview link
+ * (`?preview=<SK_PREVIEW_KEY>`, the same key as the Summer Kollel's; see
+ * src/middleware.ts). The live site keeps it hidden from everyone else.
+ */
+export const campaignVisibleFor = (page: { isLive?: boolean }, locals: App.Locals) =>
+	page.isLive === true || locals.skPreview === true;
+
 /** The row merged over the defaults. A missing collection or row → the defaults. */
 export async function getCampaignPage(): Promise<typeof CAMPAIGN_DEFAULTS> {
 	let row: Record<string, unknown> = {};

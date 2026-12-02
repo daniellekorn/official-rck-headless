@@ -18,7 +18,7 @@ The Shabbos section of `/daven` mixes three sources, and only one is editable:
 
 | On the page | Source |
 |---|---|
-| KBA logo | `public/logo-kba.png`, hardcoded `<img src="/logo-kba.png">` in `src/pages/daven.astro` |
+| KBA logo | `public/logo-kba.webp` (336×336, since #093), hardcoded `<img src="/logo-kba.webp">` in `src/pages/daven.astro` |
 | "Shabbos Location" / "Tel Khai 8, Ra'anana" | Hardcoded strings in the same block |
 | Friday Night and Shabbos Day times | Computed — `getComputedShabbosSchedule()`, #041 |
 | Extra rows appended after the computed ones | `DaveningTimes` rows with `dayType = Shabbat` |
@@ -37,3 +37,7 @@ Not moved in this entry, for a reason worth recording: `ContactInfo.address` alr
 ## Trade-off accepted for now
 
 The block is stable — a partner shul's address changes roughly never — so hardcoding costs little in practice. What it cost was legibility: three sources of truth in one visual block, none of them labelled, and no entry explaining the mix. That part is fixed by this entry existing.
+
+## Addendum (2026-12-02)
+
+The logo is now `public/logo-kba.webp`, a 19 KB copy at 3× display size (#093). The original 4000×4000 `logo-kba.png` (1.7 MB) is no longer on the site: it's kept in `RCK Website/Unused images/removed-from-site/public/` on Yosef's computer.

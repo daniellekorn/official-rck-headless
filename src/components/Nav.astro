@@ -1,7 +1,8 @@
 ---
-import { getYouthPrograms } from "../lib/youth-programs";
-import { getTeam, groupByRole, ROLE_GROUPS } from "../lib/team";
-import { getCampaignPage } from "../lib/campaign";
+import { groupByRole, ROLE_GROUPS } from "../lib/team";
+import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
+import { summerKollelVisibleFor } from "../lib/summer-kollel";
+import { siteData } from "../lib/site-data";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -9,7 +10,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 // anywhere. Team and Youth are built from the CMS so they always match what's
 // actually on those pages. Links use absolute hrefs (e.g. /youth#dor-ldor) so
 // they work from any page, not just the target page.
-const [youthPrograms, team] = await Promise.all([getYouthPrograms(), getTeam()]);
+const [youthPrograms, team] = await Promise.all([
+	siteData(Astro.locals).youthPrograms,
+	siteData(Astro.locals).team,
+]);
 const grouped = groupByRole(team);
 
 const youthChildren = youthPrograms.map((p) => ({ label: p.title, href: `/youth#${p.slug}` }));
@@ -36,7 +40,7 @@ const homeChildren: NavChild[] = [
 // The Summer Kollel has its own page; it sits under Learn in the menu (#090).
 const learnChildren: NavChild[] = [
 	{ label: "Shiurim & Chaburos", href: "/learn" },
-	{ label: "Summer Kollel", href: "/summer-kollel" },
+	...(summerKollelVisibleFor(Astro.locals) ? [{ label: "Summer Kollel", href: "/summer-kollel" }] : []),
 ];
 
 const baseLinks: NavItem[] = [
@@ -52,7 +56,7 @@ const baseLinks: NavItem[] = [
 
 // While the campaign is on (#091), a green "Campaign" link sits beside Donate.
 const campaign = await getCampaignPage();
-const campaignOn = campaign.isLive;
+const campaignOn = campaignVisibleFor(campaign, Astro.locals);
 const isCampaignActive = pathname === "/campaign" || pathname === "/campaign/he";
 
 const navLinks = baseLinks.map((l) => ({

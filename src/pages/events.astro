@@ -11,7 +11,12 @@ import SignupLayer from "../components/SignupLayer.astro";
 import { getSignupFormsByFlyer, isClosed } from "../lib/event-signup";
 import { getDonateConfig } from "../lib/donate";
 
-const upcoming = await getFlyers("events");
+// Fetched together, not one after another (see design-log #093).
+const [upcoming, pastEvents, formsByFlyer] = await Promise.all([
+	getFlyers("events"),
+	getPastEvents(),
+	getSignupFormsByFlyer(),
+]);
 // This week's featured event flyer (the site-wide pop-up's "Join us!" lands
 // here) leads the carousel; the rest keep their displayOrder. See design-log #083.
 const featured = pickFeaturedFlyer(upcoming);
@@ -19,12 +24,9 @@ const allEvents = featured
 	? [featured, ...upcoming.filter((f) => f._id !== featured._id)]
 	: upcoming;
 
-const pastEvents = await getPastEvents();
-
 // Events that take sign-ups on the site (#089 trial): their card gets a
 // "Sign up" button that opens the same flyer + panel as /events/<slug>, in a
 // layer over this page.
-const formsByFlyer = await getSignupFormsByFlyer();
 const signups = upcoming
 	.map((flyer) => ({ flyer, form: formsByFlyer.get(flyer._id) }))
 	.filter((s): s is { flyer: typeof s.flyer; form: NonNullable<typeof s.form> } => Boolean(s.form))
