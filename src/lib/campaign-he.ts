@@ -15,7 +15,7 @@ type Page = typeof CAMPAIGN_DEFAULTS;
 
 /** The Hebrew page's own wording; every key here is a field on `CampaignPage`. */
 export const CAMPAIGN_HE = {
-	campaignDates: "48 שעות · 27–29 בדצמבר",
+	campaignDates: "27–29 בדצמבר",
 	heroIntro:
 		"מאז 1998 אנחנו צומחים יחד. בואו לדינר, הצטרפו לצוות השגרירים או תרמו, והיו שותפים למה שנבנה מכאן והלאה.",
 	pillarWords: ["לומדים", "צומחים", "בונים"],
@@ -92,6 +92,7 @@ export const CAMPAIGN_UI = {
 		youGive: "You give",
 		rckReceives: "RCK receives",
 		donateNow: "Donate now",
+		comingSoon: "Coming Soon!",
 		bankTransfer: "Prefer to give offline by bank transfer?",
 		pill: "Donate",
 		switchTo: { label: "עברית", lang: "he", href: "/campaign/he", aria: "Hebrew version of this page" },
@@ -131,6 +132,7 @@ export const CAMPAIGN_UI = {
 		youGive: "אתם נותנים",
 		rckReceives: "RCK מקבל",
 		donateNow: "לתרומה עכשיו",
+		comingSoon: "בקרוב!",
 		bankTransfer: "מעדיפים לתרום בהעברה בנקאית?",
 		pill: "לתרומה",
 		switchTo: { label: "English", lang: "en", href: "/campaign", aria: "English version of this page" },

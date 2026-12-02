@@ -579,7 +579,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | Field | Type | Notes |
 |---|---|---|
 | `isLive` | Boolean | **The switch.** On: `/campaign` works and a green "Campaign" link shows beside Donate in the menu. Off (or no row): `/campaign` goes to /donate and the link is gone, except for someone who opened the site's private preview link (`?preview=` with the same key as the Summer Kollel's), who sees it all in that browser only. |
-| `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "48 hours · December 27–29"; empty = no chip), and the paragraph under the title. |
+| `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "December 27–29"; empty = no chip), and the paragraph under the title. |
 | `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
 | `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
 | `videoId` | Text | YouTube id of the campaign video (the part after `v=`), shown beside the title at the top. |
@@ -596,6 +596,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `donateTitle` / `donateText` | Text | "Double your impact" and its paragraph. |
 | `donateUrlUK` | Text | The UK giving link, for a UK tax receipt (default Achisomoch, `https://donate.achisomoch.org/1164`). Empty = no UK option. |
 | `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: RCK's IsraelGives page (`https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693`), where the donor picks the currency. A link pasted here replaces it. |
+| `donationsOpen` | Boolean | **Donations switch.** Off (the default until the CauseMatch campaign link is in): the Give section shows a yellow "Coming Soon!" note instead of "Every gift doubled", the receipt choice, amounts, "Donate now" button and bank details, and there's no floating Donate button. On: all of it shows. |
 | `donateAmounts` | Text | Comma-separated chips: `180, 360, 540, 1000, 1800`. |
 | `matchRatio` | Number | `2` = "every shekel doubled": the card shows "You give ₪360 → RCK receives ₪720". `1` or empty = no match shown. |
 | `bankDetails` | Text | "Prefer a bank transfer?" lines, one per line. |

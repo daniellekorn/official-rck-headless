@@ -25,7 +25,7 @@ export interface CampaignPage {
 	/** The page, and its link in the menu, exist only while true. */
 	isLive?: boolean;
 	campaignTitle?: string;
-	/** "48 hours · 13–15 December". Empty → not shown. */
+	/** "December 27–29". Empty → not shown. */
 	campaignDates?: string;
 	heroIntro?: string;
 
@@ -65,6 +65,8 @@ export interface CampaignPage {
 	donateText?: string;
 	/** Where Israel (₪) and US ($) donors give: RCK's IsraelGives page, where the donor picks the currency (Rabbi Horwitz, 2026-12-02). Empty → our /donate (with the chosen amount). */
 	donateUrl?: string;
+	/** Whether the donate controls (and the floating Donate button) show. Off: a "Coming Soon!" note instead. */
+	donationsOpen?: boolean;
 	/** Where UK donors give, for a UK tax receipt (Achisomoch). Empty = no UK option. */
 	donateUrlUK?: string;
 	/** Comma-separated shekel amounts for the chips. */
@@ -94,7 +96,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	// Off on the live site until the office switches it on in the row; on for the dev server.
 	isLive: import.meta.env.DEV,
 	campaignTitle: "Torah Together",
-	campaignDates: "48 hours · December 27–29",
+	campaignDates: "December 27–29",
 	heroIntro:
 		"Since 1998, we've been growing together. Come to the dinner, join the team of ambassadors, or give, and be part of what we build next.",
 
@@ -168,6 +170,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	donateText:
 		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the community growing.",
 	// The CauseMatch campaign page goes here once it's up.
+	donationsOpen: false,
 	donateUrl: "https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693",
 	donateUrlUK: "https://donate.achisomoch.org/1164",
 	donateAmounts: "180, 360, 540, 1000, 1800",

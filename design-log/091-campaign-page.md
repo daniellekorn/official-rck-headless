@@ -126,3 +126,10 @@ Type check: no new errors (the one existing error is in `index.astro`).
 ## Addendum — donation links from Rabbi Horwitz (2026-12-02)
 
 Israel (₪) and US ($) donors now go to RCK's IsraelGives page (`donateUrl` default, `https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693`), which takes ₪, $, £ and € and gives Israeli, US and UK tax receipts. This replaces the CauseMatch campaign link the page was waiting for, so where this entry says `donateUrl` is CauseMatch, read IsraelGives. UK donors stay on Achisomoch (`https://donate.achisomoch.org/1164`, already the `donateUrlUK` default). Ambassadors still sign up on CauseMatch. If this year's matching runs through CauseMatch, gifts made on IsraelGives may not count toward it; Rabbi Horwitz's call.
+
+## Addendum — donations closed for now; dates without "48 hours" (2026-12-02)
+
+Yosef: until there's a CauseMatch link for the campaign, nobody should be able to donate from the page. New `donationsOpen` (default off; a CMS field can switch it on): while off, the Give section keeps its heading, text and contact line, and in place of the controls shows a yellow sticky note reading "Coming Soon!" ("בקרוב!" on the Hebrew page). The controls (receipt choice, amounts, sum, "Donate now", hint, bank details) stay in the page, hidden, so switching on brings them back unchanged; "Every gift doubled" is left out too and returns with them. The floating Donate button isn't shown while off; the hero's Donate button stays, since it only scrolls to the section. The IsraelGives link above is therefore not reachable yet; when the CauseMatch link comes, decide which link `donateUrl` holds and switch `donationsOpen` on.
+
+The dates were never 48 hours: `campaignDates` is now "December 27–29" ("27–29 בדצמבר").
+

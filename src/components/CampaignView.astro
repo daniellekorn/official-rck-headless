@@ -264,7 +264,11 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 				{/* No card: the controls sit straight on the green, in the flyers'
 				   look (square corners, gold label strips). */}
 				<div class="cpg-card" data-reveal="up" data-reveal-delay="180" data-ratio={ratio} data-href={donateBase}>
-					{ratio > 1 && <p class="cpg-match">{ratio === 2 ? t.matchDoubled : `${t.matchTimes} ×${ratio}`}</p>}
+					{ratio > 1 && page.donationsOpen && <p class="cpg-match">{ratio === 2 ? t.matchDoubled : `${t.matchTimes} ×${ratio}`}</p>}
+					{/* While donations aren't open (`donationsOpen` off) the controls stay
+					   in the page but hidden, and a "Coming Soon!" note shows instead. */}
+					{!page.donationsOpen && <p class="cpg-soon">{t.comingSoon}</p>}
+					<div class="cpg-controls" hidden={!page.donationsOpen}>
 					{/* First: the receipt decides the currency and where Donate goes. */}
 					<div class="cpg-receipt">
 						<span id="cpg-receipt-label">{t.receiptFor}</span>
@@ -323,6 +327,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 							<p>{bank.map((l) => <span>{l}</span>)}</p>
 						</details>
 					)}
+					</div>
 				</div>
 			</div>
 		</section>
@@ -345,10 +350,10 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	</main>
 	<Footer />
 
-	<a href="#give" class="cp-pill" data-cp-pill lang={lang} dir={dir}>
+	{page.donationsOpen && <a href="#give" class="cp-pill" data-cp-pill lang={lang} dir={dir}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 22.8 8.8 21.3 12 19 16.6 12 21 12 21Z" /></svg>
 		{t.pill}
-	</a>
+	</a>}
 
 	{/* The same switch, kept on screen once the one at the top has scrolled away. */}
 	<a href={t.switchTo.href} class="cp-lang cp-lang-float" lang={t.switchTo.lang} hreflang={t.switchTo.lang} aria-label={t.switchTo.aria} data-cp-lang data-cp-lang-float>
@@ -1454,6 +1459,51 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		padding-block: 0.4rem;
 		color: var(--color-navy-700);
 		font-weight: 600;
+	}
+
+	/* Donations not open yet: the controls are hidden; when shown they sit in
+	   the card's grid as before. */
+	.cpg-controls:not([hidden]) {
+		display: contents;
+	}
+	/* A yellow sticky note, a little tilted, with a strip of tape on top. */
+	.cpg-soon {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: min(100%, 15rem);
+		aspect-ratio: 1;
+		margin: 0.75rem 0 0.5rem 0.5rem;
+		padding: 1.5rem;
+		rotate: -3deg;
+		background: linear-gradient(170deg, #fff7a8 0%, #ffec6e 55%, #fbe25a 100%);
+		color: #2a2a2a;
+		font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
+		font-weight: 700;
+		font-size: clamp(2rem, 3.6vw, 2.5rem);
+		line-height: 1.05;
+		text-align: center;
+		box-shadow:
+			0 1px 1px rgb(0 0 0 / 0.15),
+			0 18px 28px -14px rgb(0 0 0 / 0.55);
+		border-bottom-right-radius: 1.5rem 0.4rem;
+	}
+	.cpg-soon::before {
+		content: "";
+		position: absolute;
+		top: -0.7rem;
+		left: 50%;
+		width: 5.5rem;
+		height: 1.5rem;
+		translate: -50% 0;
+		rotate: 4deg;
+		background: rgb(255 255 255 / 0.55);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+	}
+	.cpg-soon:lang(he) {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		rotate: 3deg;
 	}
 
 	/* ── Floating Donate ────────────────────────────────────────── */
