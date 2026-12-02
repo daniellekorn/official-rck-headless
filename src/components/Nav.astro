@@ -1,6 +1,7 @@
 ---
 import { getYouthPrograms } from "../lib/youth-programs";
 import { getTeam, groupByRole, ROLE_GROUPS } from "../lib/team";
+import { summerKollelVisible } from "../lib/summer-kollel";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -35,7 +36,7 @@ const homeChildren: NavChild[] = [
 // The Summer Kollel has its own page; it sits under Learn in the menu (#090).
 const learnChildren: NavChild[] = [
 	{ label: "Shiurim & Chaburos", href: "/learn" },
-	{ label: "Summer Kollel", href: "/summer-kollel" },
+	...(summerKollelVisible ? [{ label: "Summer Kollel", href: "/summer-kollel" }] : []),
 ];
 
 const baseLinks: NavItem[] = [

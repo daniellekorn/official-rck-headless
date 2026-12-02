@@ -258,3 +258,7 @@ No console errors. Not checked on a real phone: autoplay of the background video
 
 - `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").
 - `1c22128` — ninth round: card only, required stars, chavrusa form and section, sharper header (2026-12-01). Built, not released.
+
+## Addendum — published hidden (2026-12-02)
+
+Yosef wants the on-site sign-up forms and the Community page changes published, but not the Summer Kollel page or its banner yet. A code switch, `SUMMER_KOLLEL_PUBLIC` in `src/lib/summer-kollel.ts` (false), hides it on the live site: `/summer-kollel` redirects to `/learn` (302, not a 404, since the site has no styled 404 and the flyers' QR codes may be scanned early), and the menu link, the sky-blue banner and the sitemap entry are left out. The dev server always shows everything. Chosen over a CMS switch (Yosef declined); going public is one line plus a publish. The CMS content (dates, flyers, forms) is already final and unaffected.

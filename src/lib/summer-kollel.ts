@@ -5,6 +5,16 @@
  */
 import { items, auth } from "./wix-cms-admin";
 
+/**
+ * Whether the Summer Kollel page is public on the live site (design-log #090).
+ * While false, the live site has no Summer Kollel: /summer-kollel sends
+ * visitors to /learn, and the menu link, the sky-blue banner and the sitemap entry are
+ * left out. The dev server always shows it, so it can still be worked on.
+ * Flip to true (and publish) the day it should go public.
+ */
+export const SUMMER_KOLLEL_PUBLIC = false;
+export const summerKollelVisible = SUMMER_KOLLEL_PUBLIC || import.meta.env.DEV;
+
 export interface ScheduleItem {
 	/** 24-hour "HH:MM", Israel time. */
 	time: string;

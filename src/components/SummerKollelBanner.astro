@@ -11,14 +11,14 @@
  *  - neither → no strip.
  * On the dev server, ?skbanner=apply|chavrusa|none forces one.
  */
-import { getSummerKollelPage } from "../lib/summer-kollel";
+import { getSummerKollelPage, summerKollelVisible } from "../lib/summer-kollel";
 import { getSignupFormBySlug, isClosed } from "../lib/event-signup";
 
 interface Props {
 	where: "home" | "learn";
 }
 
-const page = await getSummerKollelPage();
+const page = summerKollelVisible ? await getSummerKollelPage() : null;
 const switchedOn = (Astro.props.where === "home" ? page?.bannerOnHome : page?.bannerOnLearn) === true;
 const [appForm, chForm] = page
 	? await Promise.all([getSignupFormBySlug(page.signupSlug), getSignupFormBySlug(page.chavrusaSlug)])
