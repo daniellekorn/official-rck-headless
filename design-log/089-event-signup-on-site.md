@@ -116,3 +116,7 @@ Yosef came back an hour later and his unsent answers were still in the form; he 
 
 - `6c9a9f5` — built and committed on `trial/event-signup` (2026-12-01); `npm run build` passes. Not released (Yosef: "build but don't publish to the public yet").
 - `1c22128` — ninth round: card only, required stars, chavrusa form and section, sharper header (2026-12-01). Built, not released.
+
+## Addendum — no small label above the form title (2026-12-02)
+
+The small gold label above every form's title ("Sign up", or the form's `submitLabel`, e.g. "Apply") is gone on all forms. Yosef: the title already says what the form is ("Summer Kollel application", "Sign up for …"). The button and the minimized bar still use `submitLabel`; the `kicker` strings stay in the translations, unused.
