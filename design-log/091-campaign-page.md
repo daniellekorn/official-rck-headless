@@ -79,7 +79,7 @@ Yosef: "There are too many sections - can we cut them down." What changed:
 - **Numbers:** small counts (7 minyanim) now run at ~70 ms a step instead of stretching over 1.5 s, so they move like the others. This is in `ImpactStats`, so the home page band gets it too.
 - "Last year's dinner" label removed (the photos stay).
 - **Ambassadors:** no white box; "We make it easy" is a plain heading over a two-column list. The photo is the grandfather learning with children (`grandpa-kids`).
-- **Campaign Pillars** back to the first version's look (light background, gold sprig, text title) with a "With gratitude" line, names centred in three columns between two gold rules. The Canva corner/title images are no longer used.
+- **Campaign Pillars** back to the first version's look (light background, gold sprig, text title) (the "With gratitude" line was later removed), names centred in three columns between two gold rules. The Canva corner/title images are no longer used.
 - **Home strip:** no white leaf between repeats. While the campaign strip shows, the Summer Kollel strip is hidden on the home page (Yosef: "Campaign should take precedence for now"); the Learn page's Summer Kollel strip is unaffected.
 
 - **Video tag:** a small dark-green tag on the video's cover reads "Last year's campaign video" (`videoNote`, new field). It disappears once the video plays. It belongs to the built-in video only: when the CMS row gets a different `videoId` and no `videoNote`, no tag shows, so a new video never carries last year's label.
