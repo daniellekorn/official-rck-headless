@@ -17,7 +17,8 @@ Mirrors `src/lib/event-signup.ts` and the `SignupForms` / `EventSignups` section
 | `contactNoteHebrew` | Text | Optional. The same in Hebrew |
 | `notifyEmails` | Text | Optional. Who gets an email for every sign-up **besides RCKollel@gmail.com, which always gets them**, comma-separated: `devorah@example.com`. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment |
 | `submitLabel`, `submitLabelHebrew` | Text | Optional. Words for the button instead of "Sign up", e.g. `Apply` / `הגשת בקשה` for an application |
-| `doneTitle`, `doneTitleHebrew` | Text | Optional. Heading after sending instead of "You're signed up", e.g. `Application received` |
+| `doneTitle`, `doneTitleHebrew` | Text | Optional. Heading after sending instead of "Your form has successfully been submitted", e.g. `Application received` |
+| `doneText`, `doneTextHebrew` | Text | Optional. A line under that heading, e.g. `Be"H we look forward to being in touch.` Empty: no line |
 
 ## Questions
 

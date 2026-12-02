@@ -128,3 +128,5 @@ The עברית/English button on a form now shows only when the form has a Hebre
 ## Addendum — thank-you line after sending (2026-12-02)
 
 New optional `SignupForms` fields `doneText` / `doneTextHebrew` (Text): a line of thanks shown under the heading once someone sends the form. Empty means no line, so existing forms are unchanged. Yosef asked for it on the Summer Kollel application: heading "Thanks for applying!", line "Be"H we look forward to being in touch."
+
+The default heading after sending is now "Your form has successfully been submitted" (Hebrew "הטופס נשלח בהצלחה"), replacing "You're signed up" (Yosef, 2026-12-02). The sign-up skill (2026-12-02c) now asks what message people should see after sending, offering that default first.

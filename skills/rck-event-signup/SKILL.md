@@ -5,7 +5,7 @@ description: "Creates and manages on-site sign-up (RSVP) forms for events on the
 
 # RCK event sign-up
 
-**Version:** 2026-12-02b
+**Version:** 2026-12-02c
 
 Report that version if asked — installed copies drift.
 
@@ -82,12 +82,16 @@ Every sign-up emails the new sign-up, everyone so far with totals, and the full 
 
 Write only the extra addresses, comma-separated, in `notifyEmails`; leave it empty when it's just RCKollel.
 
-### 4 · The link and closing time
+### 4 · The message after sending
+
+Ask what people should see once they've sent the form, as one click: *"What message should people see after they send the form?"* (**Your form has successfully been submitted** · **Something else**). The first is the site's default: leave `doneTitle` and `doneText` empty. For something else, ask them to type it. A short message goes in `doneTitle` (the heading). A longer one splits: the first sentence in `doneTitle`, the rest in `doneText` (a line under it), e.g. `Thanks for applying!` + `Be"H we look forward to being in touch.` Write the Hebrew (`doneTitleHebrew`, `doneTextHebrew`) yourself when the form has a Hebrew title.
+
+### 5 · The link and closing time
 
 - `slug`: a few lowercase English words from the event name, joined by `-` (`sourdough-workshop`, `chanukah-mesibah-2026`). Query `SignupForms` for it first; if it's taken, add the year.
 - Closing: by default sign-ups close at the end of the flyer's take-down day (`removeAfter`). Only ask if the flyer says something like "register by Thursday" — then set `closesAt` to the end of that day, Israel time.
 
-### 5 · Read-back
+### 6 · Read-back
 
 Show the form in plain words, not JSON, then "Go ahead?" (**Yes, create it** · **Change something**):
 
@@ -96,6 +100,7 @@ Event:   Women's Sourdough Making Workshop  (סדנת לחם מחמצת לנשי
 Link:    rckollel.com/events/sourdough-workshop
 Closes:  end of Tuesday 1 December
 Emails:  RCKollel@gmail.com + devorah@example.com — each sign-up, with the full list attached
+After sending: "Your form has successfully been submitted"
 
 Questions:
  1. What is your name?                                    required
@@ -117,7 +122,7 @@ Changed from the Google Form:
 
 Hebrew wording isn't shown unless they ask; say it's there in one line.
 
-### 6 · Create, verify, hand over
+### 7 · Create, verify, hand over
 
 1. Create the row (`reference/wix.md`), with `isOpen: true` and `flyer` set to the flyer row's `_id`.
 2. Read it back and check `slug`, `flyer`, and the number of questions.

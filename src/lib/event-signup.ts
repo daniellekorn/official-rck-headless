@@ -72,7 +72,7 @@ export interface SignupForm {
 	/** Words for the button (and the panel's heading), instead of "Sign up". */
 	submitLabel?: string;
 	submitLabelHebrew?: string;
-	/** Heading after sending, instead of "You're signed up". */
+	/** Heading after sending, instead of "Your form has successfully been submitted". */
 	doneTitle?: string;
 	doneTitleHebrew?: string;
 	/** A line of thanks under that heading, e.g. "Be\"H we look forward to being in touch." */
