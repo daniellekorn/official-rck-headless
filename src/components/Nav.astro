@@ -95,6 +95,8 @@ const isContactActive = pathname === "/contact";
 				<img
 					src="/logo-horizontal-dark.png"
 					alt="RCK — Ra'anana Community Kollel"
+					width="3208"
+					height="969"
 					class="h-10 sm:h-11 lg:h-12 w-auto"
 				/>
 			</a>
@@ -216,17 +218,33 @@ const isContactActive = pathname === "/contact";
 				</a>
 			</div>
 
-			<a
-				href="/donate"
-				data-mobile-donate
-				aria-label="Donate"
-				class="hidden shrink-0 items-center gap-1.5 rounded-sm bg-gold-500/85 px-3 py-2 text-sm font-semibold text-navy-700 shadow-sm transition-all hover:bg-gold-400/90 whitespace-nowrap"
-			>
-				<svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-					<path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13L12 20.3Z" />
-				</svg>
-				Donate
-			</a>
+			{/* The one compact button shown when the full Contact/Campaign/Donate
+			   row doesn't fit (phones, tablets). While the campaign is on it's
+			   Campaign (#091 addendum); otherwise Donate. Donate stays in the ☰
+			   menu either way. */}
+			{campaignOn ? (
+				<a
+					href="/campaign"
+					data-mobile-donate
+					aria-current={isCampaignActive ? "page" : undefined}
+					class="hidden shrink-0 items-center gap-1.5 rounded-sm bg-[#30683b] px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#1d4527] whitespace-nowrap"
+				>
+					<img src="/campaign/causematch-icon.png" alt="" aria-hidden="true" width="62" height="96" class="h-[1.1em] w-auto" />
+					Campaign
+				</a>
+			) : (
+				<a
+					href="/donate"
+					data-mobile-donate
+					aria-label="Donate"
+					class="hidden shrink-0 items-center gap-1.5 rounded-sm bg-gold-500/85 px-3 py-2 text-sm font-semibold text-navy-700 shadow-sm transition-all hover:bg-gold-400/90 whitespace-nowrap"
+				>
+					<svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+						<path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13L12 20.3Z" />
+					</svg>
+					Donate
+				</a>
+			)}
 
 			</div>
 		</nav>
@@ -602,6 +620,16 @@ const isContactActive = pathname === "/contact";
 		// past the white bar's edge instead of getting folded into the
 		// hamburger like it should have been.
 		document.fonts?.ready?.then(layout);
+
+		// Same for images: if the logo (or the Campaign icon) is still loading
+		// when layout() first runs, it measures as 0px wide, the row "fits",
+		// and Donate then gets pushed off the bar once the image arrives. The
+		// logo's width/height attributes reserve its space up front; this
+		// re-measure is the backstop for anything else that loads late.
+		if (document.readyState !== "complete") window.addEventListener("load", layout, { once: true });
+		navPill.querySelectorAll("img").forEach((img) => {
+			if (!img.complete) img.addEventListener("load", layout, { once: true });
+		});
 
 		let resizeTicking = false;
 		window.addEventListener(

@@ -133,3 +133,7 @@ Yosef: until there's a CauseMatch link for the campaign, nobody should be able t
 
 The dates were never 48 hours: `campaignDates` is now "December 27–29" ("27–29 בדצמבר").
 
+
+## Addendum — Campaign takes Donate's place on phones (2026-12-02)
+
+Yosef: on a phone nothing pointed to the campaign until you opened the ☰ menu. Options weighed: a floating button at the bottom of the screen (built and tried, then dropped as too fussy), a strip under the header, the pop-up, a hero button. Chosen, "keep it simple": the one compact button in the header (`data-mobile-donate` in `Nav.astro`), shown whenever the full Contact/Campaign/Donate row doesn't fit, is a green **Campaign** button (→ /campaign) while the campaign is on (`campaignVisibleFor`), and the gold **Donate** button otherwise. So it switches back by itself when the campaign ends. Wherever the full row fits, nothing changes: Campaign and Donate sit side by side. Donate stays in the ☰ menu throughout.
