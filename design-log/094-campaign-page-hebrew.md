@@ -46,3 +46,7 @@ Built 2026-12-02, not committed. Checked on the dev server:
 Renumbered from #093: `main` had already used #093 (parallel CMS requests) when this branch was merged into it.
 
 Yosef asked to publish the campaign privately and keep it from the public until he says. The live site's build has `isLive` off (it defaults to on only on the dev server, and the `CampaignPage` row isn't in the live CMS), so `/campaign` and `/campaign/he` still send visitors to /donate, and the menu link and home strip stay hidden. `campaignVisibleFor` in `src/lib/campaign.ts` also lets through anyone holding the site's private preview cookie, set by opening any page with `?preview=<SK_PREVIEW_KEY>`: the same key and cookie as the Summer Kollel's coworker link (#090), so one link shows both. Those responses are marked private and noindex by the middleware. To go public: switch `isLive` on in the CMS row (or set the default) and publish.
+
+## Addendum — sitemap (2026-12-02)
+
+`/sitemap-index.xml` (#087) now reads page files in subfolders too, so `/campaign/he` is listed (pages made from a template, like `events/[slug]`, still aren't). Both campaign pages are listed only while the campaign is public (`isLive` in the `CampaignPage` row), checked on each request, so switching the campaign on in the CMS adds them without a code change. Before this, `/campaign` was listed even while hidden (it redirected to /donate) and `/campaign/he` never was.
