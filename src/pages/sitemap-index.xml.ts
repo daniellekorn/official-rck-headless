@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { summerKollelVisible } from "../lib/summer-kollel";
 
 // Our own sitemap, because the one Wix generates at /sitemap.xml returns a 404
 // on this headless site even with indexing switched on, so Google has never
@@ -12,12 +13,14 @@ import type { APIRoute } from "astro";
 // isn't guaranteed to carry the public domain.
 const ORIGIN = "https://www.rckollel.com";
 const REDIRECT_ONLY = new Set(["/programming"]);
+// Hidden until it goes public (SUMMER_KOLLEL_PUBLIC, design-log #090).
+const HIDDEN = new Set(summerKollelVisible ? [] : ["/summer-kollel"]);
 
 const pageFiles = Object.keys(import.meta.glob("./*.astro"));
 const paths = pageFiles
 	.map((file) => file.replace(/^\.\//, "/").replace(/\.astro$/, ""))
 	.map((path) => (path === "/index" ? "/" : path))
-	.filter((path) => !path.startsWith("/_") && path !== "/404" && !REDIRECT_ONLY.has(path))
+	.filter((path) => !path.startsWith("/_") && path !== "/404" && !REDIRECT_ONLY.has(path) && !HIDDEN.has(path))
 	.sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)));
 
 export const GET: APIRoute = () => {

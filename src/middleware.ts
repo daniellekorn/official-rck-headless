@@ -1,4 +1,14 @@
 import { defineMiddleware } from "astro:middleware";
+import { startSiteData } from "./lib/site-data";
+import { SK_PREVIEW_COOKIE } from "./lib/summer-kollel";
+
+/** Env vars arrive on `locals` on the Wix runtime; the dev server keeps .env.local in import.meta.env. */
+const readEnv = (locals: unknown, key: string): string | undefined => {
+	const v = (locals as Record<string, unknown> | undefined)?.[key];
+	if (typeof v === "string" && v) return v;
+	const fromProcess = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[key];
+	return fromProcess || (import.meta.env as Record<string, string | undefined>)[key] || undefined;
+};
 
 // 301s from the old WordPress site (rckollel.com, 13 URLs total) to their
 // closest equivalent here. The domain doesn't change, so these have to live on
@@ -48,7 +58,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
 	"/new-at-rck": "/events",
 };
 
-export const onRequest = defineMiddleware((context, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
 	const path = context.url.pathname.replace(/\/+$/, "") || "/";
 	const target = LEGACY_REDIRECTS[path];
 
@@ -56,5 +66,36 @@ export const onRequest = defineMiddleware((context, next) => {
 	// tooling and Google Search Console expect for a permanent move.
 	if (target) return context.redirect(target, 301);
 
-	return next();
+	// Page requests: start the CMS queries every page needs (colours, menu,
+	// footer, pop-up) now, so they run alongside the page's own queries
+	// instead of one after another. Not for API routes or files. See #093.
+	if (context.request.method === "GET" && !path.startsWith("/api/") && !/\.[a-z0-9]+$/i.test(path)) {
+		context.locals.site = startSiteData();
+	}
+
+	// Summer Kollel private preview (#090): ?preview=<key> turns it on for this
+	// browser, ?preview=off turns it off. Pages only; the key never appears in code.
+	const key = readEnv(context.locals, "SK_PREVIEW_KEY");
+	const asked = context.url.searchParams.get("preview");
+	if (asked === "off") context.cookies.delete(SK_PREVIEW_COOKIE, { path: "/" });
+	else if (key && key.length >= 12) {
+		if (asked === key) {
+			context.cookies.set(SK_PREVIEW_COOKIE, key, { path: "/", maxAge: 60 * 60 * 24 * 90, httpOnly: true, secure: true, sameSite: "lax" });
+			context.locals.skPreview = true;
+		} else if (context.cookies.get(SK_PREVIEW_COOKIE)?.value === key) {
+			context.locals.skPreview = true;
+		}
+	}
+
+	const response = await next();
+	if (context.locals.skPreview) {
+		// Never cache or index a page rendered for a preview visitor.
+		try {
+			response.headers.set("Cache-Control", "private, no-store");
+			response.headers.set("X-Robots-Tag", "noindex, nofollow");
+		} catch {
+			/* immutable headers (e.g. some redirects): nothing to protect there */
+		}
+	}
+	return response;
 });

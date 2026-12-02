@@ -101,7 +101,7 @@ Yosef: "There are too many sections - can we cut them down." What changed:
 
 - **Dinner flyer flip fixed.** Its wrapper was missing the flip-card markers (`data-bilingual`, `data-flyer-id`, `data-view`, #084), so the button did nothing and showed both "עברית" and "English". It now flips and names only the other language.
 
-- **Hebrew version built (#093).** The page now lives in `src/components/CampaignView.astro`; `src/pages/campaign.astro` and `src/pages/campaign/he.astro` render it in English and Hebrew. Earlier mentions of `src/pages/campaign.astro` as the page itself now mean that component. The Hebrew page is no longer on hold.
+- **Hebrew version built (#094).** The page now lives in `src/components/CampaignView.astro`; `src/pages/campaign.astro` and `src/pages/campaign/he.astro` render it in English and Hebrew. Earlier mentions of `src/pages/campaign.astro` as the page itself now mean that component. The Hebrew page is no longer on hold.
 
 - **Donate section restyled (it read as a generic app widget).** No card: the controls sit on the green, start-aligned. "Every gift doubled" in gold as the headline instead of a ×2 badge; square-cornered amount chips (chosen = gold); "[You give] ₪360 → [RCK receives] ₪720" on one line with gold label strips, as the flyer sets "RECEPTION 19:15" (stacked, without the arrow, when narrow); the receipt choice as plain words, the chosen one underlined in gold, placed first (under the headline) because it decides the currency and where Donate goes. "Other" turns into the amount box in its own place in the row, and the receipt note keeps two lines' room, so neither moves the section or the text beside it.
 

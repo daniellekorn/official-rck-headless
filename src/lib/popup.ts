@@ -103,7 +103,7 @@ async function ownPageFor(title: string | undefined): Promise<{ href: string; ex
 	if (/torah\s*together|campaign|gala\s*dinner|תורה\s*יחדיו|קמפיין|דינר/i.test(t)) {
 		const live = await campaignPageLink();
 		if (!live) return null;
-		// A flyer titled in Hebrew only opens the Hebrew page (#093).
+		// A flyer titled in Hebrew only opens the Hebrew page (#094).
 		const base = /[\u0590-\u05FF]/.test(t) && !/[A-Za-z]/.test(t) ? "/campaign/he" : live.href;
 		return { href: /dinner|דינר/i.test(t) ? `${base}#dinner` : base, external: false };
 	}

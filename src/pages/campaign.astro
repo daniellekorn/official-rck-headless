@@ -1,15 +1,15 @@
 ---
 /**
  * /campaign — the yearly campaign's page in English (design-log #091). The
- * page itself is CampaignView; /campaign/he is the same page in Hebrew (#093).
+ * page itself is CampaignView; /campaign/he is the same page in Hebrew (#094).
  */
 import CampaignView from "../components/CampaignView.astro";
-import { getCampaignPage } from "../lib/campaign";
+import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 
 export const prerender = false;
 
 const page = await getCampaignPage();
-if (!page.isLive) return Astro.redirect("/donate", 302);
+if (!campaignVisibleFor(page, Astro.locals)) return Astro.redirect("/donate", 302);
 ---
 
 <CampaignView page={page} lang="en" />

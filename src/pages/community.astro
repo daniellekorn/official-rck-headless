@@ -9,8 +9,8 @@ import { getCommunityPage, getCommunityMembers } from "../lib/community";
 import { ricosToPlainText } from "../lib/ricos";
 import { googleMapsUrl } from "../lib/maps";
 
-const page = await getCommunityPage();
-const members = await getCommunityMembers();
+// Fetched together, not one after another (see design-log #093).
+const [page, members] = await Promise.all([getCommunityPage(), getCommunityMembers()]);
 const hasMembers = members.length > 0;
 
 // Member Spotlight (the family-carousel section below, id="members" — what

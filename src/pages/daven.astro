@@ -9,7 +9,11 @@ import { getFlyers } from "../lib/flyers";
 import { googleMapsUrl } from "../lib/maps";
 import { scaleFlyerImage, flyerSrcset, flyerLightboxSrc } from "../lib/wix-media";
 
-const grouped = await getDaveningGrouped();
+// Fetched together, not one after another (see design-log #093).
+const [grouped, scheduleFlyers] = await Promise.all([
+	getDaveningGrouped(),
+	getFlyers("schedules", "daily"),
+]);
 
 // Weekday times are computed from zmanim (see design-log #040); CMS weekday
 // rows are appended after them for seasonal extras like Selichos.
@@ -64,7 +68,6 @@ if (taanisTimeGroups.length > 0) {
 
 const hasWeekday = weekday.length > 0;
 
-const scheduleFlyers = await getFlyers("schedules", "daily");
 const scheduleFlyer = scheduleFlyers[0] ?? null;
 ---
 
@@ -133,7 +136,10 @@ const scheduleFlyer = scheduleFlyers[0] ?? null;
 
 						<div class="mb-6 flex items-center gap-4">
 							<img
-								src="/logo-kba.png"
+								src="/logo-kba.webp"
+								width="336"
+								height="336"
+								loading="lazy"
 								alt="Kehillat Bnei Aharon"
 								class="h-28 w-28 shrink-0 object-contain"
 							/>

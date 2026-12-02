@@ -6,13 +6,14 @@ import PageHeader from "../components/PageHeader.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
 import SectionPager from "../components/SectionPager.astro";
 import Flyer from "../components/Flyer.astro";
-import { getYouthPrograms } from "../lib/youth-programs";
+import { siteData } from "../lib/site-data";
 import { ricosToPlainText } from "../lib/ricos";
 import { whatsappHref } from "../lib/phone";
 
 // Each program is its own stacked section: always a title + description and a
 // contact rabbi, optionally a photo and/or a flyer. See design log #017.
-const programs = await getYouthPrograms();
+// Shared with the menu: one request per page, started early (#093).
+const programs = await siteData(Astro.locals).youthPrograms;
 
 // Right-edge section pager — one dot per program, jumping to its anchor.
 const pagerSections = programs.map((p) => ({ id: p.slug, label: p.title }));
