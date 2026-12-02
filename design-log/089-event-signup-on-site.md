@@ -120,3 +120,7 @@ Yosef came back an hour later and his unsent answers were still in the form; he 
 ## Addendum — no small label above the form title (2026-12-02)
 
 The small gold label above every form's title ("Sign up", or the form's `submitLabel`, e.g. "Apply") is gone on all forms. Yosef: the title already says what the form is ("Summer Kollel application", "Sign up for …"). The button and the minimized bar still use `submitLabel`; the `kicker` strings stay in the translations, unused.
+
+## Addendum — English-only forms (2026-12-02)
+
+The עברית/English button on a form now shows only when the form has a Hebrew title (`titleHebrew`). Leaving `titleHebrew` empty makes a form English-only. Yosef: the Summer Kollel application doesn't need Hebrew, so its `titleHebrew` was cleared; other forms keep theirs and are unchanged.

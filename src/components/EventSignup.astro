@@ -42,6 +42,9 @@ const mosad = payment?.mosadId?.trim();
 const apiValid = payment?.apiValid?.trim();
 const cardReady = paid && Boolean(mosad && apiValid);
 const bilingual = isBilingual(flyer);
+// The עברית/English button shows only on a form with a Hebrew title; leave
+// `titleHebrew` empty for an English-only form (Summer Kollel application).
+const hasHebrew = Boolean(form.titleHebrew?.trim());
 // The page behind takes on the flyer's own colors, blurred (like #085's frames).
 const backdrop = scaleFlyerImage(flyer.imageUrl, 48);
 
@@ -91,13 +94,13 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 
 		<section class="su-sheet" aria-labelledby={`su-title-${slug}`}>
 			{/* Same button and turn as a two-language flyer (#084); it stays put while the panel turns. */}
-			<FlipToggle />
+			{hasHebrew && <FlipToggle />}
 			<div class="su-flip">
 				<header class="su-head">
 					<button type="button" class="su-grab lg:hidden" data-su-minimize aria-label="Minimize the sign-up form">
 						<span></span>
 					</button>
-					<div class="flex items-start justify-between gap-3" style="padding-right: 6.5rem;">
+					<div class="flex items-start justify-between gap-3" style={hasHebrew ? "padding-right: 6.5rem;" : undefined}>
 						<div class="min-w-0">
 							{/* No small "Sign up"/"Apply" label above the title: the title already says what the form is (#089). */}
 							<h2 id={`su-title-${slug}`} class="font-display text-xl font-medium text-navy-700 leading-tight" {...he(form.title, form.titleHebrew)}>

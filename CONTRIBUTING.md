@@ -615,7 +615,7 @@ The form is built from `questions`, so a new sign-up needs no code. Private
 | Field | Type | Notes |
 |---|---|---|
 | `title` | Text | Event name, shown at the top of the form and in the sign-ups table. |
-| `titleHebrew` | Text (opt) | Hebrew name, shown when the form is flipped to Hebrew. |
+| `titleHebrew` | Text (opt) | Hebrew name, shown when the form is flipped to Hebrew. Leave empty for an English-only form: the עברית button then doesn't show. |
 | `slug` | Text | The page link: lowercase words joined by `-`, e.g. `sourdough-workshop`. Must be unique. Changing it breaks links already sent out. |
 | `flyer` | Reference → `Flyers` | The event's flyer row. The page shows that flyer; no flyer (or a switched-off one) sends the link to /events. Leave it empty for a form another page hosts (the Summer Kollel application). |
 | `isOpen` | Boolean | Untick to close sign-ups by hand. |
