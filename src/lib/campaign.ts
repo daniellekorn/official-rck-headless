@@ -160,7 +160,8 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 		"Simple tips for the conversation",
 		"Guidance and support the whole way",
 	],
-	ambassadorNote: "No experience? No problem. If you speak from the heart, you'll do great, and we'll be with you every step.",
+	ambassadorNote:
+		"No experience? No problem! If you speak from the heart, you'll do great. Plus, we provide you with an ambassador guide and are with you every step of the way.",
 	ambassadorUrl: "https://causematch.com/rck2026-signup",
 
 	donateTitle: "Double your impact",
