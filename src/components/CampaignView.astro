@@ -267,6 +267,11 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					{ratio > 1 && page.donationsOpen && <p class="cpg-match">{ratio === 2 ? t.matchDoubled : `${t.matchTimes} ×${ratio}`}</p>}
 					{/* While donations aren't open (`donationsOpen` off) the controls stay
 					   in the page but hidden, and a "Coming Soon!" note shows instead. */}
+					{!page.donationsOpen && he && (
+						/* Hebrew cursive handwriting for the note: just these letters
+						   from Google Fonts (the site's fonts come from there too). */
+						<link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=Gveret+Levin&text=${encodeURIComponent(t.comingSoon)}&display=swap`} />
+					)}
 					{!page.donationsOpen && <p class="cpg-soon">{t.comingSoon}</p>}
 					<div class="cpg-controls" hidden={!page.donationsOpen}>
 					{/* First: the receipt decides the currency and where Donate goes. */}
@@ -1501,8 +1506,9 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 	}
 	.cpg-soon:lang(he) {
-		font-family: var(--font-hebrew);
-		font-weight: 800;
+		font-family: "Gveret Levin", var(--font-hebrew);
+		font-weight: 400;
+		font-size: clamp(2.6rem, 4.6vw, 3.3rem);
 		rotate: 3deg;
 	}
 
