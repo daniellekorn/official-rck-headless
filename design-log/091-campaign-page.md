@@ -1,6 +1,6 @@
 # 091 — Campaign page ("Torah Together")
 
-**Status:** trial — on branch `trial/event-signup` with #089 and #090, dev server only. Nothing published. The empty `CampaignPage` collection was created in the live CMS on 2026-12-02 (no row, so the page stays off; see the addendum). **The page was cut down on 2026-12-02 (second round): the sections, forms and going-live steps below are superseded where the addendum says so.**
+**Status:** public since 2026-12-03 (see the last addendum). Donating stays closed ("Coming Soon!") until the CauseMatch link.
 **Date:** 2026-12-02
 **Author:** claude-session (Yosef directing)
 **Related:** #090 (Summer Kollel page, the model for this one), #089 (on-site sign-up), #083 (pop-up, campaign mode), #042 (Nedarim Plus donate page)
@@ -137,3 +137,8 @@ The dates were never 48 hours: `campaignDates` is now "December 27–29" ("27–
 ## Addendum — Campaign takes Donate's place on phones (2026-12-02)
 
 Yosef: on a phone nothing pointed to the campaign until you opened the ☰ menu. Options weighed: a floating button at the bottom of the screen (built and tried, then dropped as too fussy), a strip under the header, the pop-up, a hero button. Chosen, "keep it simple": the one compact button in the header (`data-mobile-donate` in `Nav.astro`), shown whenever the full Contact/Campaign/Donate row doesn't fit, is a green **Campaign** button (→ /campaign) while the campaign is on (`campaignVisibleFor`), and the gold **Donate** button otherwise. So it switches back by itself when the campaign ends. Wherever the full row fits, nothing changes: Campaign and Donate sit side by side. Donate stays in the ☰ menu throughout.
+
+## Addendum — public (2026-12-03)
+
+Yosef: "publish campaign page with all its details now for public". `isLive` now defaults to on (no CMS row exists, so the default rules), and the release made /campaign and /campaign/he public, with the menu link, the home strip (which takes the Summer Kollel strip's place on the home page) and both pages in the sitemap. Donating stays closed (`donationsOpen` off, "Coming Soon!") until the CauseMatch link comes and Yosef says. To take the page down without code: add a `CampaignPage` row with `isLive` unticked.
+

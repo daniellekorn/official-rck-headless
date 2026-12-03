@@ -1,6 +1,6 @@
 # 094 — The campaign page in Hebrew (/campaign/he)
 
-**Status:** trial — on branch `trial/event-signup` with #091, dev server only. Nothing published, nothing written to the live CMS. **The Hebrew wording is a draft and needs a fluent Hebrew reader (Rabbi Horwitz or the office) before it goes live.**
+**Status:** public since 2026-12-03 with the English page (#091). The Hebrew wording is still a draft awaiting a fluent reader, apart from the donate section (Yosef's wording, 2026-12-03).
 **Date:** 2026-12-02
 **Author:** claude-session (Yosef directing)
 **Related:** #091 (the campaign page), #084 (two-language flyers), #083 (pop-up), #092 (prefetch)
