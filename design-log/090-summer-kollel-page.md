@@ -1,6 +1,6 @@
 # 090 — Summer Kollel page, Learn dropdown, and banners
 
-**Status:** released; hidden again from the public since 2026-12-03 for about a week (see the last addendum)
+**Status:** released; public (hidden for about an hour on 2026-12-03, then public again)
 **Date:** 2026-12-01
 **Author:** claude-session (Yosef directing)
 **Related:** #089 (on-site sign-up), #083 (pop-up), #084 (flyer flip), #085 (flyer backdrop)
@@ -278,3 +278,7 @@ Yosef: publish the Summer Kollel page to everyone, but not the campaign page. `S
 ## Addendum — hidden again for a week (2026-12-03)
 
 Yosef was asked to hide the whole Summer Kollel page for the next week. `SUMMER_KOLLEL_PUBLIC` is `false` again: /summer-kollel redirects to /learn, and the menu item, the sky-blue banner and the sitemap entry are gone. The private preview link still shows it. The CMS row and the `summer-kollel` sign-up form are unchanged (the form stays `isOpen`, reachable only through the preview). The campaign is unaffected (its own switch). To bring it back: set the switch to `true` and publish, on Yosef's word.
+
+## Addendum — public again (2026-12-03, same evening)
+
+Yosef was then told the page should stay public after all. `SUMMER_KOLLEL_PUBLIC` is `true` again; the page, menu item, banner and sitemap entry are back. Note: while it was hidden, the live site briefly showed the older (public) version for everyone, most likely because someone published from the Wix dashboard while checking the SEO issue. A dashboard publish can put back an earlier headless version; after one, check the live site against `main`.
