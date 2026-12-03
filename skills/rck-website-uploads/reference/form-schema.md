@@ -41,11 +41,13 @@ Each question is an object:
 
 | `type` | Shows as | Goes to |
 |---|---|---|
-| `name` | text box | the Name column. Always asked and required; added first if missing. Label it *First and last name* — the card payment splits it into first and last |
+| `firstname` | text box | with `lastname`, the Name column. Every new form, always required. Goes to the card payment as the first name |
+| `lastname` | text box | with `firstname`, the Name column. Every new form, always required. Goes to the card payment as the last name |
+| `name` | text box | the Name column, in one box. Older forms only: new forms use `firstname` + `lastname`. A form with none of the three gets this one added |
 | `phone` | phone box | the Phone column |
 | `email` | email box | the Email column |
 | `people` | − / + counter | the People column. Multiplies every price. At most one per form |
-| `choice` | pick one (cards) | answers. First option is preselected when `required` |
+| `choice` | pick one (cards) | answers. A required question with a single option (the price stand-in) comes ticked; otherwise nothing is ticked |
 | `multi` | pick any (cards) | answers. Prices of all ticked options add up |
 | `yesno` | Yes / No | answers |
 | `text` | one-line box | answers |
@@ -61,13 +63,13 @@ If any option has a `price`, the form takes payment **by card** inside the form 
 
 `required: true` questions show a red star (*) and must be answered before the form sends.
 
-A form asks for a phone, an email, or both — never neither. With neither, the site adds a required phone question; with both optional, it makes the first one required.
+Every new form has `firstname`, `lastname` and `phone` (all required) and `email` (required unless they choose otherwise) — `flows/signup-form.md`. The site itself only insists on a name and one way to reach people: with no phone or email it adds a required phone question; with both optional, it makes the first one required.
 
 ## From a Google Form or a list
 
 | Google Form question | `type` |
 |---|---|
-| Name ("What is your name?") | `name` |
+| Name ("What is your name?", or first and last) | `firstname` + `lastname` |
 | Phone ("Phone number", "Best way to reach you") | `phone` |
 | Email | `email` |
 | "How many people / tickets / kids?" | `people` |
@@ -84,6 +86,8 @@ A form asks for a phone, an email, or both — never neither. With neither, the 
 Keep the form's wording, lightly tidied: one question per label, no instructions buried in it, no money or contact details inside an answer. Use the form's "required" stars.
 
 ## Example — the sourdough workshop
+
+A real form from before `firstname` / `lastname` (2026-12): it still has the one `name` box. A new form starts with the four questions in `flows/signup-form.md`.
 
 ```json
 {

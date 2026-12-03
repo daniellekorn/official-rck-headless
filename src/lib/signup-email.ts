@@ -73,13 +73,13 @@ const linePrefix = (label: string) => {
 
 /**
  * One spreadsheet column per question of this form (Yosef, #089): the saved
- * "Question? Answer" lines are matched back to the form's questions. Name,
- * phone, email and people have their own columns. A line that matches no
+ * "Question? Answer" lines are matched back to the form's questions. Name
+ * (one box or first + last), phone, email and people have their own columns. A line that matches no
  * current question (renamed or removed since) goes to "Other answers"; a
  * paragraph answer's later lines stay with its question.
  */
 export function answerColumns(form: SignupForm, rows: SignupRow[]) {
-	const qs = form.questions.filter((q) => !["name", "phone", "email", "people"].includes(q.type));
+	const qs = form.questions.filter((q) => !["name", "firstname", "lastname", "phone", "email", "people"].includes(q.type));
 	const byLength = [...qs].sort((a, b) => b.label.trim().length - a.label.trim().length);
 	const split = (answers: string) => {
 		const out = new Map<string, string[]>();

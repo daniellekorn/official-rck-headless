@@ -5,7 +5,7 @@ description: "Guided, bilingual (Hebrew/English) workflow for putting content on
 
 # RCK website uploads
 
-**Version:** 2026-12-03i
+**Version:** 2026-12-03j
 
 Report that version if asked — installed copies drift.
 

@@ -66,8 +66,8 @@ const field =
 	"mt-1 w-full rounded-sm border border-navy-200 bg-white px-3 py-2.5 text-[16px] text-navy-700 placeholder-navy-300 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-200";
 const label = "block text-sm font-medium text-navy-600";
 const he = (en: string, heb?: string) => ({ "data-en": en, "data-he": heb || en });
-const inputType = { name: "text", phone: "tel", email: "email", text: "text", number: "number", date: "date" } as const;
-const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<string, string>;
+const inputType = { name: "text", firstname: "text", lastname: "text", phone: "tel", email: "email", text: "text", number: "number", date: "date" } as const;
+const autocomplete = { name: "name", firstname: "given-name", lastname: "family-name", phone: "tel", email: "email" } as Record<string, string>;
 ---
 
 <div
@@ -156,10 +156,10 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 																	type={q.type === "multi" ? "checkbox" : "radio"}
 																	name={q.id}
 																	value={o.value}
-																	checked={q.type === "choice" && req && i === 0}
+																	checked={q.type === "choice" && req && (q.options ?? []).length === 1}
 																/>
 																<span class="flex-1" {...he(o.label, o.labelHebrew)}>{o.label}</span>
-																{q.type !== "yesno" && paid && (
+																{q.type !== "yesno" && paid && (q.options ?? []).some((x) => x.price) && (
 																	o.price ? (
 																		<span class="su-price">₪{o.price}<span class="font-normal text-navy-400" data-t="perPerson"> / person</span></span>
 																	) : (
@@ -637,6 +637,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			paying: "Processing payment…",
 			saving: "Signing you up…",
 			errName: "Enter your name.",
+			errFirst: "Enter your first name.",
+			errLast: "Enter your last name.",
 			errPhone: "Enter a phone number.",
 			errEmail: "Check the email address.",
 			errRequired: "Required.",
@@ -675,6 +677,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			paying: "מעבד תשלום…",
 			saving: "רושם…",
 			errName: "נא להזין שם.",
+			errFirst: "נא להזין שם פרטי.",
+			errLast: "נא להזין שם משפחה.",
 			errPhone: "נא להזין מספר טלפון.",
 			errEmail: "נא לבדוק את כתובת המייל.",
 			errRequired: "שדה חובה.",
@@ -774,10 +778,12 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 		// --- minimize / restore (phones) ---
 		const barLabel = root.querySelector<HTMLElement>("[data-su-bar-label]");
 		const nameQ = cfg.questions.find((q) => q.type === "name");
+		const firstQ = cfg.questions.find((q) => q.type === "firstname");
+		const lastQ = cfg.questions.find((q) => q.type === "lastname");
 		const phoneQ = cfg.questions.find((q) => q.type === "phone");
 		const updateBar = () => {
 			if (!barLabel) return;
-			const started = Boolean((nameQ && readAnswer(nameQ)) || (phoneQ && readAnswer(phoneQ)));
+			const started = Boolean([nameQ, firstQ, lastQ, phoneQ].some((q) => q && readAnswer(q)));
 			barLabel.textContent = started ? t("barContinue") : t("barStart");
 		};
 		const setMin = (min: boolean) => {
@@ -894,7 +900,13 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			}
 			const me = store.get(ME_KEY) ?? {};
 			for (const q of cfg.questions) {
-				const remembered = q.type === "name" ? me.name : q.type === "phone" ? me.phone : q.type === "email" ? me.email : undefined;
+				const remembered =
+					q.type === "name" ? me.name
+					: q.type === "firstname" ? me.first
+					: q.type === "lastname" ? me.last
+					: q.type === "phone" ? me.phone
+					: q.type === "email" ? me.email
+					: undefined;
 				writeAnswer(q, d?.answers?.[q.id] ?? remembered);
 			}
 			if (d?.lang === "he") {
@@ -923,6 +935,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				const v = readAnswer(q);
 				let msg = "";
 				if (q.type === "name" && String(v).length < 2) msg = t("errName");
+				else if (q.type === "firstname" && !String(v).trim()) msg = t("errFirst");
+				else if (q.type === "lastname" && !String(v).trim()) msg = t("errLast");
 				else if (q.type === "phone" && (v || q.required) && String(v).replace(/\D/g, "").length < 7) msg = t("errPhone");
 				else if (q.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) msg = t("errEmail");
 				else if (q.type === "number" && v !== "" && !Number.isFinite(Number(v))) msg = t("errNumber");
@@ -976,11 +990,10 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				else resolve({ ok: true, ref: String(Value?.Confirmation ?? Value?.TransactionId ?? Value?.Shovar ?? "") });
 			}
 		});
-		const charge = (n: number, name: string, phone: string, email: string) =>
+		const charge = (n: number, first: string, last: string, phone: string, email: string) =>
 			new Promise<{ ok: boolean; ref?: string; message?: string }>((resolve) => {
 				if (testMode) return setTimeout(() => resolve({ ok: true, ref: "TEST" }), 800);
 				pending = resolve;
-				const [first, ...rest] = name.split(/\s+/);
 				frame!.contentWindow?.postMessage(
 					{
 						Name: "FinishTransaction2",
@@ -991,7 +1004,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 							Currency: "1",
 							Zeout: "",
 							FirstName: first,
-							LastName: rest.join(" "),
+							LastName: last,
 							Street: "",
 							City: "",
 							Phone: phone.replace(/\D/g, ""),
@@ -1019,7 +1032,11 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			if (!validate()) return;
 
 			const a = answers();
-			const name = String(nameQ ? a[nameQ.id] : "");
+			// One name box (older forms), or first and last boxes.
+			const first = String(firstQ ? a[firstQ.id] ?? "" : "").trim();
+			const last = String(lastQ ? a[lastQ.id] ?? "" : "").trim();
+			const name = nameQ ? String(a[nameQ.id] ?? "").trim() : [first, last].filter(Boolean).join(" ");
+			const [nFirst, ...nRest] = name.split(/\s+/);
 			const phone = String(phoneQ ? a[phoneQ.id] : "");
 			const emailQ = cfg.questions.find((q) => q.type === "email");
 			const email = String(emailQ ? a[emailQ.id] ?? "" : "");
@@ -1033,7 +1050,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				let ref = "";
 				if (pay === "card" && !preview) {
 					submitBtn.textContent = t("paying");
-					const result = await charge(n, name, phone, email);
+					const result = await charge(n, firstQ ? first : nFirst, lastQ ? last : nRest.join(" "), phone, email);
 					if (!result.ok) {
 						setErr("__form", result.message && !/[֐-׿]/.test(result.message) ? result.message : t("errDeclined"));
 						return;
@@ -1062,7 +1079,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				}
 
 				// Done: remember who they are for next time, drop the draft.
-				store.set(ME_KEY, { name, phone, email });
+				store.set(ME_KEY, { name, first: first || nFirst, last: last || nRest.join(" "), phone, email });
 				store.del(draftKey);
 				const p = people();
 				const who = p === 1 ? t("onePerson") : fmt(t("nPeople"), { n: p });

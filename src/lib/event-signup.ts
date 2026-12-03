@@ -17,7 +17,9 @@ export const SIGNUPS_COLLECTION = "EventSignups";
 
 /** The kinds of question a form can ask. Anything else needs code. */
 export const QUESTION_TYPES = [
-	"name", // the person's name — becomes the row's Name column (always asked)
+	"name", // the person's name in one box — the row's Name column (older forms)
+	"firstname", // first name, its own box; with "lastname" makes the Name column
+	"lastname", // last name, its own box. New forms use these two (Yosef, #089)
 	"phone", // becomes the Phone column
 	"email", // becomes the Email column. A form asks phone, email or both (never neither)
 	"people", // how many are coming: a − / + counter; multiplies prices
@@ -99,9 +101,10 @@ function normalize(row: Record<string, any>): SignupForm | null {
 		contacts.push(phone);
 	}
 	if (!contacts.some((q) => q.required)) contacts[0].required = true;
-	if (!questions.some((q) => q.type === "name"))
+	// A form with separate first and last names needs no one-box name.
+	if (!questions.some((q) => q.type === "name" || q.type === "firstname" || q.type === "lastname"))
 		questions.unshift({ id: "name", type: "name", label: "Your name", labelHebrew: "שם", required: true });
-	for (const q of questions) if (q.type === "name") q.required = true;
+	for (const q of questions) if (q.type === "name" || q.type === "firstname" || q.type === "lastname") q.required = true;
 	const flyer = typeof row.flyer === "object" && row.flyer ? row.flyer._id : row.flyer;
 	return { ...(row as SignupForm), flyer, questions };
 }
@@ -189,6 +192,7 @@ export function priceFor(form: SignupForm, answers: Record<string, unknown>): nu
 }
 
 export interface CheckedSignup {
+	/** The full name: the one box, or first + last. */
 	name: string;
 	phone: string;
 	email: string;
@@ -206,6 +210,7 @@ export function checkAnswers(
 	const lines: string[] = [];
 	const out: CheckedSignup = { name: "", phone: "", email: "", people: 1, answersText: "" };
 	const str = (v: unknown, max = 1000) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+	const parts: { firstname?: string; lastname?: string } = {};
 
 	for (const q of form.questions) {
 		const v = raw?.[q.id];
@@ -215,6 +220,13 @@ export function checkAnswers(
 				out.name = str(v, 100);
 				if (out.name.length < 2) fields[q.id] = "Enter your name.";
 				continue;
+			case "firstname":
+			case "lastname": {
+				const part = str(v, 60);
+				if (!part) fields[q.id] = q.type === "firstname" ? "Enter your first name." : "Enter your last name.";
+				parts[q.type] = part;
+				continue; // together they're the Name column
+			}
 			case "phone":
 				out.phone = str(v, 30);
 				if ((out.phone || q.required) && out.phone.replace(/\D/g, "").length < 7) fields[q.id] = "Enter a phone number.";
@@ -280,6 +292,7 @@ export function checkAnswers(
 		if (shown) lines.push(`${q.label.trim()}${/[?:]$/.test(q.label.trim()) ? "" : ":"} ${shown}`);
 	}
 	if (Object.keys(fields).length) return { ok: false, fields };
+	if (!out.name) out.name = [parts.firstname, parts.lastname].filter(Boolean).join(" ");
 	out.answersText = lines.join("\n");
 	return { ok: true, value: out };
 }

@@ -1,6 +1,6 @@
 # 089 — Event sign-up on the site, built from the CMS
 
-**Status:** trial — on branch `trial/event-signup`, local dev only, not released (Yosef: "do not publish until I say"). The two CMS collections are live on the site (empty except the sourdough trial row and one test sign-up). Amended by #096: the skill is now part of `rck-website-uploads`, forms wait for approval as drafts, and a form asks phone, email or both.
+**Status:** released (2026-12-03). Amended by #096: the skill is now part of `rck-website-uploads` and forms wait for approval as drafts. Amended 2026-12-03 (addendum below): new forms have separate first- and last-name boxes, and always ask phone and email.
 **Date:** 2026-12-01
 **Author:** claude-session (Yosef directing)
 **Related:** #042 (Nedarim Plus card form), #083 (pop-up), #084 (flyer flip and link line), #085 (flyer backdrop)
@@ -16,7 +16,7 @@ Event sign-ups go through Google Forms: people leave the site, land on a plain f
   - `EventSignups`: one row per sign-up, written by `/api/signup`.
   
   A new sign-up is a new `SignupForms` row. No code and no deploy.
-- **Question types** (`QUESTION_TYPES` in `src/lib/event-signup.ts`): `name`, `phone`, `email`, `people`, `choice`, `multi`, `yesno`, `text`, `longtext`, `number`, `date`.
+- **Question types** (`QUESTION_TYPES` in `src/lib/event-signup.ts`): `name`, `firstname`, `lastname` (addendum below), `phone`, `email`, `people`, `choice`, `multi`, `yesno`, `text`, `longtext`, `number`, `date`.
   - `name`, `phone` and `email` fill the matching columns. Name is always asked, and phone, email or both (#096; originally name and phone always).
   - `people` is a − / + counter that multiplies prices.
   - `choice` and `multi` options may carry a per-person `price`.
@@ -130,3 +130,15 @@ The עברית/English button on a form now shows only when the form has a Hebre
 New optional `SignupForms` fields `doneText` / `doneTextHebrew` (Text): a line of thanks shown under the heading once someone sends the form. Empty means no line, so existing forms are unchanged. Yosef asked for it on the Summer Kollel application: heading "Thanks for applying!", line "Be"H we look forward to being in touch."
 
 The default heading after sending is now "Your form has successfully been submitted" (Hebrew "הטופס נשלח בהצלחה"), replacing "You're signed up" (Yosef, 2026-12-02). The sign-up skill (2026-12-02c) now asks what message people should see after sending, offering that default first.
+
+## Addendum — the four questions every form has, and answer types (2026-12-03)
+
+Helpers miss things a form needs, so the skill now decides them (Yosef):
+
+- **Every new form starts with** first name, last name, phone and email. Name and phone are always required and the helper can't change that; email is required unless the helper unticks it. Two name boxes rather than one, so people give both.
+- New question types `firstname` and `lastname` (two boxes). Together they fill the sign-up's Name column, and they go to Nedarim Plus as the first and last name instead of splitting one box at the first space. Forms with the old one-box `name` keep working unchanged.
+- **Which answers are required is asked last**, once every question is settled, over the whole list.
+- **The skill picks each question's answer type** from what it asks: a fixed set of answers ("Will you be attending?" Yes / No / Maybe) is buttons, never a typed box; open answers are a text or paragraph box. When it can't tell, it asks the helper. Buttons, not a drop-down menu: on a phone every answer is visible at once (Yosef, after seeing them).
+- On a paid form, "Free" now shows only on a question where some answer has a price, so a Yes / No / Maybe question doesn't read "Free" on every button.
+- A required choice question no longer comes with its first answer ticked, so someone who skips "Will you be attending?" isn't counted as Yes. Only a question with a single answer (the one-price stand-in) comes ticked.
+- Tested 2026-12-03 on the dev server with a draft form: two name boxes, "Enter your first name." / "Enter your last name." when empty, Yes / No / Maybe as buttons with nothing ticked and no "Free"; the server joins the names into "Sara Cohen". The test draft was deleted.

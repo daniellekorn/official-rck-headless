@@ -41,7 +41,7 @@ Detail belongs in a flow file, not in `SKILL.md`.
 
 ### Sign-up forms
 
-`flows/signup-form.md` builds the on-site sign-up form for an event (design-log [#089](../design-log/089-event-signup-on-site.md)), usually as part of putting up its flyer: from a Google Form or the person's own description, it asks two cards of questions (where the questions come from, payment, the message after sending, who gets the emails; then contact details, how many people, extra questions, required answers, a Hebrew version), shows the closing day in the read-back, and writes a `SignupForms` draft. It was a separate skill, `rck-event-signup`, until #096 folded it in so one skill takes a Canva link all the way to a flyer with its form.
+`flows/signup-form.md` builds the on-site sign-up form for an event (design-log [#089](../design-log/089-event-signup-on-site.md)), usually as part of putting up its flyer: from a Google Form or the person's own description, it starts every form with first name, last name, phone and email, picks each question's answer type (buttons for a fixed set of answers), and asks three cards (where the questions come from, payment, the message after sending, who gets the emails; then how many people, extra questions, a Hebrew version; last, which answers are required), shows the closing day in the read-back, and writes a `SignupForms` draft. It was a separate skill, `rck-event-signup`, until #096 folded it in so one skill takes a Canva link all the way to a flyer with its form.
 
 `reference/form-schema.md` mirrors `QUESTION_TYPES` and the row shape in `src/lib/event-signup.ts`. **Change one, change the other in the same PR.**
 
