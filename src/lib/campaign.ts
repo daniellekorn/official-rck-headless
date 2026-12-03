@@ -93,8 +93,8 @@ export interface CampaignPage {
 const P = "/campaign/photos/";
 
 export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
-	// Off on the live site until the office switches it on in the row; on for the dev server.
-	isLive: import.meta.env.DEV,
+	// Public since 2026-12-03 (Yosef). A CampaignPage row with isLive unticked switches it off.
+	isLive: true,
 	campaignTitle: "Torah Together",
 	campaignDates: "December 27–29",
 	heroIntro:
