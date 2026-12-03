@@ -270,3 +270,7 @@ Yosef wants coworkers to see the page without it going public. `wix preview` did
 ## Addendum — Learn menu opens on click (2026-12-02)
 
 Yosef: clicking "Learn with Us" went straight to /learn, so Summer Kollel could never be picked from the menu. Now a menu whose own page is one of its choices, and that has more than one choice, opens its list on click instead (desktop dropdown and the phone menu's list); hover still opens the desktop dropdown. Today that's only Learn, and only while Summer Kollel shows (private link now, everyone once it's public); for the public it stays a plain link to /learn. Other menus are unchanged.
+
+## Addendum — public (2026-12-03)
+
+Yosef: publish the Summer Kollel page to everyone, but not the campaign page. `SUMMER_KOLLEL_PUBLIC` is now `true`: /summer-kollel, the Learn menu's "Summer Kollel" item (Learn now opens its list on click), the sky-blue banner on home and Learn (applications open), and the sitemap entry are live. The campaign stays hidden by its own CMS switch (`CampaignPage.isLive`); the private preview link (`SK_PREVIEW_KEY`) still shows the campaign to anyone holding it.
