@@ -65,6 +65,49 @@ const csvCell = (v: unknown) => {
 	return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
+/** How `checkAnswers` (event-signup.ts) starts a question's line: "Label? " or "Label: ". */
+const linePrefix = (label: string) => {
+	const l = label.trim();
+	return `${l}${/[?:]$/.test(l) ? "" : ":"} `;
+};
+
+/**
+ * One spreadsheet column per question of this form (Yosef, #089): the saved
+ * "Question? Answer" lines are matched back to the form's questions. Name,
+ * phone, email and people have their own columns. A line that matches no
+ * current question (renamed or removed since) goes to "Other answers"; a
+ * paragraph answer's later lines stay with its question.
+ */
+export function answerColumns(form: SignupForm, rows: SignupRow[]) {
+	const qs = form.questions.filter((q) => !["name", "phone", "email", "people"].includes(q.type));
+	const byLength = [...qs].sort((a, b) => b.label.trim().length - a.label.trim().length);
+	const split = (answers: string) => {
+		const out = new Map<string, string[]>();
+		let current = ""; // the paragraph question whose later lines these are
+		for (const line of (answers ?? "").split("\n")) {
+			const q = byLength.find((q) => line.startsWith(linePrefix(q.label)));
+			if (q) {
+				current = q.type === "longtext" ? q.id : ""; // only a paragraph runs onto later lines
+				out.set(q.id, [...(out.get(q.id) ?? []), line.slice(linePrefix(q.label).length)]);
+			} else if (form.questions.some((f) => f.type === "email" && line.startsWith(linePrefix(f.label)))) {
+				current = ""; // the email question, already in its own column
+			} else if (line.trim()) {
+				const key = current || "__other";
+				out.set(key, [...(out.get(key) ?? []), line]);
+			}
+		}
+		return out;
+	};
+	const parsed = rows.map((r) => split(r.answers));
+	const hasOther = parsed.some((m) => m.has("__other"));
+	const header = [...qs.map((q) => q.label.trim()), ...(hasOther ? ["Other answers"] : [])];
+	const cells = parsed.map((m) => [
+		...qs.map((q) => (m.get(q.id) ?? []).join("\n")),
+		...(hasOther ? [(m.get("__other") ?? []).join(" | ")] : []),
+	]);
+	return { header, cells };
+}
+
 async function allSignups(formId: string): Promise<SignupRow[]> {
 	const { items: rows } = await items
 		.query(SIGNUPS_COLLECTION)
@@ -131,10 +174,11 @@ ${real
 Sign-up page: <a href="${esc(`${siteUrl}/events/${form.slug}`)}">${esc(`${siteUrl}/events/${form.slug}`)}</a></p>
 </div>`;
 
-	const header = ["Signed up", "Name", "Phone", "Email", "People", "Answers", "Amount (ILS)", "Payment", "Nedarim ref", "Language"];
+	const answersBy = answerColumns(form, real);
+	const header = ["Signed up", "Name", "Phone", "Email", "People", ...answersBy.header, "Amount (ILS)", "Payment", "Nedarim ref", "Language"];
 	const csv =
-		"﻿" + // so Excel opens Hebrew correctly
-		[header, ...real.map((r) => [when(r._createdDate), r.title, r.phone, r.email, r.people, r.answers.replace(/\n/g, " | "), r.amount, r.payment, r.paymentRef, r.language])]
+		"\ufeff" + // so Excel opens Hebrew correctly
+		[header, ...real.map((r, i) => [when(r._createdDate), r.title, r.phone, r.email, r.people, ...answersBy.cells[i], r.amount, r.payment, r.paymentRef, r.language])]
 			.map((row) => row.map(csvCell).join(","))
 			.join("\r\n");
 
