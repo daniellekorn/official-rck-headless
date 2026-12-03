@@ -1,0 +1,110 @@
+---
+/**
+ * /drafts — everything a helper put up that is waiting for approval (#096),
+ * as it will look once published. Only for someone holding the site's private
+ * preview key (and on the dev server); anyone else goes to the home page.
+ * Approving happens in the Wix dashboard or by asking Claude, not here.
+ */
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import PageHeader from "../components/PageHeader.astro";
+import FlyerCard from "../components/FlyerCard.astro";
+import { canSeeDrafts, getDrafts } from "../lib/drafts";
+import { getFlyerById, cmsDateStr, type Flyer } from "../lib/flyers";
+import { getDraftSignupForms, getSignupFormsByFlyer, type SignupForm } from "../lib/event-signup";
+
+export const prerender = false;
+
+if (!canSeeDrafts(Astro.locals)) return Astro.redirect("/", 302);
+
+const [flyers, forms, liveForms, youth, past, times] = await Promise.all([
+	getDrafts<Flyer>("Flyers"),
+	getDraftSignupForms(),
+	getSignupFormsByFlyer(),
+	getDrafts<{ _id: string; title?: string }>("YouthPrograms"),
+	getDrafts<{ _id: string; title?: string }>("PastEvents"),
+	getDrafts<{ _id: string; title?: string; service?: string; time?: string }>("DaveningTimes"),
+]);
+
+// A draft with a live row of the same id is a change to something already up.
+const isLive = new Map(
+	await Promise.all(flyers.map(async (f) => [f._id, Boolean(await getFlyerById(f._id))] as const)),
+);
+const formByFlyer = new Map<string, SignupForm>([...liveForms, ...forms.filter((f) => f.flyer).map((f) => [f.flyer!, f] as const)]);
+const flyerIds = new Set(flyers.map((f) => f._id));
+// Forms waiting whose flyer is already live (and so isn't listed above).
+const lonelyForms = forms.filter((f) => !f.flyer || !flyerIds.has(f.flyer));
+
+const sections = { events: "Events", learning: "Learning", schedules: "Schedules" } as Record<string, string>;
+const others = [
+	{ name: "Youth programs", rows: youth },
+	{ name: "Past events", rows: past },
+	{ name: "Davening Times", rows: times },
+].filter((o) => o.rows.length);
+const nothing = !flyers.length && !lonelyForms.length && !others.length;
+---
+
+<Layout>
+	<Nav />
+	<PageHeader titleGold="Waiting for" titleNavy="Approval" subtitle="Not on the site yet. To put one live, publish it in Wix (CMS) or ask Claude to approve it." />
+
+	<section class="py-10 sm:py-14 bg-white">
+		<div class="container-page space-y-12">
+			{nothing && <p class="text-center text-navy-500">Nothing is waiting for approval.</p>}
+
+			{flyers.length > 0 && (
+				<div>
+					<h2 class="font-heading text-2xl text-navy-700 mb-6">Flyers</h2>
+					<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+						{flyers.map((flyer) => {
+							const form = formByFlyer.get(flyer._id);
+							const until = cmsDateStr(flyer.removeAfter);
+							return (
+								<div>
+									<FlyerCard flyer={{ ...flyer, subCategory: flyer.subCategory ?? [] }} signupSlug={form?.slug} />
+									<ul class="mt-3 space-y-1 text-sm text-navy-600">
+										<li>{isLive.get(flyer._id) ? "A change to a flyer that's already up" : "New"}</li>
+										<li>Section: {sections[flyer.category] ?? flyer.category ?? "none"}</li>
+										<li>{until ? `Shows through ${until}` : "No take-down date"}</li>
+										{flyer.isActive === false && <li class="text-red-700">Switched off — stays hidden even once published</li>}
+										{form && (
+											<li>
+												<a class="underline text-navy-700" href={`/events/${form.slug}?draft`}>Preview the sign-up page →</a>
+											</li>
+										)}
+									</ul>
+								</div>
+							);
+						})}
+					</div>
+				</div>
+			)}
+
+			{lonelyForms.length > 0 && (
+				<div>
+					<h2 class="font-heading text-2xl text-navy-700 mb-4">Sign-up forms</h2>
+					<ul class="space-y-2">
+						{lonelyForms.map((form) => (
+							<li>
+								<a class="underline text-navy-700" href={`/events/${form.slug}?draft`}>{form.title}</a>
+								<span class="text-sm text-navy-500"> · /events/{form.slug}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+
+			{others.map((o) => (
+				<div>
+					<h2 class="font-heading text-2xl text-navy-700 mb-4">{o.name}</h2>
+					<p class="text-sm text-navy-500 mb-2">Check these in the Wix dashboard (CMS → {o.name}).</p>
+					<ul class="list-disc pl-5 space-y-1">
+						{o.rows.map((r: { title?: string; service?: string; time?: string }) => <li>{r.title || [r.service, r.time].filter(Boolean).join(" ") || "(no title)"}</li>)}
+					</ul>
+				</div>
+			))}
+		</div>
+	</section>
+	<Footer />
+</Layout>

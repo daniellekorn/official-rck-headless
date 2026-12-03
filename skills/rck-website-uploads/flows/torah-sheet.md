@@ -104,7 +104,7 @@ Downloads are named `RCK.TorahBytes.{Title}.{Year}.pdf` automatically from the r
 
 ## Verify
 
-Load `/torah-sheets` (real base URL from the Wix connector):
+Torah sheets go straight live — no approval. Load `/torah-sheets` (real base URL from the Wix connector):
 
 1. The sheet is on the right tab.
 2. It's at the top, with a real cover.

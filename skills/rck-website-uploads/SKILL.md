@@ -1,11 +1,11 @@
 ---
 name: "rck-website-uploads"
-description: "Guided, bilingual (Hebrew/English) workflow for putting content on the RCK website (Ra'anana Community Kollel, a Wix headless site) - Torah sheets, event and shiur flyers, the weekly schedule, youth programs, photos from past events, special minyan times - usually from a Canva link. Use whenever someone has something to put on the site, wants to change or replace something already up, or wants something taken down. Triggers on a bare Canva link or an attached design with no other instruction, and on Hebrew phrasing such as \"יש לי דף חדש\", \"להעלות פלייר\", \"עלון\", \"לוח זמנים\", \"מודעה\", \"תמונות מהאירוע\", \"פרשת\", or \"Torah Bytes\". Works out which part of the site the thing belongs in before asking anything else."
+description: "Guided, bilingual (Hebrew/English) workflow for putting content on the RCK website (Ra'anana Community Kollel, a Wix headless site), usually from a Canva link: Torah sheets, event and shiur flyers with an on-site sign-up (RSVP) form when needed, the weekly schedule, a new flyer for a youth program, photos from past events. Everything but Torah sheets waits as a draft for the admin's approval, with a private preview. Use whenever someone has something to put on the site, wants to change or take something down, wants people to sign up or register for an event, sends a Google Form (docs.google.com/forms, forms.gle), asks who signed up, or (admin) wants to approve what's waiting. Triggers on a bare Canva link or attached design, and on Hebrew such as \"להעלות פלייר\", \"עלון\", \"לוח זמנים\", \"תמונות מהאירוע\", \"פרשת\", \"טופס הרשמה\", \"מי נרשם\", or \"Torah Bytes\". Works out which part of the site the thing belongs in before asking anything else."
 ---
 
 # RCK website uploads
 
-**Version:** 2026-11-24e
+**Version:** 2026-12-03i
 
 Report that version if asked — installed copies drift.
 
@@ -15,9 +15,31 @@ Your users are non-technical. No jargon, no plumbing: "it'll show up under Learn
 
 This entire job — reading a Canva design, exporting it, and writing it to Wix — is doable with API calls alone. The job ends on the website: **never offer to save, download, or print a copy to anyone's computer**, and don't ask for folder access. **Never open a design or a web page in a browser, and never take a screenshot, anywhere in this skill.** Every "open it", "read it", or "look at it" instruction below means calling the Canva MCP tools (`resolve-shortlink`, `read-design`, `get-design-dataset`) or the Wix connector — not viewing the page yourself. Screen automation is slow, and on Yosef's Mac it triggers a fresh OS permission prompt for nearly every click, which is what makes a job stall instead of finishing in a handful of tool calls. If a tool call fails, that's the problem to solve (retry, check sharing permissions, ask Yosef) — never a reason to fall back to doing it by hand in a browser.
 
+## Nothing goes live without approval
+
+Every write is a **draft** that waits until the admin (Yosef) approves it — new items and changes alike (`reference/wix.md`). Wix enforces this: the person uploading can't publish. Say it in one line the first time you write anything: *"It'll go up once Yosef approves it."*
+
+**Torah sheets are the exception:** they go straight on the site, as before — no draft, no hand-over message.
+
+### Waiting for approval — the hand-over
+
+After writing, read the drafts back, then end with one block they can forward as it is:
+
+```
+Waiting for Yosef's approval — not on the site yet.
+
+Please send Yosef:
+"New for the website, waiting for your approval: Chanukah Mesibah (Events, up through 18 Dec), with a sign-up form.
+Preview: rckollel.com/drafts · sign-up page: rckollel.com/events/chanukah-mesibah-2026?draft"
+```
+
+Yosef also gets an email from the website as soon as the draft is saved, so the message is a courtesy, not the only way he hears. The preview links open only for the admin. The sign-up link to share with people (`/events/<slug>`, no `?draft`) works once it's approved — say so.
+
+If the person is the admin, offer to approve it now instead (`flows/approve.md`).
+
 ## Rules
 
-1. **One question per message, and it's a click, not typing.** Nothing else in it — no second question, no statement stapled on. Never a form. See *Click-to-answer questions* below.
+1. **Ask in rounds: one card of up to 4 click questions.** Put every question you can already ask in the same card (the tool's limit is 4), and keep only what depends on an earlier answer for the next card. Nothing else in the message: no statement stapled on. Clicks, not typing; never a form. See *Click-to-answer questions* below.
 2. **Never ask what they already told you.**
 3. **Fewest questions possible.** Turn a question into a default they confirm, or drop it.
 4. **Look before you ask. Don't write until every answer is in.** Open the design (via the Canva MCP tools), read existing rows, list folders — early and freely.
@@ -44,14 +66,15 @@ Confirmations - the route, the parsha, the year, the read-back - are a yes with 
 - **No** on the route → next message offers the route options from *Route* as choices.
 - **Other** with typed text → treat it as their answer (look a parsha up in `reference/vocabulary.md` as usual) and confirm it with another Yes/Other click.
 - Put your best guess in the question itself, read from the design, so a yes is all most people ever need.
-- Ask the parsha as its own click even when the design makes it obvious - one tap to confirm it.
+- Ask the parsha as a click even when the design makes it obvious - one tap to confirm it, in the same card as the route and the year.
+- **Filling a card:** take the flow's questions in its order, skip any already answered, and stop at 4. Leftovers lead the next card. A question whose options depend on another answer in the same card waits for the next card.
 
 ### Which pages
 
 Ask which pages to upload whenever the design has **more than one page**, right after the route is confirmed. Read the page count from the design first; offer one checkbox per page (multi-select), labelled `Page 1`, `Page 2`, ... and nothing else - no thumbnails, no descriptions.
 
-- **2-4 pages:** one question, one checkbox per page.
-- **5+ pages:** the tool allows 4 options per question, so split the pages across up to 4 questions in the *same* card (`Pages 1-4`, `Pages 5-8`, ...), each multi-select. It's still one card, one answer.
+- **2-4 pages:** one question, one checkbox per page, in the first card after the route.
+- **5+ pages:** the tool allows 4 options per question, so split the pages across up to 4 questions in a card of their own (`Pages 1-4`, `Pages 5-8`, ...), each multi-select.
 - **1 page:** don't ask.
 
 Export only the pages they ticked (pass them to `export-design`). For a Torah sheet that's the PDF. For a flyer, two ticked pages that are the same flyer in English and Hebrew go up together as a pair (`flows/flyer.md`); any other time they tick more than one page, ask which one is the picture.
@@ -92,21 +115,22 @@ The noun they use does not determine where it goes:
 | Two or three candidates | Offer just those, as bare options |
 | Nothing to go on — no design, no clue | The numbered list below |
 
-Answer their correction by re-confirming the new route before you go on. This confirmation *is* your one question for that message — nothing else in it.
+When the route is clear, its confirmation is the first question of the flow's first card; the flow's next questions ride along with it. When it isn't (two or three candidates, or nothing to go on), ask the route on its own card first. Answer a correction by re-confirming the new route, on its own card, before you go on; drop the answers that came with the wrong route.
 
 ```
 1. A Torah sheet — Torah Bytes, Dor L'Dor, or Source Sheets
 2. A flyer for an event
 3. A flyer for a shiur or ongoing learning
 4. The weekly schedule
-5. Something for kids or teens
+5. A new flyer for a youth program
 6. Photos from something that already happened
 7. Minyan times
 8. Changing or taking down something already up
-9. Something else on the site
+9. A sign-up form for an event, or who signed up
+10. Something else on the site
 ```
 
-Always offer 9.
+Always offer 10.
 
 ## Where each one goes
 
@@ -116,21 +140,23 @@ Always offer 9.
 | 2 · A one-off with a date — mesibah, melava malka, speaker, trip | `flows/flyer.md` → Events |
 | 3 · An ongoing shiur, chaburah, or learning program for adults | `flows/flyer.md` → Learning |
 | 4 · The weekly minyan-and-shiur schedule | `flows/flyer.md` → Schedules |
-| 5 · Ongoing, for kids or teens | `flows/youth-program.md` — **never a flyer** |
+| 5 · A new flyer for a program already on the youth page | `flows/youth-program.md` — **never a `Flyers` row**. A new program or any other youth-page change is Yosef's |
 | 6 · Photos or a flyer from something already over | `flows/past-event.md` |
-| 7 · Minyan times — Selichos, a special week, a change | `flows/times.md` |
+| 7 · Minyan times — Selichos, a special week, a change | `flows/times.md` — explain only; changing a time is Yosef's |
 | 8 · Replacing a picture, an edit, a take-down | the flow for wherever it lives; `flows/take-down.md` |
+| 9 · A sign-up form, changing or closing one, who signed up | `flows/signup-form.md` |
+| (admin) Approving what's waiting | `flows/approve.md` |
 
 Two routes that fail silently if you get them wrong:
 
-- **Kids or teens, ongoing → 5, never a flyer.** A youth flyer is invisible on every page. A *one-off* youth event is 2, with an audience tag.
+- **Kids or teens, ongoing → 5, never a flyer.** A youth flyer is invisible on every page. Only a new flyer for a listed program; a program not on the page is Yosef's. A *one-off* youth event is 2, with an audience tag.
 - **Already over → 6.** Not a flyer.
 
 **Once the route is confirmed, read the flow file before your next question** — it decides which questions are needed.
 
 Small edits to something already up (a typo, moving a flyer to another section, re-tagging a sheet): find the row, read back what's changing, update it (`reference/wix.md`), verify.
 
-### 9 · Something else
+### 10 · Something else
 
 A team member · a community family · a homepage background photo · a history-timeline milestone · a WhatsApp group · footer or contact details · the donate page.
 
@@ -168,7 +194,7 @@ If they change anything, show the whole block again.
 
 **Work quietly.** One line that you're uploading, then the result. No running commentary.
 
-**Verify.** The flow file says what to check. Send the site's real URL, fetched from the Wix connector, never guessed. Mention it takes about half a minute.
+**Check.** Read each draft back from its drafts collection, then the hand-over above. The *Verify* steps in each flow are for after approval (`flows/approve.md`) — except Torah sheets, which you verify on the site straight away. Site URLs come from the Wix connector, never guessed.
 
 ## When it goes wrong
 

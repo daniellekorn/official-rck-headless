@@ -51,7 +51,7 @@ Sorted by `eventDate`, newest first. No featured slot, nothing to set. To move a
 
 ## Verify
 
-Load `/events` (real base URL from the Wix connector), scroll to the archive:
+After approval (`flows/approve.md`) — before it, read the drafts back. Load `/events` (real base URL from the Wix connector), scroll to the archive:
 
 1. The name is in the list, in the right place by date.
 2. Clicking it opens the photos, with the flyer beside them.

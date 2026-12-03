@@ -1,4 +1,5 @@
 import { items, auth } from "./wix-cms-admin";
+import { getDraftById } from "./drafts";
 
 const COLLECTION_ID = "Flyers";
 
@@ -357,12 +358,15 @@ export function flyerAlt(title: string | undefined, fallback: string): string {
  * One flyer by its row id, expired or not — the event sign-up page (#089)
  * still opens after the event, to say sign-ups are closed. Null when the row
  * is missing or switched off.
+ *
+ * `draft`: the private preview (#096) — the flyer's pending draft if it has
+ * one (switched on or not), otherwise the live row.
  */
-export async function getFlyerById(id: string): Promise<(Flyer & { expired: boolean }) | null> {
+export async function getFlyerById(id: string, opts: { draft?: boolean } = {}): Promise<(Flyer & { expired: boolean }) | null> {
 	try {
+		const draft = opts.draft ? await getDraftById<Flyer>("Flyers", id) : null;
 		const elevated = auth.elevate(items.query);
-		const { items: results } = await elevated(COLLECTION_ID).eq("_id", id).eq("isActive", true).limit(1).find();
-		const flyer = results[0] as Flyer | undefined;
+		const flyer = draft ?? ((await elevated(COLLECTION_ID).eq("_id", id).eq("isActive", true).limit(1).find()).items[0] as Flyer | undefined);
 		if (!flyer) return null;
 		return { ...flyer, subCategory: normalizeTags(flyer.subCategory), expired: isExpired(flyer.removeAfter, new Date()) };
 	} catch (err) {

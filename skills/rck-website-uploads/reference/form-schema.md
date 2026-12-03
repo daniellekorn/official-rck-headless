@@ -4,10 +4,12 @@ Mirrors `src/lib/event-signup.ts` and the `SignupForms` / `EventSignups` section
 
 ## `SignupForms` — one row per event
 
+Written to `SignupForms__drafts`; it goes live when approved (`reference/wix.md`).
+
 | Field | Type | Value |
 |---|---|---|
 | `title` | Text | Event name in English, as on the flyer |
-| `titleHebrew` | Text | Event name in Hebrew |
+| `titleHebrew` | Text | Event name in Hebrew. Empty = an English-only form: no עברית button, and every other `…Hebrew` field stays empty |
 | `slug` | Text | The link: lowercase English words joined by `-`. Unique |
 | `flyer` | Reference → `Flyers` | The flyer row's `_id` (a plain string). Empty only for a form another page hosts (the Summer Kollel application, `SummerKollelPage.signupSlug`) |
 | `isOpen` | Boolean | `true` |
@@ -29,7 +31,7 @@ Each question is an object:
 | `id` | yes | Short English key, unique in the form: `name`, `phone`, `attending`, `diet`. Never change it after sign-ups exist |
 | `type` | yes | One of the types below |
 | `label` | yes | The question in English |
-| `labelHebrew` | yes | The question in Hebrew |
+| `labelHebrew` | with Hebrew | The question in Hebrew. Leave out on an English-only form |
 | `required` | no | `true` if it must be answered |
 | `options` | `choice`, `multi` | `[{ "value", "label", "labelHebrew", "price" }]` — `value` is a short English key, `price` is shekels per person (leave out when free) |
 | `min`, `max` | `people`, `number` | Limits. `people` defaults to 1–10 |
@@ -39,8 +41,8 @@ Each question is an object:
 
 | `type` | Shows as | Goes to |
 |---|---|---|
-| `name` | text box | the Name column. Always asked; added first if missing |
-| `phone` | phone box | the Phone column. Always asked; added second if missing |
+| `name` | text box | the Name column. Always asked and required; added first if missing. Label it *First and last name* — the card payment splits it into first and last |
+| `phone` | phone box | the Phone column |
 | `email` | email box | the Email column |
 | `people` | − / + counter | the People column. Multiplies every price. At most one per form |
 | `choice` | pick one (cards) | answers. First option is preselected when `required` |
@@ -58,6 +60,8 @@ Each question is an object:
 If any option has a `price`, the form takes payment **by card** inside the form (Nedarim Plus). There is no "pay at the event". Total = sum of the chosen options' prices × the `people` answer (× 1 with no `people` question). Nothing to set — don't add a payment question.
 
 `required: true` questions show a red star (*) and must be answered before the form sends.
+
+A form asks for a phone, an email, or both — never neither. With neither, the site adds a required phone question; with both optional, it makes the first one required.
 
 ## From a Google Form or a list
 
@@ -89,7 +93,7 @@ Keep the form's wording, lightly tidied: one question per label, no instructions
   "flyer": "ea7f6685-b7c1-40e8-aeff-4fd48f711f25",
   "isOpen": true,
   "questions": [
-    { "id": "name", "type": "name", "label": "What is your name?", "labelHebrew": "מה שמך?", "required": true },
+    { "id": "name", "type": "name", "label": "First and last name", "labelHebrew": "שם פרטי ומשפחה", "required": true },
     { "id": "phone", "type": "phone", "label": "What is your phone number, or the best way to reach you?", "labelHebrew": "מספר טלפון, או הדרך הכי טובה להשיג אותך", "required": true },
     { "id": "attending", "type": "choice", "label": "Will you be joining us in the sourdough workshop?", "labelHebrew": "האם תצטרפי אלינו לסדנת המחמצת?", "required": true,
       "options": [

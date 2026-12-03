@@ -15,7 +15,8 @@ import { getCampaignPage } from "../lib/campaign";
 // Fixed rather than read from the request: behind Wix's proxy the request URL
 // isn't guaranteed to carry the public domain.
 const ORIGIN = "https://www.rckollel.com";
-const REDIRECT_ONLY = new Set(["/programming"]);
+// /drafts redirects everyone but holders of the preview key (#096).
+const REDIRECT_ONLY = new Set(["/programming", "/drafts"]);
 // Hidden until it goes public (SUMMER_KOLLEL_PUBLIC, design-log #090).
 const HIDDEN = new Set(summerKollelVisible ? [] : ["/summer-kollel"]);
 

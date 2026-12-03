@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Package one of the repo's skills as a zip Claude Desktop can install.
 #   npm run skill:pack                      → rck-website-uploads
-#   npm run skill:pack -- rck-event-signup  → that one
+#   npm run skill:pack -- <name>            → another skill in skills/
 #
 # The zip is named after the Version line in SKILL.md, so a copy someone
 # installed weeks ago is identifiable by filename alone. Skills are installed

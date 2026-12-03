@@ -10,6 +10,7 @@
  */
 import { items } from "./wix-cms-admin";
 import { cmsDateStr, israelDateStr, type Flyer } from "./flyers";
+import { draftsCollection } from "./drafts";
 
 export const FORMS_COLLECTION = "SignupForms";
 export const SIGNUPS_COLLECTION = "EventSignups";
@@ -17,8 +18,8 @@ export const SIGNUPS_COLLECTION = "EventSignups";
 /** The kinds of question a form can ask. Anything else needs code. */
 export const QUESTION_TYPES = [
 	"name", // the person's name — becomes the row's Name column (always asked)
-	"phone", // becomes the Phone column (always asked)
-	"email", // becomes the Email column
+	"phone", // becomes the Phone column
+	"email", // becomes the Email column. A form asks phone, email or both (never neither)
 	"people", // how many are coming: a − / + counter; multiplies prices
 	"choice", // pick one; an option may carry a price per person
 	"multi", // pick any
@@ -87,19 +88,27 @@ function normalize(row: Record<string, any>): SignupForm | null {
 	const questions = (row.questions as Question[]).filter(
 		(q) => q && typeof q.id === "string" && QUESTION_TYPES.includes(q.type) && typeof q.label === "string",
 	);
-	// Name and phone are always asked — first, unless the form places them.
-	if (!questions.some((q) => q.type === "phone"))
-		questions.unshift({ id: "phone", type: "phone", label: "Phone", labelHebrew: "טלפון", required: true });
+	// Name is always asked, and a way to reach them: phone, email or both. A
+	// form with neither gets a phone question; a form whose contact questions
+	// are all optional has its first one required. Name goes first unless the
+	// form places it.
+	const contacts = questions.filter((q) => q.type === "phone" || q.type === "email");
+	if (!contacts.length) {
+		const phone: Question = { id: "phone", type: "phone", label: "Phone", labelHebrew: "טלפון", required: true };
+		questions.unshift(phone);
+		contacts.push(phone);
+	}
+	if (!contacts.some((q) => q.required)) contacts[0].required = true;
 	if (!questions.some((q) => q.type === "name"))
 		questions.unshift({ id: "name", type: "name", label: "Your name", labelHebrew: "שם", required: true });
-	for (const q of questions) if (q.type === "name" || q.type === "phone") q.required = true;
+	for (const q of questions) if (q.type === "name") q.required = true;
 	const flyer = typeof row.flyer === "object" && row.flyer ? row.flyer._id : row.flyer;
 	return { ...(row as SignupForm), flyer, questions };
 }
 
-async function queryForms(filter: (q: any) => any): Promise<SignupForm[]> {
+async function queryForms(filter: (q: any) => any, collection: string = FORMS_COLLECTION): Promise<SignupForm[]> {
 	try {
-		const { items: rows } = await filter(items.query(FORMS_COLLECTION)).limit(100).find();
+		const { items: rows } = await filter(items.query(collection)).limit(100).find();
 		return (rows as Record<string, any>[]).map(normalize).filter((f): f is SignupForm => f !== null);
 	} catch (err) {
 		console.error("SignupForms query failed:", err);
@@ -107,10 +116,23 @@ async function queryForms(filter: (q: any) => any): Promise<SignupForm[]> {
 	}
 }
 
-export async function getSignupFormBySlug(slug: string | undefined): Promise<SignupForm | null> {
+/**
+ * `draft`: the private preview (#096) — the form's pending draft if it has
+ * one, otherwise the live row.
+ */
+export async function getSignupFormBySlug(slug: string | undefined, opts: { draft?: boolean } = {}): Promise<SignupForm | null> {
 	if (!slug) return null;
+	if (opts.draft) {
+		const [draft] = await queryForms((q) => q.eq("slug", slug), draftsCollection("SignupForms"));
+		if (draft) return draft;
+	}
 	const [form] = await queryForms((q) => q.eq("slug", slug));
 	return form ?? null;
+}
+
+/** Forms waiting for approval (#096), for the /drafts preview. */
+export async function getDraftSignupForms(): Promise<SignupForm[]> {
+	return queryForms((q) => q, draftsCollection("SignupForms"));
 }
 
 /** Forms by flyer id — /events uses it to put a Sign up button on those cards. */
@@ -195,7 +217,7 @@ export function checkAnswers(
 				continue;
 			case "phone":
 				out.phone = str(v, 30);
-				if (out.phone.replace(/\D/g, "").length < 7) fields[q.id] = "Enter a phone number.";
+				if ((out.phone || q.required) && out.phone.replace(/\D/g, "").length < 7) fields[q.id] = "Enter a phone number.";
 				continue;
 			case "email": {
 				const e = str(v, 100);

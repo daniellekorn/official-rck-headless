@@ -1,6 +1,6 @@
 # 089 — Event sign-up on the site, built from the CMS
 
-**Status:** trial — on branch `trial/event-signup`, local dev only, not released (Yosef: "do not publish until I say"). The two CMS collections are live on the site (empty except the sourdough trial row and one test sign-up).
+**Status:** trial — on branch `trial/event-signup`, local dev only, not released (Yosef: "do not publish until I say"). The two CMS collections are live on the site (empty except the sourdough trial row and one test sign-up). Amended by #096: the skill is now part of `rck-website-uploads`, forms wait for approval as drafts, and a form asks phone, email or both.
 **Date:** 2026-12-01
 **Author:** claude-session (Yosef directing)
 **Related:** #042 (Nedarim Plus card form), #083 (pop-up), #084 (flyer flip and link line), #085 (flyer backdrop)
@@ -17,7 +17,7 @@ Event sign-ups go through Google Forms: people leave the site, land on a plain f
   
   A new sign-up is a new `SignupForms` row. No code and no deploy.
 - **Question types** (`QUESTION_TYPES` in `src/lib/event-signup.ts`): `name`, `phone`, `email`, `people`, `choice`, `multi`, `yesno`, `text`, `longtext`, `number`, `date`.
-  - `name`, `phone` and `email` fill the matching columns. Name and phone are always asked.
+  - `name`, `phone` and `email` fill the matching columns. Name is always asked, and phone, email or both (#096; originally name and phone always).
   - `people` is a − / + counter that multiplies prices.
   - `choice` and `multi` options may carry a per-person `price`.
   - Everything else is saved as readable "Question? Answer" lines in `EventSignups.answers`, so the CSV export makes sense.
@@ -74,7 +74,7 @@ Event sign-ups go through Google Forms: people leave the site, land on a plain f
 
 ## The skill
 
-`skills/rck-event-signup` (README in `skills/`). It finds the event's flyer row (or sends them to `rck-website-uploads` to put it up first), reads the questions from a public Google Form (the `FB_PUBLIC_LOAD_DATA_` JSON in the page, or the page text) or from a list, converts them with `reference/form-schema.md`, reads back in plain words, and writes the `SignupForms` row through the Wix connector. It also changes and closes forms and summarizes `EventSignups`. It works for anyone with the Wix connector and editor access to the site, but only after this code is released: until then `/events/<slug>` doesn't exist on the live site, and the skill says so and stops.
+Since #096: `flows/signup-form.md` in `skills/rck-website-uploads`, which writes the row as a draft for approval. Originally `skills/rck-event-signup` (README in `skills/`). It finds the event's flyer row (or sends them to `rck-website-uploads` to put it up first), reads the questions from a public Google Form (the `FB_PUBLIC_LOAD_DATA_` JSON in the page, or the page text) or from a list, converts them with `reference/form-schema.md`, reads back in plain words, and writes the `SignupForms` row through the Wix connector. It also changes and closes forms and summarizes `EventSignups`. It works for anyone with the Wix connector and editor access to the site, but only after this code is released: until then `/events/<slug>` doesn't exist on the live site, and the skill says so and stops.
 
 ## Verification
 

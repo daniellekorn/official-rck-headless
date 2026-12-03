@@ -1,57 +1,41 @@
-# Flow — youth programs
+# Flow — a youth program's flyer
 
-Collection `YouthPrograms`, one row per program. Everything on `/youth` comes from here. Writing: `reference/wix.md`.
+Collection `YouthPrograms`, one row per program; everything on `/youth` comes from here. Writing: `reference/wix.md`.
 
-All **ongoing** kids' and teens' material goes here — chaburah, Dor L'Dor for boys or girls, teen learning, Matmidim. Never `Flyers` with `category: youth`: that page doesn't read flyers, so it renders nowhere.
+**This flow only replaces the flyer of a program already on the youth page.** Never add a program (a new section), rename one, change its description, contact or photos, hide it, or delete it. If they want any of that: say it's Yosef's to do on the youth page, nothing has changed, and they can message him. Don't write a row for it, even as a draft.
 
-A **one-off** for kids (Chanukah mesibah, trip, Lag BaOmer bonfire) is an Events flyer with an audience tag — `flows/flyer.md`.
+- An ongoing kids' or teens' program **not on the page** → that's a new section: Yosef's.
+- A **one-off** for kids (Chanukah mesibah, trip, Lag BaOmer bonfire) → an Events flyer with an audience tag: `flows/flyer.md`.
+- Never a `Flyers` row with `category: youth`: no page reads it.
 
-## New program, or a new flyer for an existing one?
+## 1 · Which program
 
-Read the existing rows and their titles before asking. A design arriving for the youth page is usually a **new flyer for a program already listed**, which is section B. A duplicate row shows the program twice.
+Read the published rows (`active: true`) and match the design's title to one. Name the row you found and confirm it: *"This is the new flyer for Dor L'Dor for Boys — right?"* (**Yes** · **No**).
 
-If it matches an existing title, name the row you found and confirm it's the same program.
+No match → it's a new program: Yosef's (above). Stop there.
 
-## A — a new program: ask
+## 2 · Where its flyer comes from
 
-1. **The Canva link**, if there's a flyer. Open it — it usually carries the program name, days and times, and the rabbi.
-2. **The program name**, offered from the design rather than asked cold.
-3. **A short description** — what it is, who it's for, when it runs. Offer to draft it from the flyer. The page needs this one.
-4. **The contact rabbi's name and email** — one question, they belong together. No email → the page shows a plain Contact button.
-5. **Photos** — only if they've mentioned having some.
+**`linkedFlyerTitle` set** → this program shows the picture of the Learning flyer with that title, on both `/learn` and `/youth`. Replace **that Learning flyer's** picture instead: `flows/flyer.md` → *B — replacing a flyer's picture*. Say it changes both pages. Don't touch the youth row.
 
-## Fields
+**Empty** → the picture is the youth row's own `flyerImage`; carry on below.
 
-| Field | Type | What to put in it |
-|---|---|---|
-| `title` | Text | Program name. Becomes the section heading and page anchor. |
-| `description` | Rich Text | What the program is. Paragraphs kept. Required in practice. |
-| `flyerImage` | Image | The page-1 PNG. Gets click-to-enlarge and a Download button. |
-| `flyerPdfUrl` | Text | A public PDF URL. Multi-page documents only; checked after the image. |
-| `gallery` | Media Gallery | Program photos. One is a banner; more become a slideshow. |
-| `contactName` | Text | e.g. `Rav Avraham Aharon`. |
-| `contactEmail` | Text | Becomes the Email link. |
-| `sortOrder` | Number | Section order on the page, lower first. |
-| `active` | Boolean | Show/hide without deleting. Default true. |
+## 3 · Replace the picture
 
-`flyerImage` wants Wix's **internal reference** (`wix:image://v1/…`), not the plain public URL `Flyers.imageUrl` needs. Only the internal form carries `#originWidth`/`#originHeight`, which is what lets the page match the frame to the image's own shape; a plain URL renders but falls back to a fixed 3:4 crop. Read an existing row and mirror it (`reference/wix.md`).
+1. **The Canva link**, and which page.
+2. **Read back** what's changing and what's staying:
 
-Every program shows a flyer slot; an empty one renders "Flyer coming soon". A program with no flyer yet is fine — say so rather than treating the flyer as blocking.
+   ```
+   Program:  Dor L'Dor for Boys
+   Changing: the flyer → page 1 of the new Canva design
+   Staying:  everything else on the youth page
+   ```
 
-An actual photograph works in `flyerImage` — the page matches the frame to the image's shape.
+3. **Swap the image**: export a JPG, upload it, then a draft copy of the row and a PATCH of `flyerImage` on the draft (`reference/wix.md`).
+4. **Keep the old image.** It stays on the live site until the change is approved.
 
-## B — replacing a program's flyer
-
-Title, description, contact, and photos all stay. Only the picture changes.
-
-1. **Which program.** Read the row's title back.
-2. **The Canva link**, and which page.
-3. **Read back** what's changing and what's staying.
-4. **Swap the image** — an update to an existing row, so `reference/wix.md` first.
-5. **Delete the superseded image.**
+`flyerImage` takes Wix's **internal reference** (`wix:image://v1/…`), not the plain public URL `Flyers.imageUrl` needs. Only the internal form carries `#originWidth`/`#originHeight`, which lets the page match the frame to the image's shape; a plain URL falls back to a fixed 3:4 crop. Read the row's current value and mirror its format.
 
 ## Verify
 
-Load `/youth` (real base URL from the Wix connector): the program's section is there, in the right place in the order, flyer rendering, contact link working.
-
-A program appearing **twice** means a duplicate row instead of an update — say so and offer to hide the new one.
+After approval (`flows/approve.md`), load `/youth` (real base URL from the Wix connector): the program's section shows the new flyer. For a linked flyer, check `/learn` too.

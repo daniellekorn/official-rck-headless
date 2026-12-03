@@ -1,22 +1,42 @@
 # Flow — flyers
 
-Collection `Flyers`, one row per flyer. Images go in the Media Manager folder **Flyers**. Writing: `reference/wix.md`.
+Collection `Flyers`, one row per flyer. Images go in the Media Manager folder **Flyers**. Writing: `reference/wix.md` — every new flyer and every change is a draft that waits for approval.
 
 Two jobs: **a new flyer**, and **replacing the picture on one already up**.
 
 ## Check first — these aren't flyers
 
 - **Already over** → `flows/past-event.md`. A past-dated flyer isn't hidden; it sits in the upcoming-events carousel looking current.
-- **Ongoing, for kids or teens** → `flows/youth-program.md`.
+- **Ongoing, for kids or teens** → `flows/youth-program.md` (a new flyer for a listed program only).
 
 ## A — a new flyer: ask
 
-1. **The Canva link.** Open and read it before asking anything else — it gives you the title, page count, date, and audience.
-2. **Which section**, if the design doesn't settle it — Schedules, Learning, or Events.
-3. **Title** — read it off the design and offer it for confirmation.
-4. **Which page** — only if there's more than one. Count them yourself. Two pages that are the same flyer in English and Hebrew → *Hebrew + English flyers* below.
-5. **How long it stays up.** If the design carries a date, offer that date. Events need one; standing schedules and ongoing programs don't.
-6. **The link on the flyer**, if it has one — see *The link line*. Put it in the read-back; don't ask separately when you could read it.
+**The Canva link** comes first. Open and read it before asking anything — it gives you the title, page count, date, and audience. Then **one card**, these questions in this order, skipping any already settled, at most 4 (leftovers lead the next card):
+
+1. **The route, with the section** — *"An event flyer — it'll go under Events. Right?"* If the design doesn't settle the section, offer Schedules, Learning, Events as the options instead.
+2. **Which page** — only if there's more than one. Count them yourself. Two pages that are the same flyer in English and Hebrew → *Hebrew + English flyers* below.
+3. **Title** — read it off the design and offer it.
+4. **How long it stays up.** If the design carries a date, offer that date. Events need one; standing schedules and ongoing programs don't.
+5. **A sign-up form** — see *Sign-ups* below. Ask for every Events flyer, and for a Learning flyer that asks people to register.
+
+**The link on the flyer**, if it has one — see *The link line*. Put it in the read-back; don't ask separately when you could read it.
+
+**A date that has passed** (the event day is before today): the route question becomes *"This was on Tuesday 1 December — already over. What would you like to do?"* (**Photos from it** · **Put it up anyway** · **Nothing, wrong design**), alone on the card: the other answers depend on it.
+
+## Sign-ups
+
+*"Should people sign up for this on the website?"* (**Yes, make a sign-up form** · **No**). Guess yes when the flyer says register, RSVP or sign up, or has a QR code to a Google Form.
+
+- **Yes** → the next cards are the form's, from `flows/signup-form.md` → *A — a new form*, before the read-back. The flyer and the form are read back together and written together.
+- The form replaces a Google Form link on the flyer: don't write the Google Form into `linkUrl`. On an Events flyer leave the link line empty — the card gets a Sign up button. On a Learning flyer set `linkUrl` to `<site>/events/<slug>` with *Click here to sign up* / *לחצו כאן להרשמה*.
+- **No** → carry on; a link on the flyer stays the link line as usual.
+
+## Write order
+
+1. Upload the picture(s) to the **Flyers** folder.
+2. Create the flyer in `Flyers__drafts` with `isActive: true`.
+3. If there's a form: create it in `SignupForms__drafts` with `flyer` = the new flyer's `_id` (`flows/signup-form.md` → *Write and check*).
+4. Read both back from the drafts collections, then hand over (`SKILL.md` → *Waiting for approval*).
 
 ## Fields
 
@@ -137,9 +157,9 @@ Title, section, and take-down date stay. Only the image changes.
 1. **Which flyer.** Find it and read the title back.
 2. **The Canva link**, and which page.
 3. **Read back** what's changing and what's staying.
-4. **Swap the image** — an update to an existing row, so `reference/wix.md` first. A careless one-field update wipes the title and date you just promised to keep.
-5. **Delete the old image** from the Flyers folder.
+4. **Swap the image** — a change to a live flyer: a draft copy, then PATCH `imageUrl` on the draft (`reference/wix.md`). A careless full update wipes the title and date you just promised to keep.
+5. **Keep the old image.** It stays on the live site until the change is approved.
 
 ## Verify
 
-Load the page for its section (real base URL from the Wix connector) and confirm the flyer is there and the picture renders. A blank space almost always means `imageUrl` got an internal reference instead of a public URL.
+Read the draft back and check `imageUrl` is a plain `https://static.wixstatic.com/…` URL — an internal reference renders as a blank space. The live page only changes once it's approved; checking it is the approver's job (`flows/approve.md`).

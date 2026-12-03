@@ -33,9 +33,11 @@ interface Props {
 	/** Load the flyer straight away (its own page). False inside a hidden
 	 *  SignupLayer, so the flyer only downloads when the layer opens (#095). */
 	eager?: boolean;
+	/** The private preview of a draft (#096): sending does nothing — no card charge, no sign-up saved. */
+	preview?: boolean;
 }
 
-const { form, flyer, payment, closed = false, eager = true } = Astro.props;
+const { form, flyer, payment, closed = false, eager = true, preview = false } = Astro.props;
 const slug = form.slug;
 const paid = form.questions.some((q) => q.options?.some((o) => (o.price ?? 0) > 0));
 const mosad = payment?.mosadId?.trim();
@@ -75,6 +77,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 	data-mosad={cardReady ? mosad : undefined}
 	data-apivalid={cardReady ? apiValid : undefined}
 	data-closed={closed ? "true" : undefined}
+	data-preview={preview ? "true" : undefined}
 	data-bilingual
 	data-flyer-id={flyer._id}
 	data-view="english"
@@ -920,7 +923,7 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 				const v = readAnswer(q);
 				let msg = "";
 				if (q.type === "name" && String(v).length < 2) msg = t("errName");
-				else if (q.type === "phone" && String(v).replace(/\D/g, "").length < 7) msg = t("errPhone");
+				else if (q.type === "phone" && (v || q.required) && String(v).replace(/\D/g, "").length < 7) msg = t("errPhone");
 				else if (q.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) msg = t("errEmail");
 				else if (q.type === "number" && v !== "" && !Number.isFinite(Number(v))) msg = t("errNumber");
 				else if (q.required && (v === "" || (Array.isArray(v) && !v.length)))
@@ -1022,12 +1025,13 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 			const email = String(emailQ ? a[emailQ.id] ?? "" : "");
 			const n = amount();
 			const pay = payment();
-			if (pay === "card" && !frameReady && !testMode) return setErr("__form", t("errCardWait"));
+			const preview = root.dataset.preview === "true";
+			if (pay === "card" && !frameReady && !testMode && !preview) return setErr("__form", t("errCardWait"));
 
 			submitBtn.disabled = true;
 			try {
 				let ref = "";
-				if (pay === "card") {
+				if (pay === "card" && !preview) {
 					submitBtn.textContent = t("paying");
 					const result = await charge(n, name, phone, email);
 					if (!result.ok) {
@@ -1037,7 +1041,8 @@ const autocomplete = { name: "name", phone: "tel", email: "email" } as Record<st
 					ref = result.ref ?? "";
 				}
 				submitBtn.textContent = t("saving");
-				const res = await fetch("/api/signup", {
+				// The draft preview stops here: nothing is charged or saved.
+				const res = preview ? new Response(JSON.stringify({ ok: true })) : await fetch("/api/signup", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({

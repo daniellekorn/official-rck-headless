@@ -620,7 +620,7 @@ The form is built from `questions`, so a new sign-up needs no code. Private
 | `flyer` | Reference → `Flyers` | The event's flyer row. The page shows that flyer; no flyer (or a switched-off one) sends the link to /events. Leave it empty for a form another page hosts (the Summer Kollel application). |
 | `isOpen` | Boolean | Untick to close sign-ups by hand. |
 | `closesAt` | Date and time (opt) | When sign-ups close. Empty = at the end of the flyer's `removeAfter` day. |
-| `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name and phone are always asked, first unless placed. Any priced option makes the form take payment by card (Nedarim Plus); there is no pay-at-the-event choice. Required questions show a red star. |
+| `questions` | Array (JSON) | The questions, in order. Each is `{ "id", "type", "label", "labelHebrew", "required", … }`. `type` is one of `name`, `phone`, `email`, `people` (a − / + counter that multiplies prices), `choice` (pick one), `multi` (pick any), `yesno`, `text`, `longtext`, `number`, `date`. `choice` and `multi` take `options: [{ "value", "label", "labelHebrew", "price" }]`, where `price` is shekels per person. `people` and `number` take `min` / `max`. Name is always asked (first unless placed), and a phone, an email or both — a form with neither gets a phone question (#096). Any priced option makes the form take payment by card (Nedarim Plus); there is no pay-at-the-event choice. Required questions show a red star. |
 | `contactNote` / `contactNoteHebrew` | Text (opt) | The "Questions? Contact…" line under the questions. |
 | `notifyEmails` | Text (opt) | Who else gets an email for every sign-up, comma-separated. **RCKollel@gmail.com always gets them** (`OFFICE_EMAIL` in `src/lib/signup-email.ts`); this field only adds people. Each email has the new sign-up, everyone so far with totals, and the full list as a CSV attachment. Needs `RESEND_API_KEY` on the site (as the contact form, #014); the sender is `SIGNUP_FROM_EMAIL`, else `CONTACT_FROM_EMAIL`. |
 | `submitLabel` / `submitLabelHebrew` | Text (opt) | Words for the button and the minimized bar instead of "Sign up", e.g. `Apply`. When set, the small heading above the form's title is left off. |
@@ -692,6 +692,10 @@ Powers the `/torah-sheets` hub page (Torah Bytes / Dor L'Dor ParshaLink / Source
 ### Permissions on every collection
 
 Set **"Anyone can read"** when you create a collection. This is what lets the public site render the data. Editing remains restricted to logged-in collaborators.
+
+### Approval before going live (#096)
+
+`Flyers`, `SignupForms`, `YouthPrograms`, `PastEvents` and `DaveningTimes` are set to **Save changes as draft first** (`TorahSheets` is not: sheets go straight live). A new item or an edit is saved as a **Draft** (or **Changed**) and isn't on the site until someone with Publish permission publishes it — click the item's status → **Publish item**. Admins can use **Save & Publish**. What's waiting can be previewed at `/drafts` in a browser holding the private preview key. Helpers get a role that can create drafts but not publish (see `skills/README.md`).
 
 ---
 
