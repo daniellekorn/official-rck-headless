@@ -1,6 +1,6 @@
 # 090 — Summer Kollel page, Learn dropdown, and banners
 
-**Status:** trial — on branch `trial/event-signup` with #089, local dev only, not released
+**Status:** released; hidden again from the public since 2026-12-03 for about a week (see the last addendum)
 **Date:** 2026-12-01
 **Author:** claude-session (Yosef directing)
 **Related:** #089 (on-site sign-up), #083 (pop-up), #084 (flyer flip), #085 (flyer backdrop)
@@ -274,3 +274,7 @@ Yosef: clicking "Learn with Us" went straight to /learn, so Summer Kollel could 
 ## Addendum — public (2026-12-03)
 
 Yosef: publish the Summer Kollel page to everyone, but not the campaign page. `SUMMER_KOLLEL_PUBLIC` is now `true`: /summer-kollel, the Learn menu's "Summer Kollel" item (Learn now opens its list on click), the sky-blue banner on home and Learn (applications open), and the sitemap entry are live. The campaign stays hidden by its own CMS switch (`CampaignPage.isLive`); the private preview link (`SK_PREVIEW_KEY`) still shows the campaign to anyone holding it.
+
+## Addendum — hidden again for a week (2026-12-03)
+
+Yosef was asked to hide the whole Summer Kollel page for the next week. `SUMMER_KOLLEL_PUBLIC` is `false` again: /summer-kollel redirects to /learn, and the menu item, the sky-blue banner and the sitemap entry are gone. The private preview link still shows it. The CMS row and the `summer-kollel` sign-up form are unchanged (the form stays `isOpen`, reachable only through the preview). The campaign is unaffected (its own switch). To bring it back: set the switch to `true` and publish, on Yosef's word.

@@ -12,7 +12,7 @@ import { items, auth } from "./wix-cms-admin";
  * left out. The dev server always shows it, so it can still be worked on.
  * Flip to true (and publish) the day it should go public.
  */
-export const SUMMER_KOLLEL_PUBLIC = true;
+export const SUMMER_KOLLEL_PUBLIC = false;
 export const summerKollelVisible = SUMMER_KOLLEL_PUBLIC || import.meta.env.DEV;
 
 /**
