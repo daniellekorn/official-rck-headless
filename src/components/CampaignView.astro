@@ -185,7 +185,8 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					</dl>
 					{page.dinnerFeature && <p class="cpd-feature" data-reveal="up" data-reveal-delay="260">{page.dinnerFeature}</p>}
 					<p class="cp-text" data-reveal="up" data-reveal-delay="300">{page.dinnerText}</p>
-					<div class="cp-actions" data-reveal="up" data-reveal-delay="360">
+					{/* No fade-in: the sign-up button is there from the start. */}
+					<div class="cp-actions">
 						<a href={page.dinnerSignupUrl} class="cp-btn cp-btn--gold" target="_blank" rel="noopener">{t.register}</a>
 					</div>
 				</div>
