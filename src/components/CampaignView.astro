@@ -828,6 +828,10 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	/* Phones: the three "… Together" lines and the buttons centred, with
 	   more room between the logo, the lines and the paragraph. */
 	@media (max-width: 760px) {
+		/* Room for the language switch under the menu bar. */
+		.cpi {
+			padding-top: 9.5rem;
+		}
 		.cpi-sub {
 			margin-block: 1.75rem 1.5rem;
 			justify-items: center;
@@ -847,9 +851,14 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			margin-inline: auto;
 			width: 100%;
 		}
-		/* The switch lives at the bottom corner on phones (see the script). */
+		/* On phones the switch lives top left, just under the menu bar, and
+		   comes and goes with it (see the script). */
 		.cp-lang:not(.cp-lang-float) {
 			display: none;
+		}
+		.cp-lang-float {
+			inset: calc(var(--cp-nav-h, 4.5rem) + 0.5rem) auto auto 0.75rem;
+			translate: 0 -1rem;
 		}
 	}
 
@@ -1634,14 +1643,15 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		// The floating copy shows whenever the switch at the top can't be seen.
 		const top = langLinks.find((l) => !l.hasAttribute("data-cp-lang-float"));
 		const float = langLinks.find((l) => l.hasAttribute("data-cp-lang-float"));
-		// On phones the top one is hidden, and the floating one shows near the
-		// top of the page and whenever you scroll back up.
+		// On phones the top one is hidden, and the floating one sits under the
+		// menu bar, showing near the top of the page and whenever you scroll
+		// back up (when the menu bar comes back too).
 		if (top && float) {
 			const phone = matchMedia("(max-width: 760px)");
 			let topGone = false;
 			let up = true;
 			let lastY = scrollY;
-			const show = () => float.classList.toggle("is-on", phone.matches ? up || scrollY < 120 : topGone);
+			const show = () => float.classList.toggle("is-on", phone.matches ? up || scrollY < 80 : topGone);
 			new IntersectionObserver(([e]) => ((topGone = !e.isIntersecting), show()), { rootMargin: "-100px 0px 0px 0px" }).observe(top);
 			addEventListener("scroll", () => {
 				const y = scrollY;
@@ -1649,6 +1659,13 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			}, { passive: true });
 			phone.addEventListener("change", show);
 			show();
+			// On phones it sits just under the menu bar: measure the bar.
+			const nav = document.querySelector<HTMLElement>("[data-nav-header]");
+			if (nav) {
+				const measure = () => float.style.setProperty("--cp-nav-h", `${nav.offsetHeight}px`);
+				new ResizeObserver(measure).observe(nav);
+				measure();
+			}
 		}
 	}
 
