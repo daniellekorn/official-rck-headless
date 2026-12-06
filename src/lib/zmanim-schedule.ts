@@ -316,6 +316,18 @@ function selichosWindowForYear(ref: CivilDate, refAbs: number, hebrewYear: numbe
  * Exclusive of Yom Kippur and Sukkos themselves (both Chag, no weekday Mincha
  * at all — see `isChag`).
  */
+/**
+ * Whether this civil day falls on one of Chanukah's eight Hebrew days
+ * (25 Kislev through the 8th day — 2 or 3 Tevet, depending on whether Kislev
+ * has 29 or 30 days). Counted from 25 Kislev's absolute day number so it needs
+ * no Hebcal event lookup.
+ */
+function isChanukah(c: CivilDate): boolean {
+	const hd = new HDate(anchor(c));
+	const first = new HDate(25, months.KISLEV, hd.getFullYear()).abs();
+	return hd.abs() >= first && hd.abs() <= first + 7;
+}
+
 function isBetweenYomKippurAndSukkos(day: CivilDate, windows: SelichosWindow[]): boolean {
 	return windows.some((w) => civilTime(day) > civilTime(w.yomKippur) && civilTime(day) < civilTime(w.sukkos1));
 }
@@ -543,7 +555,11 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 	rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(shkiyaMaariv) });
 	// #083: when the first Maariv is more than 15 minutes before 6:00 (i.e. earlier
 	// than 5:45 — exactly 5:45 does not qualify), a 6:00 pm Maariv runs as well.
-	if (shkiyaMaariv < FIXED_EARLY_MAARIV - FIXED_EARLY_MAARIV_GAP) rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(FIXED_EARLY_MAARIV) });
+	// Not during Chanukah (Yosef, Dec 2026). A Maariv after shkiya belongs to the
+	// *next* Hebrew day, so the night of Chanukah is the evening of the civil day
+	// before it: a week with any such night in Sun–Thu drops the 6:00 pm Maariv.
+	const skipEarlyMaariv = minchaMaarivDays.some((i) => isChanukah(addDays(sunday, i + 1)));
+	if (shkiyaMaariv < FIXED_EARLY_MAARIV - FIXED_EARLY_MAARIV_GAP && !skipEarlyMaariv) rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(FIXED_EARLY_MAARIV) });
 	if (shkiyaMaariv < FIXED_MAARIV) rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(FIXED_MAARIV) });
 
 	const weekOf = new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "long", day: "numeric" }).format(anchor(sunday));

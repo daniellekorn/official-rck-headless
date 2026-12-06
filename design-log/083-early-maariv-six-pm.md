@@ -48,3 +48,18 @@ A card with three times (a Maariv or Mincha with three rows) uses 132 px on the 
 flier (was 120). 134 is the most that fits all 64 weeks tested; 136 overflows the
 footer on 44 of them, so 132 leaves a small margin. Fast-day (compact) weeks are
 unchanged.
+
+## Addendum — no 6:00 pm Maariv during Chanukah (2026-12-06)
+
+Yosef: during Chanukah there is no 6:00 pm Maariv. `getComputedWeekdaySchedule()`
+now skips the fixed 6:00 pm row when any Sun–Thu night of the week is a night of
+Chanukah (`isChanukah()`, 25 Kislev through the 8th day). A Maariv after shkiya
+belongs to the *next* Hebrew day, so the check looks at the civil day after each
+Sun–Thu day. The first Maariv and the 8:00 pm one are unchanged. `/daven` and
+both fliers read the same rows, so they drop it together.
+
+Weeks affected: 2026-12-06 (Maariv 4:54 / 8:00), 2027-12-26. A week that only
+partly overlaps Chanukah (it happens in some years, e.g. when the first candle
+is lit midweek) drops the 6:00 pm Maariv for the whole week, because one posted
+time covers Sun–Thu — the same way the fixed 6:00 pm Mincha handles the days
+between Yom Kippur and Sukkos.
