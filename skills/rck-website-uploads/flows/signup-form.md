@@ -70,7 +70,7 @@ The steps:
 8. **Who gets the sign-ups by email.** Every sign-up emails the new sign-up, everyone so far with totals, and the full list as a spreadsheet. **RCKollel@gmail.com always gets them** (the site adds it — never ask about it or write it in). *"Besides RCKollel@gmail.com, should anyone else get the sign-ups?"* (**No, just RCKollel** · **Also someone else**). Offer an organizer's email from the flyer or Google Form as an option. A phone number isn't an email address; with nothing to offer, they type it with the typed answer. Extra addresses only, comma-separated, in `notifyEmails`.
 9. **When sign-ups close.** Not asked — in the read-back: *"Closes: end of Tuesday 1 December (the event day)"*. A flyer that says "register by …" → that day instead. Event day = leave `closesAt` empty (it follows the flyer's take-down day). Another day → `closesAt` at the end of that day, Israel time.
 
-10. **A Hebrew version.** *"Should the form also have a Hebrew version?"* (**Yes, English and Hebrew** · **No, English only**). Guess yes unless the flyer and the event are English-only. Yes → everything in Hebrew too, the message after sending included. No → no Hebrew anywhere in the form.
+10. **A Hebrew version.** *"Should the form also have a Hebrew version?"* (**Yes, English and Hebrew** · **No, English only**). Guess yes unless the flyer and the event are English-only. The language the helper writes to you in changes nothing: a helper working in Hebrew gets the same form, the same guesses and the same rules as one working in English. Yes → everything in Hebrew too, the message after sending included. No → no Hebrew anywhere in the form.
 
 ### Answer types
 

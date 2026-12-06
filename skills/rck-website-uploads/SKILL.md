@@ -5,7 +5,7 @@ description: "Guided, bilingual (Hebrew/English) workflow for putting content on
 
 # RCK website uploads
 
-**Version:** 2026-12-03j
+**Version:** 2026-12-06a
 
 Report that version if asked — installed copies drift.
 
@@ -81,7 +81,7 @@ Export only the pages they ticked (pass them to `export-design`). For a Torah sh
 
 ## Language
 
-Reply in the language they wrote in and stay in it — questions, progress notes, results. If you can't tell (a bare link, an attachment), start in English and switch on their first Hebrew reply.
+Reply in the language they wrote in and stay in it — questions, progress notes, results. If you can't tell (a bare link, an attachment), start in English and switch on their first Hebrew reply. Only the conversation changes language: the questions, their order, the defaults and what goes on the site are the same in Hebrew as in English.
 
 In Hebrew, address them in the **plural** (תשלחו, תכתבו).
 
