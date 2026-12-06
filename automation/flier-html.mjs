@@ -53,6 +53,9 @@ function daySpecCaption(daySpec, { first, compact }) {
  *   room has to come from trimming this whitespace, not the time text itself.
  */
 
+// Set per render: a week with Chanukah has no downstairs minyan (#097).
+let UPSTAIRS_ALL_WEEK = false;
+
 function defaultBody(rows, compact = false, service = "") {
   const groups = groupByDaySpec(rows);
   const total = rows.length;
@@ -74,7 +77,7 @@ function defaultBody(rows, compact = false, service = "") {
         .map((t, ti) => {
           const big = `<div style="font-family:'Oswald',sans-serif;font-size:${size}px;line-height:1.06;font-weight:500;color:#1a1a1a">${t}</div>`;
           // The second Mincha is downstairs when it starts before 6:00 pm.
-          const isDown = (service === "Mincha" && g.times.length === 2 && ti === 1 && t < "18:00") || (service === "Maariv" && ti === 0 && t < "18:00");
+          const isDown = !UPSTAIRS_ALL_WEEK && ((service === "Mincha" && g.times.length === 2 && ti === 1 && t < "18:00") || (service === "Maariv" && ti === 0 && t < "18:00"));
           if (!isDown) return big;
           // Words instead of the icon: "DOWN / STAIRS" on two lines, cap height about the icon's old height.
           return `<div style="display:flex;align-items:center;gap:18px">${big}<div style="${DAYSPEC_CAP};font-size:${Math.round(size * 0.255)}px;line-height:1.05;letter-spacing:.08em;text-wrap:nowrap">Down<br>Stairs</div></div>`;
@@ -302,6 +305,7 @@ export function buildFlierHtml({
   weekOf,
   rows,
   taanis = [],
+  chanukah = false,
   photoUrl,
   logoUrl,
   qrUrl,
@@ -316,6 +320,7 @@ export function buildFlierHtml({
   // Mincha/Maariv (their own content doesn't need the extra room) rather
   // than the Taanis column.
   const hasSelichosAndTaanis = hasTaanis && selichosRows.length > 0;
+  UPSTAIRS_ALL_WEEK = chanukah;
   DAYSPEC_CAP = selichosRows.length === 0 && !hasTaanis ? DAYSPEC_CAP_ROOMY : DAYSPEC_CAP_BUSY;
   const cards = SERVICES.map((s) => {
     const mine = rows.filter((r) => r.service === s);

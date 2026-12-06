@@ -19,7 +19,7 @@ const TZ = "Asia/Jerusalem";
 
 // ── Rules (minutes since local midnight). Confirmed with the rav; see #040. ──
 const SHACHARIS = [7 * 60, 8 * 60 + 15]; // 7:00 & 8:15, never change
-const SHACHARIS_ROSH_CHODESH = [7 * 60, 8 * 60 + 5]; // 7:00 & 8:05
+const SHACHARIS_ROSH_CHODESH = [7 * 60, 8 * 60 + 5]; // 7:00 & 8:05 — two-day Rosh Chodesh only, and not in a break (#097)
 const EARLY_MINCHA_FLOOR = 12 * 60 + 50; // mincha gedolah (later of 6.5 hrs / chatzos+30, #079), but never before 12:50
 const FIXED_MINCHA = 18 * 60; // the 6:00 pm minyan...
 const FIXED_MINCHA_CUTOFF = 18 * 60 + 10; // ...runs only while late mincha is after 6:10
@@ -129,6 +129,8 @@ export interface ComputedWeekdaySchedule {
 	rows: ComputedDaveningRow[];
 	/** Fasts whose start or end falls in this Sun–Sat week; usually empty. */
 	taanis: ComputedTaanisRow[];
+	/** True when a Sun–Thu day or night of this week is Chanukah: the late Mincha and early Maariv are then upstairs, not downstairs (#097). Read by the fliers. */
+	chanukah: boolean;
 }
 
 /** Civil calendar date in Asia/Jerusalem (month is 1–12). */
@@ -227,6 +229,27 @@ function isRoshChodesh(c: CivilDate): boolean {
 	const h = new HDate(anchor(c));
 	// Day 30 of a month, or day 1 of any month except Tishrei (Rosh Hashana).
 	return h.getDate() === 30 || (h.getDate() === 1 && h.getMonth() !== months.TISHREI);
+}
+
+/**
+ * Rosh Chodesh of two days: the 30th of the month that has one, and the 1st
+ * that follows it. A one-day Rosh Chodesh (the 1st after a 29-day month) is
+ * not. Rosh Chodesh Tishrei is Rosh Hashana, excluded as in isRoshChodesh.
+ */
+function isTwoDayRoshChodesh(c: CivilDate): boolean {
+	const h = new HDate(anchor(c));
+	if (h.getDate() === 30) return true;
+	return h.getDate() === 1 && h.getMonth() !== months.TISHREI && new HDate(anchor(addDays(c, -1))).getDate() === 30;
+}
+
+/**
+ * The kollel's breaks, when the Rosh Chodesh Shacharis stays 8:15 (#097):
+ * Chanukah, and the summer from after Tisha B'Av until Rosh Chodesh Elul
+ * (Av 10–29; Av 30 is already Rosh Chodesh Elul, back in session).
+ */
+function isKollelBreak(c: CivilDate): boolean {
+	const h = new HDate(anchor(c));
+	return isChanukah(c) || (h.getMonth() === months.AV && h.getDate() >= 10 && h.getDate() <= 29);
 }
 
 /**
@@ -496,7 +519,7 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 	// excluded by isRoshChodesh's month check).
 	const roshChodeshDays = shacharisDays
 		.map((i) => addDays(sunday, i))
-		.filter(isRoshChodesh)
+		.filter((c) => isRoshChodesh(c) && isTwoDayRoshChodesh(c) && !isKollelBreak(c))
 		.map((c) => DAY_NAMES[dayOfWeek(c)]);
 	if (roshChodeshDays.length > 0) {
 		const spec = `Rosh Chodesh (${roshChodeshDays.join(" & ")})`;
@@ -559,6 +582,8 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 	// *next* Hebrew day, so the night of Chanukah is the evening of the civil day
 	// before it: a week with any such night in Sun–Thu drops the 6:00 pm Maariv.
 	const skipEarlyMaariv = minchaMaarivDays.some((i) => isChanukah(addDays(sunday, i + 1)));
+	// The late Mincha and early Maariv are upstairs all week when a day or night of Chanukah falls in it (#097).
+	const chanukah = minchaMaarivDays.some((i) => isChanukah(addDays(sunday, i)) || isChanukah(addDays(sunday, i + 1)));
 	if (shkiyaMaariv < FIXED_EARLY_MAARIV - FIXED_EARLY_MAARIV_GAP && !skipEarlyMaariv) rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(FIXED_EARLY_MAARIV) });
 	if (shkiyaMaariv < FIXED_MAARIV) rows.push({ service: "Maariv", daySpec: minchaMaarivDaySpec, time: fmtTime(FIXED_MAARIV) });
 
@@ -566,7 +591,7 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 	const pad = (n: number) => String(n).padStart(2, "0");
 	const weekStartISO = `${sunday.y}-${pad(sunday.m)}-${pad(sunday.d)}`;
 
-	return { weekOf, weekStartISO, rows, taanis: getComputedTaanisRows(sunday) };
+	return { weekOf, weekStartISO, rows, taanis: getComputedTaanisRows(sunday), chanukah };
 }
 
 // ─────────────────────────── Shabbos ───────────────────────────

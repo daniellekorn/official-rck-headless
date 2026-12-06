@@ -35,7 +35,7 @@ by Motzei Shabbos the new week is up.
 | Minyan | Rule |
 | --- | --- |
 | Shacharis (Sun–Fri) | 7:00 & 8:15, never change |
-| Shacharis on Rosh Chodesh | 7:00 & 8:05, extra line naming the day(s) |
+| Shacharis on Rosh Chodesh | 7:00 & 8:05, extra line naming the day(s) — two-day Rosh Chodesh only, not in a break ([#097](097-rosh-chodesh-two-day-and-chanukah.md)) |
 | Early Mincha (Sun–Thu) | latest mincha gedolah of the week, **never before 12:50** |
 | 6:00 pm Mincha (Sun–Thu) | listed only while late mincha is after 6:10 pm |
 | Late Mincha (Sun–Thu) | earliest shkiya of the week − 10 min |

@@ -322,7 +322,7 @@ communal fast days are all computed in code, not entered here** (see
 [design-log/068](design-log/068-computed-taanis-times.md)). The site
 calculates weekday Shacharis / Mincha / Maariv each week from Ra'anana zmanim
 using the rav's rules (mincha gedolah with a 12:50 floor, shkiya − 10, shkiya
-+ 18, the seasonal 6:00 pm and 8:00 pm minyanim, Rosh Chodesh 7:00 & 8:05),
++ 18, the seasonal 6:00 pm and 8:00 pm minyanim, Rosh Chodesh 7:00 & 8:05 on a two-day Rosh Chodesh outside Chanukah/summer break, [#097](design-log/097-rosh-chodesh-two-day-and-chanukah.md)),
 fixed for each Sun–Thu week the way the flyer is. The Shabbos block (hadlakas
 neiros, Mincha & Kabbalos Shabbos, the fixed morning times, Beis Medrash,
 Mincha, Maariv at tzeis) is likewise computed per week and rolls to the next

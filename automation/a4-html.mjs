@@ -66,7 +66,7 @@ function otherDays(rc) {
  * @param {string} o.onest400Url
  * @param {string} o.onest600Url
  */
-export function buildA4Html({ weekOf, rows, taanis = [], photoUrl, logoUrl, qrUrl, oswald500Url, onest400Url, onest600Url }) {
+export function buildA4Html({ weekOf, rows, taanis = [], chanukah = false, photoUrl, logoUrl, qrUrl, oswald500Url, onest400Url, onest600Url }) {
   const selichos = rows.filter((r) => r.service === "Selichos");
   // A plain week (no Selichos, no fast) has room to spare, so cards stretch to
   // fill the page and times go big. Busy weeks use compact cards instead.
@@ -109,9 +109,9 @@ export function buildA4Html({ weekOf, rows, taanis = [], photoUrl, logoUrl, qrUr
     }
     return `<div style="margin-top:8px">${row(times.map(cell))}</div>`;
   };
-  // Downstairs: the second Mincha, and the early Maariv, whenever they start before 6:00 pm.
+  // Downstairs: the second Mincha, and the early Maariv, whenever they start before 6:00 pm — except in a week with Chanukah (#097).
   const dsIndex = (name, times) =>
-    name === "Mincha" && times.length === 2 && times[1] < "18:00" ? 1 : name === "Maariv" && times.length >= 1 && times[0] < "18:00" ? 0 : -1;
+    chanukah ? -1 : name === "Mincha" && times.length === 2 && times[1] < "18:00" ? 1 : name === "Maariv" && times.length >= 1 && times[0] < "18:00" ? 0 : -1;
   const timesFor = (times, name) => {
     const i = dsIndex(name, times);
     return i >= 0 ? timesDS(times, sizeFor(), i) : timesFor0(times);

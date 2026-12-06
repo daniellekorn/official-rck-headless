@@ -63,8 +63,9 @@ checked out. It must never publish the flier as a site page.
 
 ## The rules the times follow
 
-Shacharis is fixed clock time — 07:00 and 08:15, 07:00 and 08:05 on Rosh
-Chodesh. Mincha and Maariv are computed once for the whole week, so a single
+Shacharis is fixed clock time — 07:00 and 08:15, and 07:00 and 08:05 on a
+two-day Rosh Chodesh (a one-day one, or any Rosh Chodesh during Chanukah or the
+summer break, stays 08:15 — design-log #097). Mincha and Maariv are computed once for the whole week, so a single
 posted time is valid every day:
 
 - Early Mincha — the latest Mincha Gedola across Sun–Thu, never before 12:50
@@ -77,7 +78,7 @@ posted time is valid every day:
 
 **Downstairs:** a Mincha or Maariv that starts before 18:00 is held downstairs,
 so the fliers mark it (design-log #077). That is the second Mincha when there
-are two, and the early Maariv.
+are two, and the early Maariv. Not in a week with Chanukah (#097).
 
 A missing 18:00 or 20:00 row is correct, not a bug: the rules drop those
 minyanim in some weeks. Selichos runs 20 minutes before each Shacharis, and 40
