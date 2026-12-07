@@ -7,18 +7,31 @@
  *
  * The words alternate English and Hebrew (#094): `bannerText` links to
  * /campaign, its Hebrew (built in, or `bannerTextHe`) to /campaign/he.
+ *
+ * Until the dinner day (`dinnerDay`, Israel time) it invites to the gala
+ * dinner instead, linking to the dinner section; from that day it's back to
+ * `bannerText`. `?day=YYYY-MM-DD` previews a day on the dev server.
  */
 import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 import { campaignIn } from "../lib/campaign-he";
+import { israelDateStr } from "../lib/flyers";
 
 const page = await getCampaignPage();
 const text = page.bannerText.trim();
 const on = campaignVisibleFor(page, Astro.locals) && page.bannerOnHome !== false && text.length > 0;
 const textHe = campaignIn(page, "he").bannerText.trim();
-const items = [
-	{ text, href: "/campaign", lang: "en", dir: "ltr" },
-	...(textHe ? [{ text: textHe, href: "/campaign/he", lang: "he", dir: "rtl" }] : []),
-];
+const previewDay = import.meta.env.DEV ? Astro.url.searchParams.get("day") : null;
+const today = previewDay && /^\d{4}-\d{2}-\d{2}$/.test(previewDay) ? previewDay : israelDateStr(new Date());
+const dinnerAhead = Boolean(page.dinnerDay) && today < page.dinnerDay;
+const items = dinnerAhead
+	? [
+			{ text: "Join our campaign · Attend the gala dinner!", href: "/campaign#dinner", lang: "en", dir: "ltr" },
+			{ text: "הצטרפו לקמפיין · בואו לדינר החגיגי!", href: "/campaign/he#dinner", lang: "he", dir: "rtl" },
+		]
+	: [
+			{ text, href: "/campaign", lang: "en", dir: "ltr" },
+			...(textHe ? [{ text: textHe, href: "/campaign/he", lang: "he", dir: "rtl" }] : []),
+		];
 // Enough copies to cover a wide screen, alternating languages; the track
 // holds two identical halves and slides by exactly one half, so the loop has
 // no seam.

@@ -154,3 +154,7 @@ Yosef: the top "Attend dinner" button should open the dinner sign-up form direct
 
 Yosef worried that the "December 27–29" chip at the top, right above "Attend dinner", reads as the dinner's dates. Now the chip above the logo reads "Campaign · December 27–29" ("הקמפיין · 27–29 בדצמבר"; the label is in code, the dates still from `campaignDates`), and until the dinner evening the top dinner button carries the dinner's date, worked out from `dinnerDay`: "Attend dinner · Dec 20" / "בואו לדינר · 20.12". From the evening it's plain "Attend dinner" again. The Give section's date line is unchanged.
 
+## Addendum — the home strip invites to the dinner until the dinner day (2026-12-07)
+
+Yosef: the home page's moving strip should say "Attend the gala dinner!" in place of "Donate now!" now, and switch back to donating on the day of the dinner. `CampaignBanner.astro` now runs "Join our campaign · Attend the gala dinner!" / "הצטרפו לקמפיין · בואו לדינר החגיגי!" (in code, linking to `/campaign#dinner` and `/campaign/he#dinner`) while today (Israel time) is before `dinnerDay`; from that day it's `bannerText` again. `?day=YYYY-MM-DD` previews a day on the dev server.
+
