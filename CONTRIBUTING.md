@@ -579,7 +579,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | Field | Type | Notes |
 |---|---|---|
 | `isLive` | Boolean | **The switch.** On, or no row (the default since the campaign went public on 2026-12-03): `/campaign` and `/campaign/he` work, the green "Campaign" link shows beside Donate in the menu and the strip on the home page. Unticked in a row: `/campaign` goes to /donate and the link and strip are gone (someone holding the site's private preview link still sees it). |
-| `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "December 27–29"; empty = no chip), and the paragraph under the title. |
+| `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "December 27–29"; empty = no chip; above the logo the page puts "Campaign ·" / "הקמפיין ·" before it, so type the dates alone), and the paragraph under the title. |
 | `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
 | `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
 | `videoId` | Text | YouTube id of the campaign video (the part after `v=`), shown beside the title at the top. |

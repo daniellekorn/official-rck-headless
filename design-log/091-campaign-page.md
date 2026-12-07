@@ -149,3 +149,8 @@ Yosef: the top "Attend dinner" button should open the dinner sign-up form direct
 - from 17:00 on `dinnerDay`: Become an ambassador (gold) · Attend dinner (→ #dinner) · Donate;
 - from four days before `campaignStart` (December 23 this year): Donate (gold) · Become an ambassador · Attend dinner (→ #dinner).
 17:00 was chosen as "the evening" (reception is 19:15). `?day=YYYY-MM-DD&time=HH:MM` previews a moment on the dev server only. The dinner section's own "Register for the dinner" button is unchanged.
+
+## Addendum — the chip says "Campaign"; the dinner button says its date (2026-12-07)
+
+Yosef worried that the "December 27–29" chip at the top, right above "Attend dinner", reads as the dinner's dates. Now the chip above the logo reads "Campaign · December 27–29" ("הקמפיין · 27–29 בדצמבר"; the label is in code, the dates still from `campaignDates`), and until the dinner evening the top dinner button carries the dinner's date, worked out from `dinnerDay`: "Attend dinner · Dec 20" / "בואו לדינר · 20.12". From the evening it's plain "Attend dinner" again. The Give section's date line is unchanged.
+

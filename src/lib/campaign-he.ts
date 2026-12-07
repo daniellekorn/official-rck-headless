@@ -64,6 +64,8 @@ export const CAMPAIGN_UI = {
 		togetherLabel: "Learning, growing and building together",
 		btnDonate: "Donate",
 		btnDinner: "Attend dinner",
+		/** Before the chip's dates, so they read as the campaign's, not the dinner's. */
+		datesLabel: "Campaign",
 		btnAmbassador: "Become an ambassador",
 		playVideo: "Play the campaign video",
 		play: "Play",
@@ -104,6 +106,7 @@ export const CAMPAIGN_UI = {
 		togetherLabel: "לומדים, צומחים ובונים יחדיו",
 		btnDonate: "לתרומה",
 		btnDinner: "בואו לדינר",
+		datesLabel: "הקמפיין",
 		btnAmbassador: "הצטרפו כשגרירים",
 		playVideo: "הפעלת סרטון הקמפיין",
 		play: "הפעלת",

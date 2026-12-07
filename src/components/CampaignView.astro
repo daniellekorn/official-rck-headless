@@ -85,9 +85,17 @@ const dinnerEvening = Boolean(page.dinnerDay) && now >= `${page.dinnerDay} 17:00
 const donateLeads = Boolean(page.campaignStart) && today >= daysBefore(page.campaignStart, 4);
 type TopBtn = { href: string; label: string; external?: boolean };
 const donateBtn: TopBtn = { href: "#give", label: t.btnDonate };
+// Until the evening it carries the dinner's date ("Dec 20" / "20.12"), so the
+// campaign dates in the chip above aren't taken for the dinner's.
+const [, dinnerMonth, dinnerDate] = (page.dinnerDay ?? "").split("-").map(Number);
+const dinnerShort = dinnerMonth && dinnerDate
+	? he
+		? `${dinnerDate}.${dinnerMonth}`
+		: `${new Date(Date.UTC(2000, dinnerMonth - 1, dinnerDate)).toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${dinnerDate}`
+	: "";
 const dinnerBtn: TopBtn = dinnerEvening
 	? { href: "#dinner", label: t.btnDinner }
-	: { href: page.dinnerSignupUrl || "#dinner", label: t.btnDinner, external: Boolean(page.dinnerSignupUrl) };
+	: { href: page.dinnerSignupUrl || "#dinner", label: dinnerShort ? `${t.btnDinner} · ${dinnerShort}` : t.btnDinner, external: Boolean(page.dinnerSignupUrl) };
 const ambassadorBtn: TopBtn = { href: "#ambassador", label: t.btnAmbassador };
 const topButtons = donateLeads
 	? [donateBtn, ambassadorBtn, dinnerBtn]
@@ -109,7 +117,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					{t.switchTo.label}
 				</a>
 				<div class="cpi-copy">
-					{page.campaignDates && <p class="cpi-dates" data-reveal="up">{page.campaignDates}</p>}
+					{page.campaignDates && <p class="cpi-dates" data-reveal="up">{t.datesLabel} · {page.campaignDates}</p>}
 					<h1 class="cpi-title" data-reveal="up">
 						<span class="cpi-logo" data-cp-shimmer style={`--cp-logo: url("${t.logo.src}")`}>
 							<img src={t.logo.src} alt={t.logo.alt} width={t.logo.width} height={t.logo.height} fetchpriority="high" />
