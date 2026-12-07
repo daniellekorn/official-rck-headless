@@ -587,7 +587,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `dinnerTitle` / `dinnerDate` / `dinnerVenue` / `dinnerAddress` | Text | The dinner section. The venue links to Google Maps. |
 | `dinnerReception` / `dinnerSeated` / `dinnerFeature` / `dinnerText` | Text | `19:15`, `20:00`, "Featuring singer …", and the paragraph. |
 | `dinnerFlyer` / `dinnerFlyerHebrew` | Text | The invitation, both sides (it flips like other flyers). |
-| `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until the dinner, **Attend dinner** is first and gold; after it, **Become an ambassador**; from the first campaign day, **Donate**. The dinner button disappears after the dinner. |
+| `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until 17:00 on the dinner day, **Attend dinner** is first and gold and opens the dinner sign-up form (`dinnerSignupUrl`); from then on it stays but only scrolls down to the dinner section, and **Become an ambassador** is gold; from four days before the first campaign day, **Donate** is gold. |
 | `dinnerSignupUrl` | Text | Where "Register for the dinner" goes (this year: the Google Form already sent out). Opens in a new tab. |
 | `dinnerPhotos` | Array of text | The "Last year's dinner" photo loop. |
 | `ambassadorTitle` / `ambassadorText` / `ambassadorNote` | Text | "Become an ambassador", the paragraph, and the "No experience?" line. |

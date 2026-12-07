@@ -93,7 +93,7 @@ Yosef: "There are too many sections - can we cut them down." What changed:
 - **Contact line** under "Double your impact": Rabbi Dovid Horwitz, phone and email (`contactName`, `contactPhone`, `contactEmail`). The bank line reads "Prefer to give offline by bank transfer?".
 - **Tag lines** ("Learning / Growing / Building Together"): bold white with "Together" in the banner's gold, a soft dark shadow, no box (a boxed version was tried and dropped). One line with gold dots when the column has room, otherwise stacked.
 - **Intro:** "Since 1998, we've been growing together. Come to the dinner, join the team of ambassadors, or give, and be part of what we build next."
-- **Top buttons follow the calendar** (Israel time, `dinnerDay` / `campaignStart`): until the dinner, "Attend dinner" (gold) · Become an ambassador · Donate; after it, Become an ambassador (gold) · Donate; from December 27, Donate (gold) · Become an ambassador. All on one line when there's room, otherwise all stacked at one width, never two and one. `?day=YYYY-MM-DD` previews a day on the dev server only.
+- **Top buttons follow the calendar** (superseded: see the addendum "Top buttons: dinner form, then stays") (Israel time, `dinnerDay` / `campaignStart`): until the dinner, "Attend dinner" (gold) · Become an ambassador · Donate; after it, Become an ambassador (gold) · Donate; from December 27, Donate (gold) · Become an ambassador. All on one line when there's room, otherwise all stacked at one width, never two and one. `?day=YYYY-MM-DD` previews a day on the dev server only.
 
 - **The logo shimmers.** A slow, faint band of light (1.8s) sweeps across the Torah Together logo right away when it comes into view or the page scrolls past it (at most every 4 seconds), and whenever the mouse moves over it. It's cut to the logo's own shape (a CSS mask of the same image), so the light never spills onto the green. Off for visitors who turn motion down.
 
@@ -142,3 +142,10 @@ Yosef: on a phone nothing pointed to the campaign until you opened the ☰ menu.
 
 Yosef: "publish campaign page with all its details now for public". `isLive` now defaults to on (no CMS row exists, so the default rules), and the release made /campaign and /campaign/he public, with the menu link, the home strip (which takes the Summer Kollel strip's place on the home page) and both pages in the sitemap. Donating stays closed (`donationsOpen` off, "Coming Soon!") until the CauseMatch link comes and Yosef says. To take the page down without code: add a `CampaignPage` row with `isLive` unticked.
 
+## Addendum — Top buttons: dinner form, then stays (2026-12-07)
+
+Yosef: the top "Attend dinner" button should open the dinner sign-up form directly, not scroll to the dinner section; from the evening of the dinner it should only scroll down to the dinner section, and stay rather than disappear; the gold button then becomes "Become an ambassador", and four days before the campaign begins, "Donate". Now (Israel time):
+- until 17:00 on `dinnerDay`: Attend dinner (gold, opens `dinnerSignupUrl` in a new tab) · Become an ambassador · Donate;
+- from 17:00 on `dinnerDay`: Become an ambassador (gold) · Attend dinner (→ #dinner) · Donate;
+- from four days before `campaignStart` (December 23 this year): Donate (gold) · Become an ambassador · Attend dinner (→ #dinner).
+17:00 was chosen as "the evening" (reception is 19:15). `?day=YYYY-MM-DD&time=HH:MM` previews a moment on the dev server only. The dinner section's own "Register for the dinner" button is unchanged.

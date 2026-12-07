@@ -38,9 +38,9 @@ export interface CampaignPage {
 
 	dinnerTitle?: string;
 	dinnerDate?: string;
-	/** The dinner's day as YYYY-MM-DD: until it, "Attend dinner" leads the top buttons. */
+	/** The dinner's day as YYYY-MM-DD: until 17:00 that day, "Attend dinner" leads the top buttons and opens the sign-up form. */
 	dinnerDay?: string;
-	/** The first campaign day as YYYY-MM-DD: from it, "Donate" leads; between the two, "Become an ambassador". */
+	/** The first campaign day as YYYY-MM-DD: from four days before it, "Donate" leads; between the two, "Become an ambassador". */
 	campaignStart?: string;
 	dinnerVenue?: string;
 	dinnerAddress?: string;

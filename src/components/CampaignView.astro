@@ -59,21 +59,40 @@ const receipts = [
 	{ id: "usd", sym: "$", href: donateBase, ...t.receipts.usd },
 	...(page.donateUrlUK ? [{ id: "gbp", sym: "£", href: page.donateUrlUK, ...t.receipts.gbp }] : []),
 ];
-// The top buttons follow the calendar (Israel time): until the dinner,
-// "Attend dinner" leads; after it, "Become an ambassador"; from the first
-// campaign day, "Donate". The leader is gold and first; the dinner button
-// goes once the dinner is over. `?day=YYYY-MM-DD` previews a day on the dev server.
+// The top buttons follow the calendar (Israel time). Until the evening of
+// the dinner (17:00 on `dinnerDay`), "Attend dinner" leads and opens the
+// dinner's sign-up form. From then on it only scrolls to the dinner section,
+// and "Become an ambassador" leads; from four days before `campaignStart`,
+// "Donate" leads. The leader is gold and first. `?day=YYYY-MM-DD` (and
+// optionally `&time=HH:MM`) previews a moment on the dev server.
 const previewDay = import.meta.env.DEV ? Astro.url.searchParams.get("day") : null;
-const today = previewDay && /^\d{4}-\d{2}-\d{2}$/.test(previewDay) ? previewDay : israelDateStr(new Date());
-const dinnerOver = Boolean(page.dinnerDay) && today > page.dinnerDay;
-const campaignOn = Boolean(page.campaignStart) && today >= page.campaignStart;
-const donateBtn = { href: "#give", label: t.btnDonate };
-const dinnerBtn = { href: "#dinner", label: t.btnDinner };
-const ambassadorBtn = { href: "#ambassador", label: t.btnAmbassador };
-const topButtons = campaignOn
-	? [donateBtn, ambassadorBtn]
-	: dinnerOver
-		? [ambassadorBtn, donateBtn]
+const previewTime = import.meta.env.DEV ? Astro.url.searchParams.get("time") : null;
+const nowDate = new Date();
+const today = previewDay && /^\d{4}-\d{2}-\d{2}$/.test(previewDay) ? previewDay : israelDateStr(nowDate);
+const nowTime =
+	previewDay && previewTime && /^\d{2}:\d{2}$/.test(previewTime)
+		? previewTime
+		: previewDay
+			? "12:00"
+			: new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(nowDate);
+const now = `${today} ${nowTime}`;
+const daysBefore = (day: string, n: number) => {
+	const d = new Date(`${day}T12:00:00Z`);
+	d.setUTCDate(d.getUTCDate() - n);
+	return d.toISOString().slice(0, 10);
+};
+const dinnerEvening = Boolean(page.dinnerDay) && now >= `${page.dinnerDay} 17:00`;
+const donateLeads = Boolean(page.campaignStart) && today >= daysBefore(page.campaignStart, 4);
+type TopBtn = { href: string; label: string; external?: boolean };
+const donateBtn: TopBtn = { href: "#give", label: t.btnDonate };
+const dinnerBtn: TopBtn = dinnerEvening
+	? { href: "#dinner", label: t.btnDinner }
+	: { href: page.dinnerSignupUrl || "#dinner", label: t.btnDinner, external: Boolean(page.dinnerSignupUrl) };
+const ambassadorBtn: TopBtn = { href: "#ambassador", label: t.btnAmbassador };
+const topButtons = donateLeads
+	? [donateBtn, ambassadorBtn, dinnerBtn]
+	: dinnerEvening
+		? [ambassadorBtn, dinnerBtn, donateBtn]
 		: [dinnerBtn, ambassadorBtn, donateBtn];
 const phoneDigits = page.contactPhone.replace(/\D/g, "");
 ---
@@ -106,7 +125,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					<p class="cpi-intro" data-reveal="up" data-reveal-delay="320">{page.heroIntro}</p>
 					<div class="cp-actions cpi-actions" data-reveal="up" data-reveal-delay="400">
 						{topButtons.map((b, i) => (
-							<a href={b.href} class={`cp-btn ${i === 0 ? "cp-btn--gold" : "cp-btn--ghost"}`}>{b.label}</a>
+							<a href={b.href} class={`cp-btn ${i === 0 ? "cp-btn--gold" : "cp-btn--ghost"}`} {...(b.external ? { target: "_blank", rel: "noopener" } : {})}>{b.label}</a>
 						))}
 					</div>
 				</div>
