@@ -131,7 +131,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 						))}
 					</p>
 					<p class="cpi-intro" data-reveal="up" data-reveal-delay="320">{page.heroIntro}</p>
-					<div class="cp-actions cpi-actions" data-reveal="up" data-reveal-delay="400">
+					<div class="cp-actions cpi-actions">
 						{topButtons.map((b, i) => (
 							<a href={b.href} class={`cp-btn ${i === 0 ? "cp-btn--gold" : "cp-btn--ghost"}`} {...(b.external ? { target: "_blank", rel: "noopener" } : {})}>{b.label}</a>
 						))}
@@ -451,6 +451,20 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	@media (prefers-reduced-motion: no-preference) {
 		.cpd-signup[data-reveal] { transform: translate3d(0, 0.4rem, 0); }
 		.cpd-signup[data-reveal].is-revealed { transform: none; }
+	}
+	/* The top buttons fade up shortly after the page opens, wherever they sit:
+	   a scroll reveal would wait for them to be well inside the window, and
+	   on a laptop they often sit right at its bottom edge. */
+	@media (prefers-reduced-motion: no-preference) {
+		.cpi-actions {
+			animation: cpi-actions-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+		}
+	}
+	@keyframes cpi-actions-in {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 1rem, 0);
+		}
 	}
 	.cp-actions {
 		margin-top: 1.75rem;
