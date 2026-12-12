@@ -25,3 +25,5 @@
 
 # Second-round addendum records the dev-only campaign forms being removed.
 091 DEV_CAMPAIGN_FORMS
+# 098: SHEET_ID is a constant in scripts/google-sheet/signup-sheet.gs (Apps Script), which the checker does not scan.
+098 SHEET_ID

@@ -18,6 +18,7 @@ export interface SignupRow {
 	payment: string;
 	paymentRef: string;
 	language: string;
+	_id?: string;
 	_createdDate?: Date | string;
 }
 
@@ -108,7 +109,7 @@ export function answerColumns(form: SignupForm, rows: SignupRow[]) {
 	return { header, cells };
 }
 
-async function allSignups(formId: string): Promise<SignupRow[]> {
+export async function allSignups(formId: string): Promise<SignupRow[]> {
 	const { items: rows } = await items
 		.query(SIGNUPS_COLLECTION)
 		.eq("formId", formId)

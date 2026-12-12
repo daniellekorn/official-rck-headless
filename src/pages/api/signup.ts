@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { items } from "../../lib/wix-cms-admin";
 import { sendSignupEmail } from "../../lib/signup-email";
+import { sendToSheet } from "../../lib/signup-sheet";
 import { getFlyerById } from "../../lib/flyers";
 import {
 	SIGNUPS_COLLECTION,
@@ -71,18 +72,26 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		language: data.language === "he" ? "Hebrew" : "English",
 	};
 
+	let saved: { _id?: string; _createdDate?: Date | string } = {};
 	try {
-		await items.insert(SIGNUPS_COLLECTION, row);
+		saved = ((await items.insert(SIGNUPS_COLLECTION, row)) ?? {}) as typeof saved;
 	} catch (err) {
 		console.error("signup insert failed:", err);
 		return json(500, { ok: false, error: "We couldn't save your sign-up. Please try again." });
 	}
 
-	// Tell the organizer: this sign-up, plus everyone so far (and a CSV).
-	const email = await sendSignupEmail(form, row, {
-		apiKey: readEnv(locals, "RESEND_API_KEY"),
-		from: readEnv(locals, "SIGNUP_FROM_EMAIL") || readEnv(locals, "CONTACT_FROM_EMAIL"),
-		siteUrl: new URL(request.url).origin,
-	});
-	return json(200, { ok: true, amount, email });
+	// Tell the organizer: this sign-up, plus everyone so far (and a CSV); and
+	// add it to their Google Sheet if the form has one (#098). Both at once.
+	const [email, sheet] = await Promise.all([
+		sendSignupEmail(form, row, {
+			apiKey: readEnv(locals, "RESEND_API_KEY"),
+			from: readEnv(locals, "SIGNUP_FROM_EMAIL") || readEnv(locals, "CONTACT_FROM_EMAIL"),
+			siteUrl: new URL(request.url).origin,
+		}),
+		sendToSheet(form, { ...row, _id: saved._id, _createdDate: saved._createdDate }, {
+			secret: readEnv(locals, "SIGNUP_SHEET_SECRET"),
+			includeTests: import.meta.env.DEV,
+		}),
+	]);
+	return json(200, { ok: true, amount, email, sheet });
 };

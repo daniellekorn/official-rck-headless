@@ -72,6 +72,8 @@ export interface SignupForm {
 	contactNoteHebrew?: string;
 	/** Who gets an email for every sign-up: addresses separated by commas. */
 	notifyEmails?: string;
+	/** The organiser's Google Sheet: its Apps Script web app URL (#098). Server only. */
+	sheetUrl?: string;
 	/** Words for the button (and the panel's heading), instead of "Sign up". */
 	submitLabel?: string;
 	submitLabelHebrew?: string;
