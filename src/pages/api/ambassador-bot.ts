@@ -94,7 +94,8 @@ async function knowledge(): Promise<string> {
 const israelToday = () =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
 
-export const POST: APIRoute = async ({ request, locals, cookies, clientAddress }) => {
+export const POST: APIRoute = async (ctx) => {
+	const { request, locals, cookies } = ctx;
 	let body: { lang?: string; messages?: unknown };
 	try {
 		body = await request.json();
@@ -107,12 +108,18 @@ export const POST: APIRoute = async ({ request, locals, cookies, clientAddress }
 	const turns = cleanTurns(body.messages);
 	if (!turns) return text("Invalid request.", 400);
 
-	let who = "anon";
-	try {
-		who = clientAddress || who;
-	} catch {
-		/* not every runtime knows the address */
+	// Who is asking, for the brake. Wix's runtime has no clientAddress (reading it
+	// throws, and took this route down with a 500 on 14 Dec), so the headers come first.
+	const h = request.headers;
+	let who = (h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0] || "").trim();
+	if (!who) {
+		try {
+			who = ctx.clientAddress || "";
+		} catch {
+			/* not every runtime knows the address */
+		}
 	}
+	who ||= "anon";
 	if (tooMany(who)) return text(BUSY[lang], 429);
 
 	const apiKey = readEnv(locals, "ANTHROPIC_API_KEY");
