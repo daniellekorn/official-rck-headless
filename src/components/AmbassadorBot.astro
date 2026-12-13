@@ -1,0 +1,1268 @@
+---
+/**
+ * RCK Bot (design-log #099): a mini soda bottle with RCK on the label that
+ * lives in the corner of the ambassadors' guide. It watches the mouse, hops
+ * about, and opens a chat that asks /api/ambassador-bot. Every visit
+ * greets with a speech bubble, which can be minimized.
+ *
+ * The chat lives only in this browser tab (sessionStorage); nothing is kept
+ * on the server.
+ */
+interface Props {
+	lang: "en" | "he";
+}
+const { lang } = Astro.props;
+const he = lang === "he";
+const dir = he ? "rtl" : "ltr";
+
+const T = he
+	? {
+			name: "הבוט של RCK",
+			sub: "שאלו אותי כל דבר על הקמפיין או על RCK",
+			hi: "היי! אני הבוט של RCK.",
+			hiText: "אפשר לשאול אותי כל שאלה על הקמפיין, על השגרירים, על CauseMatch ועל RCK.",
+			hiAsk: "שאלו אותי",
+			close: "סגירה",
+			minimize: "מזעור",
+			open: "פתחו את הבוט של RCK",
+			placeholder: "כתבו שאלה…",
+			send: "שליחה",
+			welcome: "היי! במה אפשר לעזור? אפשר לבחור שאלה או לכתוב משלכם.",
+			chips: ["איך תורמים מחו״ל?", "מה לשלוח ביום הפתיחה?", "מתי ואיפה הדינר?", "מי מכפיל את התרומות?"],
+			person: "מעדיפים לדבר עם מישהו?",
+			personName: "הרב דוד הורוביץ",
+			restart: "שיחה חדשה",
+			error: "אופס, משהו השתבש. נסו שוב עוד רגע.",
+		}
+	: {
+			name: "RCK Bot",
+			sub: "Ask me anything about the campaign or RCK",
+			hi: "Hi! I'm your RCK Bot.",
+			hiText: "I'm here to answer any questions about the campaign, being an ambassador, CauseMatch or RCK.",
+			hiAsk: "Ask me something",
+			close: "Close",
+			minimize: "Minimize",
+			open: "Open RCK Bot",
+			placeholder: "Type a question…",
+			send: "Send",
+			welcome: "Hi! What can I help with? Pick a question or type your own.",
+			chips: ["How do people give from abroad?", "What do I send on launch day?", "When and where is the dinner?", "Who is matching the gifts?"],
+			person: "Prefer a person?",
+			personName: "Rabbi Dovid Horwitz",
+			restart: "New chat",
+			error: "Oops, something went wrong. Please try again in a moment.",
+		};
+
+/** The fine print on the label, bars nobody can read, and drops of condensation. */
+const fine = (y: number, seed: number, n: number, x0: number) =>
+	Array.from({ length: n }, (_, i) => ({ x: x0 + i * 8.6, y, w: 3.5 + ((seed * 7 + i * 13) % 6) }));
+const finePrint = [...fine(109, 1, 5, 14), ...fine(138.5, 2, 5, 14), ...fine(141.5, 5, 4, 18)];
+const drops = [
+	[17, 60, 1.1], [50, 66, 0.9], [40, 72, 0.7], [56, 84, 1.2], [13, 100, 0.8], [22, 162, 1.2], [46, 170, 0.9],
+	[33, 158, 0.7], [54, 178, 1.1], [16, 178, 0.8], [38, 184, 1], [28, 174, 0.6],
+].map(([x, y, r]) => ({ x, y, r }));
+---
+
+<div class="rbot" lang={lang} dir={dir} data-rbot data-lang={lang} data-error={T.error}>
+	{/* The greeting, on the first visit only. */}
+	<div class="rbot-hi" data-rbot-hi hidden>
+		<button type="button" class="rbot-hi-x" data-rbot-hi-close aria-label={T.minimize} title={T.minimize}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg></button>
+		<p class="rbot-hi-title">{T.hi}</p>
+		<p class="rbot-hi-text">{T.hiText}</p>
+		<button type="button" class="rbot-hi-ask" data-rbot-open>{T.hiAsk}</button>
+	</div>
+
+	{/* The chat. */}
+	<section class="rbot-panel" data-rbot-panel role="dialog" aria-label={T.name} hidden>
+		<header class="rbot-head">
+			<span class="rbot-head-icon" aria-hidden="true">
+				<svg viewBox="0 0 70 200" data-rbot-head-icon>
+					<use href="#rbot-bottle" />
+					{/* Its own eyes on top, so they can look their own way */}
+					<g class="rbot-eyes">
+						<ellipse cx="26" cy="80" rx="5.4" ry="6.4" fill="#fff" />
+						<ellipse cx="44" cy="80" rx="5.4" ry="6.4" fill="#fff" />
+						<g data-rbot-head-pupils>
+							<circle cx="26" cy="81" r="3" fill="#1b0d05" />
+							<circle cx="44" cy="81" r="3" fill="#1b0d05" />
+							<circle cx="27.2" cy="79.6" r="1" fill="#fff" />
+							<circle cx="45.2" cy="79.6" r="1" fill="#fff" />
+						</g>
+					</g>
+				</svg>
+			</span>
+			<span class="rbot-head-text">
+				<strong>{T.name}</strong>
+				<span>{T.sub}</span>
+			</span>
+			<button type="button" class="rbot-head-btn rbot-head-new" data-rbot-restart title={T.restart} aria-label={T.restart}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>
+			</button>
+			<button type="button" class="rbot-head-btn" data-rbot-min title={T.minimize} aria-label={T.minimize}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+			</button>
+		</header>
+		<div class="rbot-log" data-rbot-log aria-live="polite">
+			<div class="rbot-msg rbot-msg--bot"><p>{T.welcome}</p></div>
+			<div class="rbot-chips" data-rbot-chips>
+				{T.chips.map((c) => <button type="button" class="rbot-chip" data-rbot-chip>{c}</button>)}
+			</div>
+		</div>
+		<form class="rbot-form" data-rbot-form>
+			<textarea class="rbot-input" data-rbot-input rows="1" placeholder={T.placeholder} aria-label={T.placeholder} maxlength="1500"></textarea>
+			<button type="submit" class="rbot-send" data-rbot-send aria-label={T.send}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+			</button>
+		</form>
+		<p class="rbot-person">
+			{T.person}
+			<a href="https://wa.me/972545710582" target="_blank" rel="noopener">{T.personName}</a>
+			<span aria-hidden="true">·</span>
+			<a href="tel:+972545710582" dir="ltr">054-571-0582</a>
+		</p>
+	</section>
+
+	{/* The bottle itself: the button that opens the chat. */}
+	<button type="button" class="rbot-btn" data-rbot-btn aria-label={T.open} aria-expanded="false">
+		<span class="rbot-shadow" aria-hidden="true"></span>
+		<span class="rbot-lean" data-rbot-lean>
+			<span class="rbot-jump" data-rbot-jump>
+				<svg class="rbot-svg" viewBox="0 0 70 200" aria-hidden="true">
+					<defs>
+						<linearGradient id="rbot-cola" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="#2a0905" />
+							<stop offset="0.2" stop-color="#120304" />
+							<stop offset="0.75" stop-color="#0b0203" />
+							<stop offset="1" stop-color="#1c0504" />
+						</linearGradient>
+						<radialGradient id="rbot-glow" cx="0.5" cy="0.62" r="0.6">
+							<stop offset="0" stop-color="#7a1a0c" stop-opacity="0" />
+							<stop offset="0.8" stop-color="#8e2210" stop-opacity="0.12" />
+							<stop offset="1" stop-color="#7a1e0e" stop-opacity="0.35" />
+						</radialGradient>
+						<linearGradient id="rbot-gloss" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#fff" stop-opacity="0" />
+							<stop offset="0.5" stop-color="#fff" stop-opacity="0.55" />
+							<stop offset="1" stop-color="#fff" stop-opacity="0" />
+						</linearGradient>
+						<linearGradient id="rbot-round" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#6e1a0c" stop-opacity="0.6" />
+							<stop offset="0.12" stop-color="#000" stop-opacity="0.2" />
+							<stop offset="0.24" stop-color="#fff" stop-opacity="0.1" />
+							<stop offset="0.34" stop-color="#fff" stop-opacity="0" />
+							<stop offset="0.8" stop-color="#000" stop-opacity="0.1" />
+							<stop offset="0.93" stop-color="#6e1a0c" stop-opacity="0.4" />
+							<stop offset="1" stop-color="#000" stop-opacity="0.5" />
+						</linearGradient>
+						<linearGradient id="rbot-cap" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#d9dde2" />
+							<stop offset="0.35" stop-color="#ffffff" />
+							<stop offset="1" stop-color="#b9bfc6" />
+						</linearGradient>
+						<clipPath id="rbot-glass"><path d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" /></clipPath>
+					</defs>
+					<g id="rbot-bottle">
+						<path class="rbot-glassbody" d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" />
+						<g clip-path="url(#rbot-glass)">
+							<path class="rbot-cola" d="M-10 27Q10 25 35 27T80 27V200H-10Z" fill="url(#rbot-cola)" />
+							<rect x="0" y="27" width="70" height="173" fill="url(#rbot-glow)" />
+							<path class="rbot-foam" d="M-10 27Q10 25 35 27T80 27V29Q60 31 35 29T-10 29Z" />
+							<g class="rbot-bubbles">
+								<circle cx="18" cy="188" r="1.4" />
+								<circle cx="30" cy="190" r="1" />
+								<circle cx="42" cy="189" r="1.6" />
+								<circle cx="53" cy="191" r="1.1" />
+								<circle cx="24" cy="192" r="0.9" />
+								<circle cx="47" cy="192" r="1.2" />
+							</g>
+							{/* The label: RCK green and gold, with fine print nobody can read */}
+							<rect x="0" y="104" width="70" height="44" fill="#30683b" />
+							<rect x="0" y="104" width="70" height="1.8" fill="#ecc462" />
+							<rect x="0" y="146.2" width="70" height="1.8" fill="#ecc462" />
+							<text x="35" y="128" text-anchor="middle" class="rbot-label" transform="skewX(-10)" transform-origin="35 128">RCK</text>
+							<path d="M15 133C26 138 43 137 57 129C46 135 28 136 15 133Z" fill="#ecc462" />
+							{finePrint.map((f) => <rect x={f.x} y={f.y} width={f.w} height="1.1" rx="0.5" fill="#d7ead0" opacity="0.6" />)}
+							{drops.map((d) => <ellipse cx={d.x} cy={d.y} rx={d.r} ry={d.r * 1.25} class="rbot-drop" />)}
+							<rect x="0" y="18" width="70" height="182" fill="url(#rbot-round)" />
+							<rect x="12" y="30" width="7" height="160" rx="3.5" fill="url(#rbot-gloss)" opacity="0.7" />
+							<rect x="52" y="60" width="3" height="120" rx="1.5" fill="url(#rbot-gloss)" opacity="0.45" />
+						</g>
+						<g class="rbot-face">
+							<ellipse class="rbot-cheek" cx="18" cy="91" rx="3.6" ry="2.2" />
+							<ellipse class="rbot-cheek" cx="52" cy="91" rx="3.6" ry="2.2" />
+							<g class="rbot-eyes" data-rbot-eyes>
+								<ellipse cx="26" cy="80" rx="5.4" ry="6.4" fill="#fff" />
+								<ellipse cx="44" cy="80" rx="5.4" ry="6.4" fill="#fff" />
+								<g data-rbot-pupils>
+									<circle cx="26" cy="81" r="3" fill="#1b0d05" />
+									<circle cx="44" cy="81" r="3" fill="#1b0d05" />
+									<circle cx="27.2" cy="79.6" r="1" fill="#fff" />
+									<circle cx="45.2" cy="79.6" r="1" fill="#fff" />
+								</g>
+							</g>
+							<path class="rbot-mouth" d="M31 91Q35 95.5 39 91" />
+						</g>
+						<path class="rbot-shine" d="M14.5 70C15 60 20 54 25 50" />
+						<path class="rbot-shine" d="M14.5 110V142" />
+						<path class="rbot-shine" d="M14 160V184" />
+						<path class="rbot-ridge" d="M8.5 98Q35 103 61.5 98M8.5 152Q35 157 61.5 152" />
+						<path class="rbot-outline" d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" />
+						<g class="rbot-capgroup" data-rbot-cap>
+							<rect x="24" y="15" width="22" height="3.2" rx="1.2" fill="#c9ced4" />
+							<rect x="26" y="2" width="18" height="13" rx="2" fill="url(#rbot-cap)" />
+							<path d="M29 4V13M32 4V13M35 4V13M38 4V13M41 4V13" stroke="#c3c9cf" stroke-width="0.8" />
+						</g>
+					</g>
+				</svg>
+				<span class="rbot-fizz" data-rbot-fizz aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+			</span>
+		</span>
+	</button>
+</div>
+
+<style is:global>
+	.rbot {
+		--rb-green: #30683b;
+		--rb-deep: #1d4527;
+		--rb-gold: #ecc462;
+		--rb-ink: #1f2b3a;
+		position: fixed;
+		inset-inline-end: clamp(0.6rem, 2vw, 1.5rem);
+		bottom: clamp(0.5rem, 2vh, 1.25rem);
+		z-index: 70;
+		font-family: var(--font-sans);
+	}
+	.rbot[dir="rtl"] {
+		font-family: var(--font-hebrew);
+	}
+	.rbot [hidden] {
+		display: none !important;
+	}
+
+	/* ── The bottle ── */
+	.rbot-btn {
+		position: relative;
+		display: block;
+		width: 54px;
+		height: 154px;
+		margin-inline-start: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		animation: rbot-arrive 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.rbot-btn:focus-visible {
+		outline: 3px solid var(--rb-gold);
+		outline-offset: 4px;
+		border-radius: 1rem;
+	}
+	.rbot-shadow {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		width: 40px;
+		height: 8px;
+		margin-left: -20px;
+		border-radius: 50%;
+		background: radial-gradient(rgb(18 48 27 / 0.35), transparent 70%);
+		transition: transform 0.25s;
+	}
+	.rbot-lean {
+		position: absolute;
+		inset: 0 0 4px;
+		transform-origin: 50% 100%;
+		transform: rotate(var(--lean, 0deg));
+		transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+	}
+	.rbot-jump {
+		position: absolute;
+		inset: 0;
+		transform-origin: 50% 100%;
+		animation: rbot-breathe 3.2s ease-in-out infinite;
+	}
+	.rbot-svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		filter: drop-shadow(0 6px 10px rgb(18 48 27 / 0.22));
+	}
+	.rbot-glassbody {
+		fill: rgb(230 238 242 / 0.6);
+	}
+	.rbot-outline {
+		fill: none;
+		stroke: rgb(255 255 255 / 0.55);
+		stroke-width: 1;
+	}
+	.rbot-ridge {
+		fill: none;
+		stroke: rgb(255 255 255 / 0.28);
+		stroke-width: 1;
+	}
+	.rbot-drop {
+		fill: #fff;
+		opacity: 0.38;
+	}
+	.rbot-shine {
+		fill: none;
+		stroke: #fff;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		opacity: 0.55;
+	}
+	.rbot-foam {
+		fill: #8a4a2a;
+		opacity: 0.8;
+	}
+	.rbot-cola,
+	.rbot-foam {
+		animation: rbot-slosh 4s ease-in-out infinite;
+	}
+	.rbot-label {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 19px;
+		letter-spacing: 0.5px;
+		fill: #fff;
+	}
+	.rbot-cheek {
+		fill: #f08a8a;
+		opacity: 0.55;
+	}
+	.rbot-mouth {
+		fill: none;
+		stroke: #f7e6c4;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		transition: d 0.2s;
+	}
+	.rbot.is-happy .rbot-mouth {
+		d: path("M34 79Q40 87 46 79");
+	}
+	.rbot-eyes {
+		transform-box: fill-box;
+		transform-origin: 50% 50%;
+		animation: rbot-blink 5s infinite;
+	}
+	[data-rbot-pupils],
+	[data-rbot-head-pupils] {
+		transition: transform 0.12s ease-out;
+	}
+	.rbot-bubbles circle {
+		fill: rgb(255 200 170 / 0.45);
+		animation: rbot-bubble 2.6s linear infinite;
+	}
+	.rbot-bubbles circle:nth-child(2) { animation-delay: -0.6s; animation-duration: 3.1s; }
+	.rbot-bubbles circle:nth-child(3) { animation-delay: -1.3s; animation-duration: 2.3s; }
+	.rbot-bubbles circle:nth-child(4) { animation-delay: -1.9s; animation-duration: 2.9s; }
+	.rbot-bubbles circle:nth-child(5) { animation-delay: -0.9s; animation-duration: 3.4s; }
+	.rbot-bubbles circle:nth-child(6) { animation-delay: -2.2s; animation-duration: 2.5s; }
+	.rbot.is-excited .rbot-bubbles circle {
+		animation-duration: 0.9s;
+	}
+	.rbot-capgroup {
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+	}
+
+	/* The little things it does */
+	.rbot.is-hop .rbot-jump { animation: rbot-hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1); }
+	.rbot.is-hop .rbot-shadow { animation: rbot-shadow 0.62s; }
+	.rbot.is-spin .rbot-jump { animation: rbot-spin 0.9s cubic-bezier(0.45, 0, 0.3, 1); }
+	.rbot.is-spin .rbot-shadow { animation: rbot-shadow 0.9s; }
+	.rbot.is-wiggle .rbot-jump { animation: rbot-wiggle 0.7s ease-in-out; }
+	.rbot.is-pop .rbot-capgroup { animation: rbot-pop 0.8s cubic-bezier(0.3, 0.7, 0.4, 1); }
+	.rbot.is-pop .rbot-fizz i { animation: rbot-fizz 0.8s ease-out; }
+	.rbot.is-think .rbot-jump { animation: rbot-think 0.9s ease-in-out infinite; }
+	.rbot-btn:hover .rbot-jump { scale: 1.05; }
+
+	.rbot-fizz {
+		position: absolute;
+		left: 50%;
+		top: 2px;
+		pointer-events: none;
+	}
+	.rbot-fizz i {
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #e6c48f;
+		opacity: 0;
+	}
+	.rbot-fizz i:nth-child(1) { --fx: -18px; --fy: -22px; }
+	.rbot-fizz i:nth-child(2) { --fx: -6px; --fy: -32px; width: 4px; height: 4px; }
+	.rbot-fizz i:nth-child(3) { --fx: 6px; --fy: -28px; }
+	.rbot-fizz i:nth-child(4) { --fx: 17px; --fy: -18px; width: 4px; height: 4px; }
+	.rbot-fizz i:nth-child(5) { --fx: 0px; --fy: -40px; width: 5px; height: 5px; }
+
+	/* Question-mark bubbles that fizz out of the top when the mouse runs or the page scrolls. */
+	.rbot-q {
+		position: absolute;
+		left: 50%;
+		top: 2px;
+		width: var(--qs, 18px);
+		height: var(--qs, 18px);
+		margin-left: calc(var(--qs, 18px) / -2);
+		border-radius: 50%;
+		background: radial-gradient(circle at 32% 30%, #fff, rgb(255 255 255 / 0.75) 60%, rgb(236 196 98 / 0.55));
+		box-shadow: inset 0 0 0 1.5px rgb(48 104 59 / 0.35), 0 2px 6px rgb(18 48 27 / 0.18);
+		color: #30683b;
+		font: 800 calc(var(--qs, 18px) * 0.66) / var(--qs, 18px) var(--font-display);
+		text-align: center;
+		pointer-events: none;
+		animation: rbot-q var(--qt, 0.75s) ease-out forwards;
+	}
+	@keyframes rbot-q {
+		0% { transform: translate(0, 0) scale(0.2); opacity: 0; }
+		15% { transform: translate(calc(var(--dx) * 0.15), -10px) scale(1); opacity: 1; }
+		55% { transform: translate(calc(var(--dx) * 0.7), -36px) rotate(var(--rot)) scale(1.05); opacity: 1; }
+		100% { transform: translate(var(--dx), -62px) rotate(var(--rot)) scale(1.15); opacity: 0; }
+	}
+
+	@keyframes rbot-arrive {
+		from { transform: translateY(140%) scale(0.6); opacity: 0; }
+		to { transform: none; opacity: 1; }
+	}
+	@keyframes rbot-breathe {
+		0%, 100% { transform: scale(1, 1); }
+		50% { transform: scale(1.02, 0.985); }
+	}
+	@keyframes rbot-blink {
+		0%, 46%, 50%, 92%, 100% { transform: scaleY(1); }
+		48%, 94% { transform: scaleY(0.1); }
+	}
+	@keyframes rbot-bubble {
+		0% { transform: translateY(0); opacity: 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { transform: translateY(-140px); opacity: 0; }
+	}
+	@keyframes rbot-slosh {
+		0%, 100% { transform: translateX(0); }
+		50% { transform: translateX(-8px); }
+	}
+	@keyframes rbot-hop {
+		0% { transform: scale(1, 1); }
+		18% { transform: scale(1.12, 0.84); }
+		45% { transform: translateY(-34px) scale(0.94, 1.08); }
+		70% { transform: translateY(0) scale(1.1, 0.88); }
+		85% { transform: scale(0.97, 1.03); }
+		100% { transform: scale(1, 1); }
+	}
+	@keyframes rbot-shadow {
+		0%, 100% { transform: scale(1); }
+		45% { transform: scale(0.55); opacity: 0.5; }
+	}
+	@keyframes rbot-spin {
+		0% { transform: none; }
+		20% { transform: scale(1.1, 0.86); }
+		55% { transform: translateY(-42px) rotate(200deg); }
+		85% { transform: translateY(0) rotate(360deg) scale(1.08, 0.9); }
+		100% { transform: rotate(360deg); }
+	}
+	@keyframes rbot-wiggle {
+		0%, 100% { transform: rotate(0); }
+		20% { transform: rotate(-9deg); }
+		40% { transform: rotate(8deg); }
+		60% { transform: rotate(-5deg); }
+		80% { transform: rotate(3deg); }
+	}
+	@keyframes rbot-pop {
+		0% { transform: none; }
+		35% { transform: translateY(-16px) rotate(-25deg); }
+		70% { transform: translateY(-3px) rotate(8deg); }
+		100% { transform: none; }
+	}
+	@keyframes rbot-fizz {
+		0% { transform: translate(-3px, 0) scale(0.4); opacity: 0; }
+		20% { opacity: 1; }
+		100% { transform: translate(var(--fx), var(--fy)) scale(1); opacity: 0; }
+	}
+	@keyframes rbot-think {
+		0%, 100% { transform: rotate(-4deg); }
+		50% { transform: rotate(4deg) translateY(-3px); }
+	}
+
+	/* ── The greeting ── */
+	.rbot-hi {
+		position: absolute;
+		inset-inline-end: 46px;
+		bottom: 112px;
+		width: min(17rem, calc(100vw - 5.5rem));
+		padding: 1rem 1.1rem 1.05rem;
+		border-radius: 1.1rem;
+		border-end-end-radius: 0.3rem;
+		background: #fff;
+		color: var(--rb-ink);
+		box-shadow: 0 18px 40px -16px rgb(18 48 27 / 0.45), 0 0 0 1px rgb(48 104 59 / 0.12);
+		animation: rbot-hi-in 0.5s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+		transform-origin: 100% 100%;
+	}
+	.rbot[dir="rtl"] .rbot-hi {
+		transform-origin: 0% 100%;
+	}
+	@keyframes rbot-hi-in {
+		from { opacity: 0; transform: scale(0.6) translateY(12px); }
+		to { opacity: 1; transform: none; }
+	}
+	.rbot-hi-title {
+		font-family: var(--font-display);
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--rb-deep);
+		padding-inline-end: 1.2rem;
+	}
+	.rbot[dir="rtl"] .rbot-hi-title {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+	}
+	.rbot-hi-text {
+		margin-top: 0.3rem;
+		font-size: 0.86rem;
+		line-height: 1.45;
+	}
+	.rbot-hi-ask {
+		margin-top: 0.75rem;
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		background: var(--rb-green);
+		color: #fff;
+		font-weight: 700;
+		font-size: 0.84rem;
+		cursor: pointer;
+	}
+	.rbot-hi-ask:hover {
+		background: var(--rb-deep);
+	}
+	.rbot-hi-x {
+		position: absolute;
+		inset-inline-end: 0.45rem;
+		top: 0.35rem;
+		width: 1.8rem;
+		height: 1.8rem;
+		border-radius: 50%;
+		font-size: 1.3rem;
+		line-height: 1;
+		color: #6b7a6e;
+		cursor: pointer;
+	}
+	.rbot-hi-x svg {
+		width: 1rem;
+		height: 1rem;
+		margin: auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+	}
+	.rbot-hi-x:hover {
+		background: #eef6e4;
+	}
+
+	/* ── The chat ── */
+	.rbot-panel {
+		position: absolute;
+		inset-inline-end: 0;
+		bottom: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		width: min(23rem, calc(100vw - 1.5rem));
+		height: min(36rem, calc(100vh - 7rem));
+		height: min(36rem, calc(100dvh - 7rem));
+		border-radius: 1.1rem;
+		background: #f6faf1;
+		color: var(--rb-ink);
+		box-shadow: 0 30px 70px -24px rgb(18 48 27 / 0.55), 0 0 0 1px rgb(48 104 59 / 0.12);
+		overflow: hidden;
+		animation: rbot-panel-in 0.35s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+		transform-origin: 100% 100%;
+	}
+	.rbot[dir="rtl"] .rbot-panel {
+		transform-origin: 0% 100%;
+	}
+	@keyframes rbot-panel-in {
+		from { opacity: 0; transform: translateY(16px) scale(0.92); }
+		to { opacity: 1; transform: none; }
+	}
+	.rbot-head {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.75rem 0.75rem 0.75rem 0.9rem;
+		color: var(--rb-deep);
+		background: radial-gradient(80% 120% at 100% 0%, rgb(255 255 255 / 0.35), transparent 70%), linear-gradient(160deg, #f6d77e, #ecc462 55%, #ddb04e);
+	}
+	.rbot-head-icon {
+		flex: none;
+		width: 1.3rem;
+		height: 3.4rem;
+	}
+	.rbot-head-icon svg {
+		width: 100%;
+		height: 100%;
+	}
+	.rbot-head-text {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		line-height: 1.2;
+	}
+	.rbot-head-text strong {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 1.08rem;
+		letter-spacing: 0.01em;
+	}
+	.rbot[dir="rtl"] .rbot-head-text strong {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+	}
+	.rbot-head-text span {
+		font-size: 0.74rem;
+		opacity: 0.9;
+	}
+	.rbot-head-btn {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.2rem;
+		height: 2.2rem;
+		border-radius: 50%;
+		cursor: pointer;
+		color: var(--rb-deep);
+	}
+	.rbot-head-btn:hover {
+		background: rgb(29 69 39 / 0.12);
+	}
+	.rbot-head-btn svg {
+		width: 1.15rem;
+		height: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.rbot-log {
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 1rem 0.9rem 0.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+	.rbot-msg {
+		max-width: 88%;
+		padding: 0.6rem 0.85rem;
+		border-radius: 1rem;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+		animation: rbot-msg-in 0.25s ease-out both;
+	}
+	@keyframes rbot-msg-in {
+		from { opacity: 0; transform: translateY(6px); }
+		to { opacity: 1; transform: none; }
+	}
+	.rbot-msg--bot {
+		align-self: flex-start;
+		background: #fff;
+		border-end-start-radius: 0.3rem;
+		box-shadow: 0 1px 2px rgb(18 48 27 / 0.08), 0 0 0 1px rgb(48 104 59 / 0.08);
+	}
+	.rbot-msg--me {
+		align-self: flex-end;
+		background: var(--rb-green);
+		color: #fff;
+		border-end-end-radius: 0.3rem;
+		white-space: pre-wrap;
+	}
+	.rbot-msg p + p,
+	.rbot-msg p + ul,
+	.rbot-msg ul + p {
+		margin-top: 0.5rem;
+	}
+	.rbot-msg ul {
+		padding-inline-start: 1.1rem;
+		list-style: disc;
+	}
+	.rbot-msg li + li {
+		margin-top: 0.2rem;
+	}
+	.rbot-msg li::marker {
+		color: #b48a35;
+	}
+	.rbot-msg a {
+		color: var(--rb-green);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.rbot-msg strong {
+		font-weight: 700;
+		color: var(--rb-deep);
+	}
+	.rbot-dots {
+		display: inline-flex;
+		gap: 4px;
+		padding: 0.35rem 0;
+	}
+	.rbot-dots i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #8fb87a;
+		animation: rbot-dot 1s infinite ease-in-out;
+	}
+	.rbot-dots i:nth-child(2) { animation-delay: 0.15s; }
+	.rbot-dots i:nth-child(3) { animation-delay: 0.3s; }
+	@keyframes rbot-dot {
+		0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+		40% { transform: translateY(-5px); opacity: 1; }
+	}
+	.rbot-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.1rem;
+	}
+	.rbot-chip {
+		padding: 0.42rem 0.8rem;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--rb-green);
+		font-size: 0.79rem;
+		font-weight: 600;
+		box-shadow: inset 0 0 0 1.5px rgb(48 104 59 / 0.35);
+		cursor: pointer;
+		text-align: start;
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.rbot-chip:hover {
+		background: var(--rb-green);
+		color: #fff;
+	}
+	.rbot-form {
+		display: flex;
+		align-items: flex-end;
+		gap: 0.5rem;
+		margin: 0.4rem 0.75rem 0;
+		padding: 0.35rem 0.35rem 0.35rem 0.8rem;
+		border-radius: 1.4rem;
+		background: #fff;
+		box-shadow: 0 0 0 1.5px rgb(48 104 59 / 0.2);
+	}
+	.rbot[dir="rtl"] .rbot-form {
+		padding: 0.35rem 0.8rem 0.35rem 0.35rem;
+	}
+	.rbot-form:focus-within {
+		box-shadow: 0 0 0 2px var(--rb-green);
+	}
+	.rbot-input {
+		flex: 1;
+		min-width: 0;
+		max-height: 7.5rem;
+		padding: 0.45rem 0;
+		border: 0;
+		outline: 0;
+		resize: none;
+		background: none;
+		font: inherit;
+		font-size: 0.88rem;
+		line-height: 1.4;
+		color: inherit;
+	}
+	.rbot-send {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.3rem;
+		height: 2.3rem;
+		border-radius: 50%;
+		background: var(--rb-green);
+		color: #fff;
+		cursor: pointer;
+		transition: background-color 0.15s, opacity 0.15s;
+	}
+	.rbot-send:hover {
+		background: var(--rb-deep);
+	}
+	.rbot-send:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.rbot-send svg {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.rbot[dir="rtl"] .rbot-send svg {
+		transform: scaleX(-1);
+	}
+	.rbot-person {
+		padding: 0.5rem 0.9rem 0.7rem;
+		font-size: 0.72rem;
+		color: #5f6f62;
+		text-align: center;
+	}
+	.rbot-person a {
+		color: var(--rb-green);
+		font-weight: 700;
+	}
+	.rbot-person a:hover {
+		text-decoration: underline;
+	}
+
+	/* Phones: the chat fills the bottom of the screen, and the bottle waits. */
+	@media (max-width: 560px) {
+		.rbot-btn {
+			width: 44px;
+			height: 126px;
+		}
+		.rbot-hi {
+			bottom: 92px;
+			inset-inline-end: 38px;
+		}
+		.rbot.is-open {
+			inset: auto 0 0 0;
+		}
+		.rbot.is-open .rbot-btn {
+			display: none;
+		}
+		.rbot-panel {
+			position: relative;
+			bottom: 0;
+			width: 100%;
+			height: 82vh;
+			height: 82dvh;
+			border-radius: 1.1rem 1.1rem 0 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rbot *,
+		.rbot-btn {
+			animation: none !important;
+			transition: none !important;
+		}
+	}
+</style>
+
+<script>
+	type Turn = { role: "user" | "assistant"; content: string };
+	const CHAT_KEY = "rck-bot-chat";
+
+	const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+	/** The little Markdown the bot may use: links, bold, "- " lists, paragraphs. */
+	function md(src: string): string {
+		const inline = (t: string) => {
+			const links: string[] = [];
+			const keep = (html: string) => `\u0000${links.push(html) - 1}\u0000`;
+			let s = esc(t);
+			s = s.replace(/\[([^\]]+)\]\(((?:https?:|tel:|mailto:)[^)\s]+)\)/g, (_m, label, url) =>
+				keep(`<a href="${url}"${url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${label}</a>`),
+			);
+			s = s.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g, (url) => keep(`<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https?:\/\/(www\.)?/, "")}</a>`));
+			s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+			return s.replace(/\u0000(\d+)\u0000/g, (_m, i) => links[Number(i)]);
+		};
+		return src
+			.trim()
+			.split(/\n{2,}/)
+			.map((block) => {
+				const lines = block.split("\n");
+				if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) {
+					return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-•*]\s+/, ""))}</li>`).join("")}</ul>`;
+				}
+				return `<p>${lines.map(inline).join("<br>")}</p>`;
+			})
+			.join("");
+	}
+
+	const root = document.querySelector<HTMLElement>("[data-rbot]");
+	if (root) {
+		const lang = root.dataset.lang === "he" ? "he" : "en";
+		const btn = root.querySelector<HTMLButtonElement>("[data-rbot-btn]")!;
+		const lean = root.querySelector<HTMLElement>("[data-rbot-lean]")!;
+		const pupils = root.querySelector<SVGGElement>("[data-rbot-pupils]")!;
+		const hi = root.querySelector<HTMLElement>("[data-rbot-hi]")!;
+		const panel = root.querySelector<HTMLElement>("[data-rbot-panel]")!;
+		const log = root.querySelector<HTMLElement>("[data-rbot-log]")!;
+		const chips = root.querySelector<HTMLElement>("[data-rbot-chips]")!;
+		const form = root.querySelector<HTMLFormElement>("[data-rbot-form]")!;
+		const input = root.querySelector<HTMLTextAreaElement>("[data-rbot-input]")!;
+		const send = root.querySelector<HTMLButtonElement>("[data-rbot-send]")!;
+		const welcome = log.firstElementChild!.outerHTML;
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		/* ── Moves ── */
+		let busyMove = false;
+		const act = (name: "hop" | "spin" | "wiggle" | "pop", ms: number) => {
+			if (reduced || busyMove) return;
+			busyMove = true;
+			root.classList.add(`is-${name}`);
+			setTimeout(() => {
+				root.classList.remove(`is-${name}`);
+				busyMove = false;
+			}, ms);
+		};
+		const hop = () => act("hop", 640);
+		const happy = (ms = 1600) => {
+			root.classList.add("is-happy");
+			setTimeout(() => root.classList.remove("is-happy"), ms);
+		};
+
+		/* The little bottle at the top of the open chat watches the mouse, or a finger on the screen. */
+		const headIcon = root.querySelector<SVGSVGElement>("[data-rbot-head-icon]")!;
+		const headPupils = root.querySelector<SVGGElement>("[data-rbot-head-pupils]")!;
+		const lookHead = (x: number, y: number) => {
+			if (panel.hidden) return;
+			const r = headIcon.getBoundingClientRect();
+			const dx = x - (r.left + r.width / 2),
+				dy = y - (r.top + r.height * 0.4);
+			const d = Math.hypot(dx, dy) || 1;
+			const k = Math.min(1, d / 60);
+			headPupils.style.transform = `translate(${((dx / d) * 2.6 * k).toFixed(2)}px, ${((dy / d) * 2.8 * k).toFixed(2)}px)`;
+		};
+		addEventListener("pointermove", (e) => lookHead(e.clientX, e.clientY), { passive: true });
+		addEventListener("pointerdown", (e) => lookHead(e.clientX, e.clientY), { passive: true });
+		addEventListener(
+			"touchmove",
+			(e) => {
+				const t = e.touches[0];
+				if (t) lookHead(t.clientX, t.clientY);
+			},
+			{ passive: true },
+		);
+
+		/* "?" bubbles out of the top, a few at a time. */
+		let lastQ = 0;
+		const fizzQ = (gap = 220) => {
+			const now = performance.now();
+			if (reduced || document.hidden || now - lastQ < gap || root.querySelectorAll(".rbot-q").length > 7) return;
+			lastQ = now;
+			const q = document.createElement("span");
+			q.className = "rbot-q";
+			q.textContent = "?";
+			q.setAttribute("aria-hidden", "true");
+			q.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 50)}px`);
+			q.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 50)}deg`);
+			q.style.setProperty("--qs", `${14 + Math.round(Math.random() * 8)}px`);
+			const life = 600 + Math.random() * 300;
+			q.style.setProperty("--qt", `${Math.round(life)}ms`);
+			btn.appendChild(q);
+			q.addEventListener("animationend", () => q.remove());
+			setTimeout(() => q.remove(), life + 150);
+		};
+
+		/* Computers: bubbles only while the mouse is on the bottle.
+		   Phones: a quick burst of two or three when scrolling down, then quiet until the scroll stops. */
+		const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+		btn.addEventListener("pointerenter", (e) => {
+			if (e.pointerType === "mouse") fizzQ(0);
+		});
+		btn.addEventListener("pointermove", (e) => {
+			if (e.pointerType === "mouse") fizzQ(200);
+		});
+		let burstUntil = 0,
+			burstQuiet = 0,
+			scrollStop = 0;
+		const phoneBurst = () => {
+			const now = performance.now();
+			clearTimeout(scrollStop);
+			scrollStop = window.setTimeout(() => {
+				burstQuiet = 0;
+				burstUntil = 0;
+			}, 600);
+			if (burstQuiet) return;
+			if (!burstUntil) burstUntil = now + 450;
+			if (now < burstUntil) fizzQ(150);
+			else {
+				burstUntil = 0;
+				burstQuiet = 1;
+			}
+		};
+
+		/* Eyes follow the mouse; the bottle leans toward it, and hops at a fast pass or a close one. */
+		let lastX = 0,
+			lastY = 0,
+			lastT = 0,
+			lastHop = 0,
+			near = false,
+			lastMove = Date.now();
+		addEventListener(
+			"pointermove",
+			(e) => {
+				if (e.pointerType === "touch") return;
+				const r = btn.getBoundingClientRect();
+				const cx = r.left + r.width / 2,
+					cy = r.top + r.height * 0.45;
+				const dx = e.clientX - cx,
+					dy = e.clientY - cy;
+				const d = Math.hypot(dx, dy) || 1;
+				const k = Math.min(1, d / 120);
+				pupils.style.transform = `translate(${((dx / d) * 2.6 * k).toFixed(2)}px, ${((dy / d) * 2.8 * k).toFixed(2)}px)`;
+				lean.style.setProperty("--lean", `${Math.max(-9, Math.min(9, dx / 40)).toFixed(1)}deg`);
+
+				const now = performance.now();
+				const speed = lastT ? Math.hypot(e.clientX - lastX, e.clientY - lastY) / Math.max(1, now - lastT) : 0;
+				lastX = e.clientX;
+				lastY = e.clientY;
+				lastT = now;
+				lastMove = Date.now();
+
+				const isNear = d < 140;
+				if (isNear && !near) {
+					root.classList.add("is-excited");
+					happy();
+					if (now - lastHop > 1500) {
+						lastHop = now;
+						hop();
+					}
+				} else if (!isNear && near) root.classList.remove("is-excited");
+				near = isNear;
+				if (speed > 3 && d < 360 && now - lastHop > 1400) {
+					lastHop = now;
+					act("wiggle", 720);
+				}
+			},
+			{ passive: true },
+		);
+
+		/* A quick scroll makes it jiggle (nice on phones). */
+		let lastScroll = scrollY,
+			lastScrollT = performance.now(),
+			lastJiggle = 0;
+		addEventListener(
+			"scroll",
+			() => {
+				const now = performance.now();
+				const down = scrollY > lastScroll;
+				const v = Math.abs(scrollY - lastScroll) / Math.max(1, now - lastScrollT);
+				lastScroll = scrollY;
+				lastScrollT = now;
+				if (!canHover && down) phoneBurst();
+				if (v > 4 && now - lastJiggle > 2000) {
+					lastJiggle = now;
+					hop();
+				}
+			},
+			{ passive: true },
+		);
+
+		/* A section button: it flips across to the far side of the page, then runs back home. */
+		let tripping = false;
+		document.addEventListener("click", (e) => {
+			const chip = (e.target as HTMLElement).closest("[data-amb-chip]");
+			if (!chip || reduced || tripping || !panel.hidden) return;
+			tripping = true;
+			hi.hidden = true;
+			const r = btn.getBoundingClientRect();
+			const rtl = root.dir === "rtl";
+			// From its corner to the other edge of the screen.
+			const d = (rtl ? 1 : -1) * Math.max(0, innerWidth - r.width - 2 * (rtl ? r.left : innerWidth - r.right));
+			const back = rtl ? -10 : 10; // leans toward home while running
+			const at = (x: number, y = 0, rot = 0) => `translate(${(d * x).toFixed(1)}px, ${y}px) rotate(${rot}deg)`;
+			const flip = rtl ? 360 : -360;
+			const up = -Math.round(Math.min(innerHeight * 0.5, 420)); // how high the flip goes
+			const run = btn.animate(
+				[
+					{ transform: at(0), offset: 0 },
+					{ transform: `${at(0)} scale(1.12, 0.85)`, offset: 0.06 },
+					{ transform: at(0.35, up, flip * 0.5), offset: 0.2 },
+					{ transform: at(0.75, Math.round(up * 0.6), flip * 0.9), offset: 0.3 },
+					{ transform: `${at(1, 0, flip)} scale(1.12, 0.86)`, offset: 0.36 },
+					{ transform: at(1, 0, flip), offset: 0.42 },
+					{ transform: at(1, 0, flip - back), offset: 0.47 },
+					{ transform: at(0.85, -14, flip - back), offset: 0.53 },
+					{ transform: at(0.7, 0, flip - back), offset: 0.59 },
+					{ transform: at(0.55, -14, flip - back), offset: 0.65 },
+					{ transform: at(0.4, 0, flip - back), offset: 0.71 },
+					{ transform: at(0.25, -14, flip - back), offset: 0.77 },
+					{ transform: at(0.1, 0, flip - back), offset: 0.83 },
+					{ transform: at(0.02, -8, flip - back), offset: 0.89 },
+					{ transform: `${at(0, 0, flip)} scale(1.08, 0.9)`, offset: 0.95 },
+					{ transform: at(0, 0, flip), offset: 1 },
+				],
+				{ duration: 2600, easing: "linear" },
+			);
+			root.classList.add("is-excited");
+			happy(2800);
+			run.finished.finally(() => {
+				run.cancel();
+				root.classList.remove("is-excited");
+				tripping = false;
+			});
+		});
+
+		/* When nobody's playing with it, it entertains itself. */
+		const idle = () => {
+			if (panel.hidden && Date.now() - lastMove > 4000 && !document.hidden) {
+				const r = Math.random();
+				if (r < 0.4) hop();
+				else if (r < 0.62) act("wiggle", 720);
+				else if (r < 0.78) act("spin", 920);
+				else {
+					const look = [-2.4, 2.4][Math.floor(Math.random() * 2)];
+					pupils.style.transform = `translate(${look}px, -1px)`;
+					setTimeout(() => (pupils.style.transform = ""), 1400);
+				}
+			}
+			setTimeout(idle, 7000 + Math.random() * 6000);
+		};
+		setTimeout(idle, 6000);
+
+		/* ── Open and close ── */
+		const markGreeted = () => {
+			hi.hidden = true;
+		};
+		const scrollDown = () => (log.scrollTop = log.scrollHeight);
+		const open = () => {
+			markGreeted();
+			panel.hidden = false;
+			root.classList.add("is-open");
+			btn.setAttribute("aria-expanded", "true");
+			act("pop", 820);
+			happy();
+			scrollDown();
+			if (matchMedia("(hover: hover)").matches) input.focus();
+		};
+		const close = () => {
+			panel.hidden = true;
+			root.classList.remove("is-open");
+			btn.setAttribute("aria-expanded", "false");
+			btn.focus();
+		};
+		btn.addEventListener("click", () => (panel.hidden ? open() : close()));
+		root.querySelectorAll("[data-rbot-open]").forEach((b) => b.addEventListener("click", open));
+		root.querySelector("[data-rbot-min]")!.addEventListener("click", close);
+		root.querySelector("[data-rbot-hi-close]")!.addEventListener("click", () => {
+			markGreeted();
+			act("wiggle", 720);
+		});
+		addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && !panel.hidden) close();
+		});
+
+		// Every visit: the greeting is there straight away, until they minimize it.
+		hi.hidden = false;
+		happy(2400);
+		setTimeout(hop, 900);
+
+		/* ── The conversation ── */
+		let turns: Turn[] = [];
+		try {
+			turns = JSON.parse(sessionStorage.getItem(CHAT_KEY) || "[]");
+		} catch {}
+		const save = () => {
+			try {
+				sessionStorage.setItem(CHAT_KEY, JSON.stringify(turns.slice(-30)));
+			} catch {}
+		};
+		const bubble = (role: Turn["role"], content: string) => {
+			const el = document.createElement("div");
+			el.className = `rbot-msg rbot-msg--${role === "user" ? "me" : "bot"}`;
+			if (role === "user") el.textContent = content;
+			else el.innerHTML = md(content);
+			log.appendChild(el);
+			return el;
+		};
+		const render = () => {
+			log.innerHTML = welcome;
+			log.appendChild(chips);
+			chips.hidden = turns.length > 0;
+			turns.forEach((t) => bubble(t.role, t.content));
+			scrollDown();
+		};
+		render();
+
+		root.querySelector("[data-rbot-restart]")!.addEventListener("click", () => {
+			turns = [];
+			save();
+			render();
+			act("spin", 920);
+			input.focus();
+		});
+
+		let asking = false;
+		const ask = async (q: string) => {
+			q = q.trim();
+			if (!q || asking) return;
+			asking = true;
+			send.disabled = true;
+			chips.hidden = true;
+			turns.push({ role: "user", content: q });
+			save();
+			bubble("user", q);
+			const out = bubble("assistant", "");
+			out.innerHTML = '<span class="rbot-dots"><i></i><i></i><i></i></span>';
+			scrollDown();
+			root.classList.add("is-think");
+
+			let answer = "";
+			try {
+				const res = await fetch("/api/ambassador-bot", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ lang, messages: turns }),
+				});
+				if (!res.body) throw new Error("no body");
+				const reader = res.body.getReader();
+				const dec = new TextDecoder();
+				for (;;) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					answer += dec.decode(value, { stream: true });
+					out.innerHTML = md(answer);
+					scrollDown();
+				}
+				if (!answer.trim()) throw new Error("empty");
+			} catch {
+				answer = answer.trim() || root.dataset.error || "";
+				out.innerHTML = md(answer);
+			}
+			root.classList.remove("is-think");
+			turns.push({ role: "assistant", content: answer });
+			save();
+			happy();
+			hop();
+			asking = false;
+			send.disabled = false;
+			scrollDown();
+		};
+
+		const grow = () => {
+			input.style.height = "auto";
+			input.style.height = `${input.scrollHeight}px`;
+		};
+		input.addEventListener("input", grow);
+		input.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+				e.preventDefault();
+				form.requestSubmit();
+			}
+		});
+		form.addEventListener("submit", (e) => {
+			e.preventDefault();
+			const q = input.value;
+			input.value = "";
+			grow();
+			ask(q);
+		});
+		chips.addEventListener("click", (e) => {
+			const c = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-rbot-chip]");
+			if (c) ask(c.textContent || "");
+		});
+	}
+</script>

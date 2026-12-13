@@ -78,6 +78,8 @@ export const CAMPAIGN_UI = {
 		lastDinnerPhoto: "At last year's RCK dinner",
 		easy: "We make it easy",
 		joinNow: "Become ambassador now",
+		/** Under the sign-up button: the way into the ambassadors' guide (#099). */
+		guideLink: { lead: "Already signed up as an ambassador?", cta: "Open your ambassador guide", href: "/ambassadors" },
 		contact: ["Questions about donating or the campaign? Contact", "at", "or"],
 		receiptFor: "Tax receipt for:",
 		matchDoubled: "Every gift doubled",
@@ -119,6 +121,7 @@ export const CAMPAIGN_UI = {
 		lastDinnerPhoto: "בדינר של RCK בשנה שעברה",
 		easy: "אנחנו עושים את זה פשוט",
 		joinNow: "להצטרפות כשגרירים",
+		guideLink: { lead: "כבר נרשמתם כשגרירים?", cta: "לפתיחת המדריך לשגרירים", href: "/ambassadors/he" },
 		contact: ["שאלות על תרומה או על הקמפיין? פנו אל", "בטלפון", "או במייל"],
 		receiptFor: "קבלה לצורכי מס:",
 		matchDoubled: "כל תרומה מוכפלת",

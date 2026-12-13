@@ -16,6 +16,7 @@
     "check:design-log": "node scripts/check-design-log.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@hebcal/core": "^6.6.0",
     "@tailwindcss/vite": "^4.3.0",
     "@wix/astro": "^2.13.0",

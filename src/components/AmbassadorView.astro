@@ -1,0 +1,2801 @@
+---
+/**
+ * The ambassadors' guide (design-log #099), at /ambassadors and, in Hebrew,
+ * /ambassadors/he. Without the code it shows only the locked screen; with it,
+ * the guide in eight sections, a sticky row of section buttons, Copy buttons
+ * on every message, and RCK Bot in the corner (AmbassadorBot).
+ *
+ * Wording: src/lib/ambassador-guide.ts. Contact, bank and sign-up details:
+ * the CampaignPage row (src/lib/campaign.ts), as on the campaign page.
+ */
+import Layout from "../layouts/Layout.astro";
+import Nav from "./Nav.astro";
+import Footer from "./Footer.astro";
+import AmbassadorBot from "./AmbassadorBot.astro";
+import { GUIDE, SECTION_IDS, GIVING_LINKS, GUIDE_PDF, type GuideLang } from "../lib/ambassador-guide";
+import { campaignIn, CAMPAIGN_UI } from "../lib/campaign-he";
+import type { CAMPAIGN_DEFAULTS } from "../lib/campaign";
+
+interface Props {
+	page: typeof CAMPAIGN_DEFAULTS;
+	lang: GuideLang;
+	unlocked: boolean;
+	wrongCode?: boolean;
+}
+
+const { lang, unlocked, wrongCode = false } = Astro.props;
+const page = campaignIn(Astro.props.page, lang);
+const g = GUIDE[lang];
+const he = lang === "he";
+const dir = he ? "rtl" : "ltr";
+const logo = CAMPAIGN_UI[lang].logo;
+const campaignHref = he ? "/campaign/he" : "/campaign";
+const bank = page.bankDetails.split("\n").map((s) => s.trim()).filter(Boolean);
+const ukLink = page.donateUrlUK || GIVING_LINKS.achisomoch;
+const stats = page.stats.filter((st) => st.value && st.label);
+const nav = SECTION_IDS.map((id) => ({ id, label: g.nav[id] }));
+/** A message or script cut into text and [placeholders], for the fill-in boxes. */
+const num = (id: (typeof SECTION_IDS)[number]) => String(SECTION_IDS.indexOf(id) + 1);
+
+
+
+---
+
+<Layout>
+	<Nav />
+	{
+		!unlocked ? (
+			/* ── Locked: background, the code box, and two ways out ─────── */
+			<main class="amb amb-lock" lang={lang} dir={dir}>
+				<div class="amb-lock-bg" aria-hidden="true">
+					<img src="/campaign/photos/dinner-hall.jpg" alt="" />
+				</div>
+				<div class="amb-lock-card" data-amb-lock>
+					<a href={g.langSwitch.href} class="amb-lang amb-lang--lock" lang={g.langSwitch.lang} hreflang={g.langSwitch.lang} aria-label={g.langSwitch.aria}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
+						{g.langSwitch.label}
+					</a>
+					<img class="amb-lock-logo" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} />
+					<p class="amb-kicker">{g.lockKicker}</p>
+					<h1 class="amb-lock-title">{g.lockTitle}</h1>
+					<p class="amb-lock-text">{g.lockText}</p>
+					<form method="post" class:list={["amb-code", { "is-wrong": wrongCode }]} data-amb-code>
+						<label class="sr-only" for="amb-code">{g.codeLabel}</label>
+						<input
+							id="amb-code"
+							name="code"
+							type="text"
+							autocomplete="off"
+							autocapitalize="off"
+							spellcheck="false"
+							required
+							placeholder={g.codePlaceholder}
+							aria-invalid={wrongCode ? "true" : undefined}
+							aria-describedby={wrongCode ? "amb-code-err" : undefined}
+							autofocus
+						/>
+						<button type="submit" class="amb-btn amb-btn--gold">{g.codeSubmit}</button>
+					</form>
+					{wrongCode && (
+						<p class="amb-code-err" id="amb-code-err" role="alert">
+							{g.codeWrong}
+						</p>
+					)}
+					<div class="amb-lock-out">
+						<p>{g.notYet}</p>
+						<a href={page.ambassadorUrl} class="amb-btn amb-btn--light" target="_blank" rel="noopener">
+							{g.signUp}
+						</a>
+						<a href={campaignHref} class="amb-lock-back">
+							{g.backToCampaign}
+						</a>
+					</div>
+				</div>
+			</main>
+		) : (
+			<main class="amb" lang={lang} dir={dir}>
+				{he && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gveret+Levin&text=12345678%D7%91%D7%A7%D7%A8%D7%95!&display=swap" />}
+
+				{/* ── Opening ──────────────────────────────────────────── */}
+				<header class="amb-hero" id="top">
+					<div class="amb-wrap amb-hero-inner">
+						<a href={g.langSwitch.href} class="amb-lang" lang={g.langSwitch.lang} hreflang={g.langSwitch.lang} aria-label={g.langSwitch.aria} data-amb-lang>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
+							{g.langSwitch.label}
+						</a>
+						<img class="amb-hero-logo" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} />
+						<p class="amb-chip-tag">{g.kicker}</p>
+						<h1 class="amb-hero-title">{g.title}</h1>
+						<dl class="amb-hero-facts">
+							{/* "|" marks where a phone breaks the line; wider screens show a space or a comma there. */}
+							<div>
+								<dt>{g.factDinner.split("|").map((part, i) => (
+									<>
+										{i > 0 && <span class="amb-sep">{" "}</span>}
+										<span class="amb-fl">{part}</span>
+									</>
+								))}</dt>
+								<dd>{g.factDinnerValue.split("|").map((part, i) => (
+									<>
+										{i > 0 && <span class="amb-sep">{", "}</span>}
+										<span class="amb-fl">{part}</span>
+									</>
+								))}</dd>
+							</div>
+							<div>
+								<dt>{g.factDays}</dt>
+								<dd>{g.factDaysValue.split("|").map((part, i) => (
+									<>
+										{i > 0 && <span class="amb-sep">{", "}</span>}
+										<span class="amb-fl">{part}</span>
+									</>
+								))}</dd>
+							</div>
+							<div class="is-gold">
+								<dt>{g.factMatch}</dt>
+								<dd>{g.factMatchValue}</dd>
+							</div>
+						</dl>
+						{GUIDE_PDF[lang] ? (
+							<a href={GUIDE_PDF[lang]} class="amb-btn amb-btn--gold amb-start" download>{g.pdf}</a>
+						) : (
+							<span class="amb-btn amb-btn--gold amb-start is-soon" aria-disabled="true">
+								{g.pdf}
+								<small>{g.pdfSoon}</small>
+							</span>
+						)}
+					</div>
+				</header>
+
+				{/* ── The section buttons ──────────────────────────────── */}
+				<nav class="amb-nav" aria-label={g.jumpTo} data-amb-nav>
+					<div class="amb-nav-track" data-amb-track>
+						<span class="amb-nav-label" aria-hidden="true">{g.jumpTo}</span>
+						{nav.map((s, i) => (
+							<a href={`#${s.id}`} class="amb-chip" data-amb-chip={s.id}>
+								<span class="amb-chip-n">{i + 1}</span>
+								{s.label}
+							</a>
+						))}
+					</div>
+					{/* Phones: one line that rolls to the section being read, like a rolling pin.
+					    Swipe it up or down for the next or previous section; tap it for the full list. */}
+					<div class="amb-drum" data-amb-drum>
+						<button type="button" class="amb-drum-btn" aria-expanded="false" aria-controls="amb-drum-list" data-amb-drum-btn>
+							<span class="amb-drum-window" aria-hidden="true">
+								<span class="amb-drum-reel" data-amb-reel>
+									<span class="amb-drum-face is-on">{g.jumpTo}</span>
+									{nav.map((s, i) => (
+										<span class="amb-drum-face">
+											<span class="amb-chip-n">{i + 1}</span>
+											{s.label}
+										</span>
+									))}
+								</span>
+							</span>
+							<span class="sr-only" data-amb-drum-sr>{g.jumpTo}</span>
+							<span class="amb-drum-all">{g.allSections}</span>
+						</button>
+						<ol id="amb-drum-list" class="amb-drum-list" hidden data-amb-drum-list>
+							{nav.map((s, i) => (
+								<li>
+									<a href={`#${s.id}`} data-amb-chip={s.id}>
+										<span class="amb-chip-n">{i + 1}</span>
+										{s.label}
+									</a>
+								</li>
+							))}
+						</ol>
+					</div>
+					<div class="amb-nav-bar" aria-hidden="true">
+						<span data-amb-progress />
+					</div>
+				</nav>
+
+				{/* ── 1. Why it matters ─────────────────────────────────── */}
+				<section id="why" class="amb-sec" data-amb-sec>
+					<div class="amb-wrap">
+						<header class="amb-head" data-reveal="up">
+							<span class="amb-num">{num("why")}</span>
+							<h2 class="amb-h2">{g.why.title}</h2>
+						</header>
+						{/* Text on one side; the example line and their own line beside it, from the paragraph down. */}
+						<div class="amb-split">
+						<div>
+							<p class="amb-text" data-reveal="up">{g.why.three}</p>
+							<h3 class="amb-sub" data-reveal="up">{g.why.talkTitle}</h3>
+							<ul class="amb-lines" data-reveal="up">
+								{g.why.talk.map((t, i) => (
+									<li>
+										{/* The impact point carries the campaign page's numbers (CampaignPage stats, editable in the CMS). */}
+										{i === 2 && stats.length ? (
+											<span>
+												{t} {g.why.numbersLead}{" "}
+												{stats.map((st, j) => (
+													<>{j === 0 ? "" : j === stats.length - 1 ? (he ? " ו־" : " and ") : ", "}<strong class="amb-stat">{st.value}</strong>{" " + (he ? st.label : st.label.charAt(0).toLowerCase() + st.label.slice(1))}{j === stats.length - 1 ? "." : ""}</>
+												))}
+											</span>
+										) : (
+											t
+										)}
+									</li>
+								))}
+							</ul>
+						</div>
+						{/* One soft panel: the example, then their own line (kept in this browser until they clear it). */}
+						<div class="amb-line" data-reveal="up">
+							<figure class="amb-line-hero">
+								<span class="amb-line-mark" aria-hidden="true">{he ? "״" : "“"}</span>
+								<figcaption class="amb-line-title">{g.why.lineTitle}</figcaption>
+								<blockquote class="amb-line-quote">{g.why.line}</blockquote>
+								<button type="button" class="amb-line-copy" data-amb-copy={g.why.line} data-copied={g.copied}>
+									<span>{g.copy}</span>
+								</button>
+							</figure>
+							<div class="amb-own" data-amb-own>
+								<label class="amb-line-title" for="amb-own-line">{g.why.ownTitle}</label>
+								<textarea id="amb-own-line" class="amb-own-box" rows="2" placeholder={g.why.ownPlaceholder} />
+								<div class="amb-own-row">
+									<button type="button" class="amb-copy amb-copy--solid" data-amb-copy="" data-copied={g.copied} data-amb-own-copy>
+										<span>{g.copy}</span>
+									</button>
+									<button type="button" class="amb-textbtn" data-amb-own-clear>{g.clear}</button>
+									<span class="amb-own-note">{g.why.ownSaved}</span>
+								</div>
+							</div>
+						</div>
+						</div>
+					</div>
+				</section>
+
+
+				{/* ── 2. Get ready ──────────────────────────────────────── */}
+				<section id="ready" class="amb-sec amb-sec--mist" data-amb-sec>
+					<div class="amb-wrap">
+						<header class="amb-head" data-reveal="up">
+							<span class="amb-num">{num("ready")}</span>
+							<h2 class="amb-h2">{g.ready.title}</h2>
+							<p class="amb-lead">{g.ready.lead}</p>
+						</header>
+						<ol class="amb-steps">
+							{g.ready.steps.map((s, i) => (
+								<li class:list={{ "is-done": "done" in s && s.done }} data-reveal="up" data-reveal-delay={String(i * 90)}>
+									<span class="amb-step-n">{i + 1}</span>
+									<h3 class="amb-h3">{s.title}</h3>
+									<p>{s.text}</p>
+									{/* Already done when they signed up: a big hand-drawn tick over the faded step. */}
+									{"done" in s && s.done && (
+										<svg class="amb-tick" viewBox="0 0 120 100" role="img" aria-label={g.stepDone}>
+											<path d="M10 55 C 22 62, 34 74, 44 88 C 60 58, 84 28, 112 8" />
+										</svg>
+									)}
+								</li>
+							))}
+						</ol>
+					</div>
+				</section>
+
+				{/* ── 3. Who to ask ─────────────────────────────────────── */}
+				<section id="who" class="amb-sec" data-amb-sec>
+					<div class="amb-wrap">
+						<header class="amb-head" data-reveal="up">
+							<span class="amb-num">{num("who")}</span>
+							<h2 class="amb-h2">{g.who.title}</h2>
+						</header>
+						{/* New or returning: returning ambassadors also see last year's donors, first. Choice kept on this device. */}
+						<div class="amb-who" data-amb-who="new" data-reveal="up">
+							<div class="amb-who-pick" role="group" aria-label={g.who.title}>
+								<button type="button" class="amb-who-btn" data-amb-who-pick="new" aria-pressed="true">
+									<strong>{g.who.newLabel}</strong>
+									<span>{g.who.pickHint}</span>
+								</button>
+								<button type="button" class="amb-who-btn" data-amb-who-pick="returning" aria-pressed="false">
+									<strong>{g.who.returningLabel}</strong>
+									<span>{g.who.pickHint}</span>
+								</button>
+							</div>
+							<p class="amb-who-note" data-only="returning">{g.who.returning}</p>
+							{/* "Build your list:" leads in bold. */}
+							<p class="amb-who-note" data-only="new">
+								<strong>{g.who.newGuide.split(":")[0]}:</strong>
+								{g.who.newGuide.slice(g.who.newGuide.indexOf(":") + 1)}
+							</p>
+							<div class="amb-cols">
+								<div>
+									<h3 class="amb-sub">{g.who.listTitle}</h3>
+									<ul class="amb-lines">
+										<li data-only="returning">{g.who.listLastYear}</li>
+										{g.who.list.map((t) => (
+											<li>{t}</li>
+										))}
+									</ul>
+								</div>
+								<div>
+									<h3 class="amb-sub">{g.who.orderTitle}</h3>
+									<ol class="amb-order">
+										<li data-only="returning">{g.who.orderLastYear}</li>
+										{g.who.order.map((t) => (
+											<li>{t}</li>
+										))}
+									</ol>
+								</div>
+							</div>
+						</div>
+						<div class="amb-notes" data-reveal="up">
+							<p><span class="amb-tag amb-tag--gold">{g.who.abroadTitle}</span>{g.who.abroad}</p>
+						</div>
+					</div>
+				</section>
+
+				{/* ── 4. How people give ────────────────────────────────── */}
+				{/* ── 4. How people give: one drop-down per way to give, any or all can be open ── */}
+				<section id="give" class="amb-sec amb-sec--green" data-amb-sec>
+					<div class="amb-wrap amb-give">
+						<header class="amb-head amb-head--light" data-reveal="up">
+							<span class="amb-num">{num("give")}</span>
+							<h2 class="amb-h2">{g.give.title}</h2>
+							<p class="amb-lead">{g.give.lead}</p>
+						</header>
+						<div class="amb-drops" data-reveal="up">
+							<details class="amb-drop" open>
+								<summary>
+									<span class="amb-drop-sym" dir="ltr">{g.give.main.tag}</span>
+									<span class="amb-drop-title">{g.give.main.title}</span>
+									<span class="amb-drop-plus" aria-hidden="true" />
+								</summary>
+								<div class="amb-drop-body">
+									<p>{g.give.main.lead}</p>
+									<dl class="amb-cur">
+										{g.give.main.currencies.map((c) => (
+											<div>
+												<dt dir="ltr">{c.code}</dt>
+												<dd>
+													<strong>{c.name}</strong> · {c.receipt}
+												</dd>
+											</div>
+										))}
+									</dl>
+									<p class="amb-drop-stuck">
+										<strong>{g.give.main.stuckTitle}</strong> {g.give.main.stuck}
+									</p>
+								</div>
+							</details>
+
+							{/* Not dollars or shekels: outside CauseMatch, with the ambassador's name in the note. */}
+							<p class="amb-drops-note">
+								<strong>{g.give.noteTitle}</strong> {g.give.note}
+							</p>
+
+							{g.give.others.map((w) => {
+								const href = w.link === "ca" ? GIVING_LINKS.israelGives : ukLink;
+								return (
+									<details class="amb-drop">
+										<summary>
+											<span class="amb-drop-sym" dir="ltr">{w.tag}</span>
+											<span class="amb-drop-title">{w.title}</span>
+											<span class="amb-drop-plus" aria-hidden="true" />
+										</summary>
+										<div class="amb-drop-body">
+											<p>{w.text}</p>
+											<p class="amb-drop-link">
+												<a href={href} target="_blank" rel="noopener" dir="ltr">
+													{w.link === "ca" ? "secured.israelgives.org" : href.replace(/^https?:\/\//, "")}
+												</a>
+												<button type="button" class="amb-copy amb-copy--line" data-amb-copy={href} data-copied={g.copied}>
+													<span>{g.copy}</span>
+												</button>
+											</p>
+										</div>
+									</details>
+								);
+							})}
+							<details class="amb-drop">
+								<summary>
+									<span class="amb-drop-sym amb-drop-sym--wide">{g.give.bankTitle}</span>
+									<span class="amb-drop-title" />
+									<span class="amb-drop-plus" aria-hidden="true" />
+								</summary>
+								<div class="amb-drop-body">
+									<p class="amb-drop-bank">
+										{bank.map((l) => (
+											<span>{l}</span>
+										))}
+									</p>
+									<p class="amb-drop-link">
+										<button type="button" class="amb-copy amb-copy--line" data-amb-copy={bank.join("\n")} data-copied={g.copied}>
+											<span>{g.give.copyBank}</span>
+										</button>
+									</p>
+								</div>
+							</details>
+						</div>
+					</div>
+				</section>
+
+				{/* ── 5. Day by day ─────────────────────────────────────── */}
+				<section id="days" class="amb-sec" data-amb-sec>
+					<div class="amb-wrap">
+						<header class="amb-head" data-reveal="up">
+							<span class="amb-num">{num("days")}</span>
+							<h2 class="amb-h2">{g.days.title}</h2>
+							<p class="amb-lead">{g.days.lead}</p>
+						</header>
+						<div class="amb-split amb-split--days">
+							<ol class="amb-timeline" data-reveal="up">
+								{/* Each row carries its dates (Israel time); the script marks today's row. */}
+								{g.days.plan.map((d) => (
+									<li class:list={["amb-tl", { "is-launch": "badge" in d && d.badge }]} data-from={"from" in d ? d.from : ""} data-to={d.to}>
+										<p class="amb-tl-day">
+											{d.day}
+											{"badge" in d && d.badge && <span class="amb-badge">{d.badge}</span>}
+											<span class="amb-today">{g.days.today}</span>
+										</p>
+										<p class="amb-tl-text">{d.text}</p>
+									</li>
+								))}
+							</ol>
+						</div>
+					</div>
+				</section>
+
+				{/* ── 6. How to ask: the phone call, then the written messages ─ */}
+				<section id="ask" class="amb-sec amb-sec--mist" data-amb-sec>
+					<div class="amb-wrap">
+						<header class="amb-head" data-reveal="up">
+							<span class="amb-num">{num("ask")}</span>
+							<h2 class="amb-h2">{g.ask.title}</h2>
+						</header>
+						{/* Golden rules: a short numbered list, title beside it on wide screens. */}
+						<aside class="amb-rules amb-rules--ask" data-reveal="up">
+							<h3 class="amb-sub">{g.days.rulesTitle}</h3>
+							<ol class="amb-rules-list">
+								{g.days.rules.map((r, i) => (
+									<li>
+										<span class="amb-chip-n">{i + 1}</span>
+										<span>{r}</span>
+									</li>
+								))}
+							</ol>
+						</aside>
+						{/* Every way to ask, in one green panel: the ways down the side, the chosen message
+						    in a phone. Each message can be edited (kept on this device), put back to the
+						    original, or cleared; their name and your page link fill in as they're typed. */}
+						<div
+							class="amb-say"
+							data-amb-say
+							data-lang={lang}
+							data-name-token={he ? "[שם]" : "[Name]"}
+							data-link-token={he ? "[הקישור לדף שלכם]" : "[your page link]"}
+							data-amb-tabs
+							data-reveal="up"
+						>
+							<div class="amb-say-side">
+								<p class="amb-say-hint">{g.ask.hint}</p>
+								<p class="amb-say-hint amb-say-hint--edit">{g.ask.hintEdit}</p>
+								<div class="amb-say-link">
+									<label for="amb-say-link">{g.ask.linkLabel}</label>
+									<input id="amb-say-link" type="url" dir="ltr" autocomplete="off" placeholder={g.ask.linkPlaceholder} data-amb-say-link />
+									<p class="amb-say-note">
+										{g.ask.linkNote}
+										<button type="button" class="amb-say-clearlink" data-amb-say-link-clear>{g.ask.linkClear}</button>
+									</p>
+								</div>
+								<div class="amb-say-tabs" role="tablist" aria-label={g.ask.title}>
+									{(["speak", "write"] as const).map((grp) => (
+										<div class="amb-say-group" role="presentation">
+											<span class="amb-say-glabel" aria-hidden="true">{grp === "speak" ? g.ask.speakLabel : g.ask.writeLabel}</span>
+											{g.ask.list.map((m, i) =>
+												m.group === grp ? (
+													<button type="button" class="amb-say-tab" role="tab" id={`amb-tab-${i}`} aria-controls={`amb-msg-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+														{m.title}
+													</button>
+												) : null,
+											)}
+										</div>
+									))}
+								</div>
+							</div>
+
+							<div class="amb-say-phone">
+								<label class="amb-say-to">
+									<span class="amb-say-avatar" aria-hidden="true" data-amb-say-avatar />
+									<span class="amb-say-to-label">{g.ask.toLabel}</span>
+									<input type="text" autocomplete="off" placeholder={g.ask.namePlaceholder} aria-label={g.ask.nameLabel} data-amb-say-name />
+								</label>
+								{g.ask.list.map((m, i) => (
+									<div class="amb-say-card" role="tabpanel" id={`amb-msg-${i}`} aria-labelledby={`amb-tab-${i}`} hidden={i !== 0}>
+										<p class="amb-say-kind">{m.title}</p>
+										{/* A layer behind the box underlines the links, since a text box can't style part of its text. */}
+										<div class="amb-say-bubble">
+											<div class="amb-say-under" aria-hidden="true" data-amb-say-under />
+											<textarea class="amb-say-box" rows="3" aria-label={m.title} data-amb-say-box data-key={m.id} data-orig={m.text}>{m.text}</textarea>
+										</div>
+										<div class="amb-say-actions">
+											<button type="button" class="amb-say-copy" data-amb-copy="" data-copied={g.copied} data-amb-say-copy>
+												<span>{g.copy}</span>
+											</button>
+											<button type="button" class="amb-say-act" data-amb-say-revert>{g.ask.revert}</button>
+											<button type="button" class="amb-say-act" data-amb-say-clear>{g.clear}</button>
+										</div>
+										{m.id === "call" && (
+											<div class="amb-say-maybe">
+												<p class="amb-say-maybe-title">{g.ask.maybeTitle}</p>
+												<p class="amb-say-maybe-text">{he ? `״${g.ask.maybe}״` : `“${g.ask.maybe}”`}</p>
+												<p class="amb-say-maybe-after">{g.ask.maybeAfter}</p>
+											</div>
+										)}
+									</div>
+								))}
+								<p class="amb-say-saved">{g.ask.saved}</p>
+							</div>
+						</div>
+					</div>
+				</section>
+
+			</main>
+		)
+	}
+	{unlocked && <AmbassadorBot lang={lang} />}
+	<Footer />
+</Layout>
+
+<style>
+	.amb {
+		--a-night: #12301b;
+		--a-deep: #1d4527;
+		--a-forest: #30683b;
+		--a-leaf: #4f8a2e;
+		--a-pale: #eef6e4;
+		--a-mist: #f6faf1;
+		--a-gold: #ecc462;
+		--a-gold-line: #d9b25c;
+		--a-gold-deep: #b48a35;
+		--a-ink: var(--color-navy-700);
+		--a-muted: var(--color-navy-600);
+		--a-line: rgb(29 69 39 / 0.12);
+		--a-radius: 0.5rem;
+		--a-sq: 0.125rem;
+		--a-nav-top: 0px;
+		color: var(--a-ink);
+		background: #fff;
+	}
+	.amb[dir="rtl"] {
+		font-family: var(--font-hebrew);
+	}
+	.amb-wrap {
+		width: min(100% - 2.5rem, 68rem);
+		margin-inline: auto;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* ── Buttons, labels ─────────────────────────────────────────── */
+	.amb-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 3rem;
+		padding: 0.8rem 1.5rem;
+		border-radius: var(--a-sq);
+		font-weight: 700;
+		font-size: 1rem;
+		transition: background-color 0.18s, box-shadow 0.18s;
+	}
+	.amb-btn--gold {
+		background: var(--a-gold);
+		color: var(--a-night);
+		box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+	}
+	.amb-btn--gold:hover {
+		background: #f3d27e;
+	}
+	.amb-btn--light {
+		background: var(--a-forest);
+		color: #fff;
+	}
+	.amb-btn--light:hover {
+		background: var(--a-deep);
+	}
+	.amb-btn--ghost {
+		color: #fff;
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75);
+	}
+	.amb-btn--ghost:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+	.amb-copy svg {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.amb-kicker {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--a-leaf);
+	}
+	.amb[dir="rtl"] .amb-kicker {
+		letter-spacing: 0;
+		font-size: 0.95rem;
+	}
+	.amb-kicker--gold {
+		display: inline-block;
+		padding: 0.35rem 0.85rem;
+		border-radius: var(--a-sq);
+		background: var(--a-forest);
+		color: #fff;
+	}
+	.amb-lang {
+		position: absolute;
+		top: 0;
+		inset-inline-end: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.4rem 0.85rem;
+		border-radius: var(--a-sq);
+		background: rgb(255 255 255 / 0.92);
+		color: var(--a-deep);
+		font-weight: 700;
+		font-size: 0.9rem;
+		box-shadow: 0 6px 18px -8px rgb(18 48 27 / 0.55);
+		transition: background-color 0.15s;
+	}
+	.amb-lang:hover {
+		background: var(--a-gold);
+	}
+	.amb-lang svg {
+		width: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.amb-lang:lang(he) {
+		font-family: var(--font-hebrew);
+	}
+
+	/* ── Locked screen ───────────────────────────────────────────── */
+	.amb-lock {
+		position: relative;
+		min-height: 100svh;
+		display: grid;
+		place-items: center;
+		padding: 7.5rem 1.25rem 4rem;
+		overflow: hidden;
+		background: var(--a-night);
+	}
+	.amb-lock-bg {
+		position: absolute;
+		inset: 0;
+	}
+	.amb-lock-bg img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: saturate(0.9);
+		transform: scale(1.06);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.amb-lock-bg img {
+			animation: amb-drift 24s ease-in-out infinite alternate;
+		}
+	}
+	@keyframes amb-drift {
+		to {
+			transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+		}
+	}
+	.amb-lock-bg::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgb(18 48 27 / 0.55), rgb(18 48 27 / 0.85));
+	}
+	.amb-lang--lock {
+		top: 0.9rem;
+		inset-inline-end: 0.9rem;
+		padding: 0.3rem 0.7rem;
+		font-size: 0.85rem;
+		background: var(--a-pale);
+		box-shadow: inset 0 0 0 1px var(--a-line);
+	}
+	.amb-lock-card {
+		position: relative;
+		z-index: 1;
+		width: min(100%, 28rem);
+		padding: 2.25rem 1.75rem 1.75rem;
+		border-radius: var(--a-radius);
+		text-align: center;
+		color: var(--a-ink);
+		background:
+			radial-gradient(70% 45% at 50% 18%, rgb(250 255 235 / 0.95), transparent 75%),
+			linear-gradient(180deg, #e6f2d8, #fff 55%);
+		box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.amb-lock-card {
+			animation: amb-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+		}
+	}
+	@keyframes amb-rise {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 1.5rem, 0);
+		}
+	}
+	.amb-lock-logo {
+		width: 11rem;
+		height: auto;
+		margin: 0 auto 1.25rem;
+	}
+	.amb-lock .amb-kicker {
+		color: var(--a-leaf);
+	}
+	.amb-lock-title {
+		margin-top: 0.4rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.9rem, 6vw, 2.4rem);
+		font-weight: 500;
+		text-transform: uppercase;
+		line-height: 1.05;
+		color: var(--a-deep);
+	}
+	.amb-lock[dir="rtl"] .amb-lock-title {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		text-transform: none;
+	}
+	.amb-lock-text {
+		margin-top: 0.6rem;
+		color: var(--a-muted);
+	}
+	.amb-code {
+		margin-top: 1.4rem;
+		display: grid;
+		gap: 0.65rem;
+	}
+	.amb-code input {
+		width: 100%;
+		min-height: 3.25rem;
+		padding: 0 1.1rem;
+		border-radius: var(--a-sq);
+		border: 1px solid rgb(29 69 39 / 0.35);
+		background: #fff;
+		color: var(--a-night);
+		font-size: 1.1rem;
+		font-weight: 600;
+		text-align: center;
+		letter-spacing: 0.06em;
+		outline: none;
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.amb-code input:focus {
+		border-color: var(--a-forest);
+		box-shadow: 0 0 0 3px rgb(236 196 98 / 0.55);
+	}
+	.amb-code.is-wrong input {
+		border-color: #c0392b;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.amb-code.is-wrong {
+			animation: amb-shake 0.45s;
+		}
+	}
+	@keyframes amb-shake {
+		20%,
+		60% {
+			transform: translateX(-8px);
+		}
+		40%,
+		80% {
+			transform: translateX(8px);
+		}
+	}
+	.amb-code-err {
+		margin-top: 0.75rem;
+		color: #a8321f;
+		font-weight: 600;
+		font-size: 0.95rem;
+	}
+	.amb-lock-out {
+		margin-top: 1.75rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--a-line);
+		display: grid;
+		gap: 0.75rem;
+		justify-items: center;
+	}
+	.amb-lock-out p {
+		color: var(--a-deep);
+		font-weight: 600;
+	}
+	.amb-lock-out .amb-btn {
+		width: 100%;
+	}
+	.amb-lock-back {
+		margin-top: 0.25rem;
+		color: var(--a-forest);
+		font-weight: 600;
+		font-size: 0.95rem;
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+		text-decoration-color: rgb(48 104 59 / 0.35);
+	}
+	.amb-lock-back:hover {
+		color: var(--a-deep);
+	}
+
+	/* ── Opening: the campaign page's spring green ───────────────── */
+	.amb-hero {
+		position: relative;
+		overflow: hidden;
+		padding: 8rem 0 4rem;
+		color: #fff;
+		text-align: center;
+		background:
+			radial-gradient(45% 38% at 50% 22%, rgb(250 255 235 / 0.7), transparent 72%),
+			linear-gradient(160deg, #a3d06a 0%, #84bc4c 30%, #62a13c 62%, #3d702d 100%);
+	}
+	.amb-hero-inner {
+		position: relative;
+	}
+	.amb-hero-logo {
+		width: min(20rem, 72vw);
+		height: auto;
+		margin: 0 auto 1.25rem;
+	}
+	.amb-chip-tag {
+		display: inline-block;
+		padding: 0.4rem 0.9rem;
+		border-radius: var(--a-sq);
+		background: var(--a-forest);
+		color: #fff;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.amb-hero-title {
+		margin: 0.9rem auto 0;
+		max-width: 40rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: clamp(2.2rem, 5.4vw, 3.6rem);
+		line-height: 1.02;
+		text-shadow: 0 2px 14px rgb(18 48 27 / 0.35);
+	}
+	.amb-hero-intro {
+		margin: 1rem auto 0;
+		max-width: 34rem;
+		font-size: 1.15rem;
+		line-height: 1.6;
+		text-shadow: 0 1px 10px rgb(18 48 27 / 0.4);
+	}
+	/* Three facts in boxes, like the campaign page's dinner facts. */
+	.amb-hero-facts {
+		margin: 1.75rem auto 0;
+		max-width: 50rem;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.75rem;
+	}
+	.amb-hero-facts > div {
+		padding: 0.95rem 0.75rem;
+		border-radius: var(--a-sq);
+		background: rgb(29 69 39 / 0.85);
+	}
+	.amb-hero-facts dt {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #ffc95a;
+	}
+	.amb-hero-facts dd {
+		margin-top: 0.3rem;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		text-transform: uppercase;
+		line-height: 1.15;
+	}
+	.amb-hero-facts .is-gold {
+		background: var(--a-gold);
+		color: var(--a-night);
+	}
+	.amb-hero-facts .is-gold dt {
+		color: rgb(18 48 27 / 0.75);
+	}
+	.amb-hero-facts .is-gold dd {
+		font-size: 1.5rem;
+	}
+	.amb[dir="rtl"] .amb-hero-facts dt {
+		letter-spacing: 0;
+		font-size: 0.9rem;
+	}
+	.amb[dir="rtl"] .amb-hero-facts dd {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		text-transform: none;
+	}
+	.amb[dir="rtl"] .amb-hero-title,
+	.amb[dir="rtl"] .amb-h2,
+	.amb[dir="rtl"] .amb-sub {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		text-transform: none;
+		letter-spacing: 0;
+	}
+	.amb[dir="rtl"] .amb-hero-title,
+	.amb[dir="rtl"] .amb-h2 {
+		line-height: 1.15;
+	}
+	.amb-start.is-soon {
+		flex-direction: column;
+		gap: 0.1rem;
+		cursor: default;
+		opacity: 0.9;
+	}
+	.amb-start.is-soon small {
+		font-size: 0.75rem;
+		font-weight: 600;
+		opacity: 0.75;
+	}
+	.amb-start {
+		margin-top: 2rem;
+	}
+	@media (max-width: 640px) {
+		.amb-hero {
+			padding-top: 6.5rem;
+		}
+		.amb-hero-facts {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+		.amb-hero-facts > div {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: 1rem;
+			text-align: start;
+		}
+		.amb-hero-facts dd {
+			margin-top: 0;
+			text-align: end;
+		}
+		.amb-hero-facts .amb-fl {
+			display: block;
+			white-space: nowrap;
+		}
+		.amb-hero-facts .amb-sep {
+			display: none;
+		}
+		/* "Every gift doubled" reads as one centred line. */
+		.amb-hero-facts .is-gold {
+			justify-content: center;
+			gap: 0.4em;
+			align-items: baseline;
+		}
+		.amb-hero-facts .is-gold dt {
+			font-family: var(--font-display);
+			font-size: 1.5rem;
+			font-weight: 400;
+			letter-spacing: 0;
+			color: var(--a-night);
+		}
+		.amb[dir="rtl"] .amb-hero-facts .is-gold dt {
+			font-family: var(--font-hebrew);
+			font-weight: 800;
+			font-size: 1.5rem;
+		}
+	}
+
+	/* ── Section buttons (sticky): square buttons that jump to a section ─ */
+	.amb-nav {
+		position: sticky;
+		top: var(--a-nav-top);
+		z-index: 40;
+		background: rgb(255 255 255 / 0.95);
+		backdrop-filter: blur(10px);
+		box-shadow: 0 1px 0 var(--a-line), 0 10px 24px -20px rgb(18 48 27 / 0.5);
+	}
+	.amb-nav-track {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding: 0.6rem 1.25rem;
+		scroll-padding-inline: 1.25rem;
+	}
+	.amb-nav-track::-webkit-scrollbar {
+		display: none;
+	}
+	.amb-nav-label {
+		flex: none;
+		margin-inline: auto 0.35rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--a-leaf);
+	}
+	.amb[dir="rtl"] .amb-nav-label {
+		letter-spacing: 0;
+		font-size: 0.9rem;
+	}
+	.amb-chip:last-child {
+		margin-inline-end: auto;
+	}
+	.amb-chip {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+		border-radius: var(--a-sq);
+		font-weight: 600;
+		font-size: 0.92rem;
+		color: var(--a-deep);
+		background: #fff;
+		box-shadow: inset 0 0 0 1px rgb(48 104 59 / 0.35), 0 2px 0 rgb(48 104 59 / 0.12);
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+	}
+	.amb[dir="rtl"] .amb-chip {
+		padding: 0.4rem 0.7rem 0.4rem 0.85rem;
+	}
+	.amb-chip:hover {
+		background: var(--a-pale);
+		box-shadow: inset 0 0 0 1px var(--a-forest), 0 2px 0 rgb(48 104 59 / 0.2);
+	}
+	/* The numbers in the handwriting of the section numbers. */
+	.amb-chip-n {
+		font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
+		font-weight: 700;
+		font-size: 1.2rem;
+		line-height: 1;
+		color: var(--a-gold-deep);
+	}
+	.amb[dir="rtl"] .amb-chip-n {
+		font-family: "Gveret Levin", var(--font-hebrew);
+		font-weight: 400;
+		font-size: 1.4rem;
+	}
+	.amb-chip.is-current {
+		background: var(--a-forest);
+		color: #fff;
+		box-shadow: none;
+	}
+	.amb-chip.is-current .amb-chip-n {
+		color: var(--a-gold);
+	}
+	/* Phones: the rolling line replaces the row of buttons. */
+	.amb-drum {
+		display: none;
+	}
+	@media (max-width: 760px) {
+		.amb-nav-track {
+			display: none;
+		}
+		.amb-drum {
+			display: block;
+			position: relative;
+		}
+	}
+	.amb-drum-btn {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		width: 100%;
+		padding: 0.35rem 1.25rem;
+		cursor: pointer;
+	}
+	.amb-drum-window {
+		position: relative;
+		display: block;
+		flex: 1;
+		height: 2.6rem;
+		overflow: hidden;
+		perspective: 300px;
+	}
+	.amb-drum-reel {
+		display: block;
+		transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+	}
+	.amb-drum-face {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 2.6rem;
+		font-weight: 700;
+		font-size: 1.02rem;
+		color: var(--a-deep);
+		white-space: nowrap;
+		transform-origin: 50% 50%;
+		transform: rotateX(-75deg);
+		opacity: 0;
+		transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.35s;
+	}
+	.amb-drum-face.is-past {
+		transform: rotateX(75deg);
+	}
+	.amb-drum-face.is-on {
+		transform: none;
+		opacity: 1;
+	}
+	.amb-drum-face:first-child {
+		font-size: 0.85rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--a-leaf);
+	}
+	.amb[dir="rtl"] .amb-drum-face:first-child {
+		letter-spacing: 0;
+		font-size: 0.95rem;
+	}
+	.amb-drum-all {
+		flex: none;
+		padding: 0.4rem 0.75rem;
+		border-radius: var(--a-sq);
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--a-forest);
+		box-shadow: inset 0 0 0 1px rgb(48 104 59 / 0.4);
+	}
+	.amb-drum-btn[aria-expanded="true"] .amb-drum-all {
+		color: #fff;
+		background: var(--a-forest);
+		box-shadow: none;
+	}
+	.amb-drum-list {
+		position: absolute;
+		inset-inline: 0;
+		top: 100%;
+		display: grid;
+		padding: 0.4rem 1.25rem 0.9rem;
+		background: rgb(255 255 255 / 0.88);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		box-shadow: 0 18px 30px -18px rgb(18 48 27 / 0.45);
+	}
+	.amb-drum-list[hidden] {
+		display: none;
+	}
+	.amb-drum-list a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.7rem 0;
+		border-bottom: 1px solid var(--a-line);
+		font-weight: 600;
+		color: var(--a-deep);
+	}
+	.amb-drum-list li:last-child a {
+		border-bottom: 0;
+	}
+	.amb-drum-list a[aria-current] {
+		color: var(--a-forest);
+		font-weight: 800;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.amb-drum-reel,
+		.amb-drum-face {
+			transition: none;
+		}
+	}
+	.amb-nav-bar {
+		height: 3px;
+	}
+	.amb-nav-bar span {
+		display: block;
+		height: 100%;
+		background: var(--a-gold-line);
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+	.amb[dir="rtl"] .amb-nav-bar span {
+		transform-origin: right;
+	}
+
+	/* ── Sections ────────────────────────────────────────────────── */
+	.amb-sec {
+		padding-block: clamp(3rem, 6vw, 4.75rem);
+		scroll-margin-top: calc(var(--a-nav-top) + 3rem);
+	}
+	.amb-sec--mist {
+		background: var(--a-mist);
+	}
+	.amb-sec--deep {
+		color: #fff;
+		background:
+			radial-gradient(50% 60% at 85% 20%, rgb(153 197 100 / 0.25), transparent 70%),
+			radial-gradient(40% 50% at 10% 90%, rgb(217 178 92 / 0.18), transparent 70%),
+			linear-gradient(160deg, var(--a-forest), var(--a-deep) 70%);
+	}
+	.amb-wrap {
+		width: min(100% - 2.5rem, 72rem);
+		margin-inline: auto;
+	}
+	.amb-head {
+		margin-bottom: 1.5rem;
+		max-width: 44rem;
+	}
+	/* Handwritten, like the campaign page's "Coming Soon!" note. */
+	.amb-num {
+		display: inline-block;
+		font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
+		font-weight: 700;
+		font-size: 2.6rem;
+		line-height: 1;
+		color: var(--a-gold-deep);
+		rotate: -6deg;
+	}
+	.amb[dir="rtl"] .amb-num {
+		font-family: "Gveret Levin", var(--font-hebrew);
+		font-weight: 400;
+		font-size: 3rem;
+		rotate: 6deg;
+	}
+	.amb-head--light .amb-num {
+		color: var(--a-gold);
+	}
+	.amb-h2 {
+		margin-top: 0.4rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		font-size: clamp(2rem, 3.8vw, 3rem);
+		line-height: 1;
+		color: var(--a-deep);
+	}
+	.amb-head--light .amb-h2 {
+		color: #fff;
+	}
+	.amb-lead {
+		margin-top: 0.6rem;
+		font-size: 1.1rem;
+		line-height: 1.55;
+		color: var(--a-muted);
+	}
+	.amb-head--light .amb-lead {
+		color: rgb(255 255 255 / 0.85);
+	}
+	.amb-text {
+		max-width: 38rem;
+		font-size: 1.05rem;
+		line-height: 1.7;
+		color: var(--a-muted);
+	}
+	.amb-text--light {
+		color: rgb(255 255 255 / 0.85);
+	}
+	/* The campaign page's leaf-green Oswald subheads ("We make it easy"). */
+	.amb-sub {
+		margin-top: 1.75rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		font-size: clamp(1.25rem, 2vw, 1.5rem);
+		line-height: 1.15;
+		color: var(--a-leaf);
+	}
+	.amb-sub:first-child {
+		margin-top: 0;
+	}
+	.amb-sub--gap {
+		margin-top: 2rem;
+	}
+	.amb-h3 {
+		font-family: var(--font-sans);
+		font-weight: 700;
+		font-size: 1.1rem;
+		line-height: 1.3;
+		color: var(--a-deep);
+	}
+	.amb[dir="rtl"] .amb-h3 {
+		font-family: var(--font-hebrew);
+	}
+
+	/* Two columns: text and a photo, or two lists side by side. */
+	.amb-split {
+		display: grid;
+		grid-template-columns: 1.05fr 0.95fr;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+	}
+	.amb-split--days {
+		grid-template-columns: 1fr;
+	}
+	.amb-cols {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+	}
+	@media (max-width: 860px) {
+		.amb-split,
+		.amb-split--days,
+		.amb-cols {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* Lists: each line opens with the campaign page's short gold dash. */
+	.amb-lines {
+		margin-top: 0.85rem;
+		display: grid;
+		gap: 0.65rem;
+	}
+	.amb-lines li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: baseline;
+		line-height: 1.5;
+		color: var(--a-ink);
+	}
+	.amb-lines li::before {
+		content: "";
+		flex: none;
+		width: 1.1rem;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--a-gold-line);
+		translate: 0 -0.3em;
+	}
+	.amb-lines--light li {
+		color: rgb(255 255 255 / 0.9);
+	}
+	.amb-lines--light li::before {
+		background: var(--a-gold);
+	}
+	.amb-order {
+		margin-top: 0.85rem;
+		display: grid;
+		gap: 0.65rem;
+		counter-reset: amb;
+	}
+	.amb-order li {
+		position: relative;
+		padding-inline-start: 1.9rem;
+		line-height: 1.5;
+		color: var(--a-ink);
+		counter-increment: amb;
+	}
+	.amb-order li::before {
+		content: counter(amb) ".";
+		position: absolute;
+		inset-inline-start: 0;
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		color: var(--a-gold-deep);
+	}
+
+	/* Small square labels, like the campaign page's date chips. */
+	.amb-tag {
+		display: inline-block;
+		margin-bottom: 0.5rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: var(--a-sq);
+		background: var(--a-pale);
+		color: var(--a-deep);
+		font-weight: 700;
+		font-size: 0.9rem;
+		line-height: 1.3;
+	}
+	.amb-tag--gold {
+		background: var(--a-gold);
+		color: var(--a-night);
+	}
+	.amb-badge {
+		display: inline-block;
+		margin-inline-start: 0.5rem;
+		padding: 0.1rem 0.5rem;
+		border-radius: var(--a-sq);
+		background: var(--a-gold);
+		color: var(--a-night);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		vertical-align: 0.15em;
+	}
+	.amb[dir="rtl"] .amb-badge {
+		letter-spacing: 0;
+		font-size: 0.8rem;
+	}
+
+	/* Copy buttons */
+	.amb-copy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.5rem 1rem;
+		border-radius: var(--a-sq);
+		font-weight: 700;
+		font-size: 0.9rem;
+		color: #fff;
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+		transition: background-color 0.18s, color 0.18s;
+		cursor: pointer;
+	}
+	.amb-copy:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+	.amb-copy--solid {
+		color: #fff;
+		background: var(--a-forest);
+		box-shadow: none;
+	}
+	.amb-copy--solid:hover {
+		background: var(--a-deep);
+	}
+	.amb-copy--line {
+		color: var(--a-forest);
+		box-shadow: inset 0 0 0 1px rgb(48 104 59 / 0.45);
+	}
+	.amb-copy--line:hover {
+		background: var(--a-pale);
+	}
+	.amb-copy.is-copied {
+		background: var(--a-gold);
+		color: var(--a-night);
+		box-shadow: none;
+	}
+	.amb-actions {
+		margin-top: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	/* 1. Why: a photo, and your line under it */
+	.amb-side {
+		display: grid;
+		gap: 1.5rem;
+	}
+	/* The example line: a quotation in the opening's green, a big gold quote mark behind it. */
+	.amb-line {
+		border-radius: 0.75rem;
+		background: #fff;
+		box-shadow: 0 24px 50px -36px rgb(18 48 27 / 0.6), inset 0 0 0 1px rgb(48 104 59 / 0.1);
+		overflow: hidden;
+	}
+	.amb-line-hero {
+		position: relative;
+		padding: clamp(1.15rem, 2.5vw, 1.6rem);
+		padding-top: clamp(1.75rem, 3.5vw, 2.1rem);
+		color: #fff;
+		background:
+			radial-gradient(70% 70% at 100% 0%, rgb(190 230 140 / 0.25), transparent 70%),
+			linear-gradient(160deg, #5a9a39 0%, #3f7a2f 55%, #2c5c26 100%);
+		isolation: isolate;
+	}
+	.amb-line-mark {
+		position: absolute;
+		inset-inline-start: clamp(0.75rem, 2vw, 1.25rem);
+		top: 0.6rem;
+		z-index: -1;
+		font-family: Georgia, "Times New Roman", serif;
+		font-size: clamp(4.5rem, 7vw, 5.5rem);
+		line-height: 0.8;
+		color: var(--a-gold);
+		opacity: 0.9;
+		pointer-events: none;
+	}
+	.amb-line-hero .amb-line-title {
+		position: relative;
+		color: #ffd772;
+		font-size: 0.82rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		padding-inline-start: clamp(3rem, 5vw, 4rem);
+	}
+	.amb[dir="rtl"] .amb-line-hero .amb-line-title {
+		letter-spacing: 0;
+		font-size: 0.95rem;
+	}
+	.amb-line-quote {
+		margin-top: 0.7rem;
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+		line-height: 1.28;
+		color: #fff;
+		text-wrap: balance;
+	}
+	.amb[dir="rtl"] .amb-line-quote {
+		font-family: var(--font-hebrew);
+		font-weight: 700;
+	}
+	.amb-line-copy {
+		margin-top: 0.85rem;
+		padding: 0.35rem 1.05rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.16);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+		color: #fff;
+		font-weight: 700;
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.amb-line-copy:hover {
+		background: rgb(255 255 255 / 0.26);
+	}
+	.amb-line-copy.is-copied {
+		background: var(--a-gold);
+		color: var(--a-night);
+		box-shadow: none;
+	}
+	.amb-line .amb-own {
+		margin: 0;
+		padding: clamp(1rem, 2.2vw, 1.35rem) clamp(1.15rem, 2.5vw, 1.6rem);
+		border-top: 0;
+	}
+	.amb-line .amb-own .amb-line-title {
+		display: block;
+		font-weight: 700;
+		font-size: 0.95rem;
+		color: var(--a-leaf);
+	}
+	/* A quiet text button: underlined word, no box. */
+	.amb-textbtn {
+		margin-top: 0.5rem;
+		padding: 0.25rem 0;
+		font-weight: 700;
+		font-size: 0.92rem;
+		color: var(--a-forest);
+		cursor: pointer;
+	}
+	.amb-textbtn:hover {
+		color: var(--a-deep);
+	}
+	.amb-textbtn.is-copied {
+		color: var(--a-gold-deep);
+	}
+	.amb-own {
+		margin-top: 1.4rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid rgb(48 104 59 / 0.15);
+	}
+	.amb-own-box {
+		display: block;
+		width: 100%;
+		margin-top: 0.5rem;
+		padding: 0.75rem 0.9rem;
+		border: 1px solid rgb(48 104 59 / 0.25);
+		border-radius: 0.375rem;
+		background: #fff;
+		color: var(--a-deep);
+		font: inherit;
+		font-size: 1.05rem;
+		font-weight: 600;
+		line-height: 1.45;
+		resize: vertical;
+		outline: none;
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.amb-own-box::placeholder {
+		color: rgb(48 104 59 / 0.5);
+		font-weight: 500;
+	}
+	.amb-own-box:focus {
+		border-color: var(--a-forest);
+		box-shadow: 0 0 0 3px rgb(48 104 59 / 0.12);
+	}
+	.amb-own-row {
+		margin-top: 0.7rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+	}
+	.amb-own-row .amb-textbtn {
+		margin-top: 0;
+	}
+	.amb-own .amb-copy:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.amb-own-note {
+		margin-inline-start: auto;
+		font-size: 0.82rem;
+		color: var(--a-muted);
+	}
+	@media (max-width: 860px) {
+		.amb-line {
+			margin-top: 2rem;
+		}
+		.amb-own-note {
+			flex-basis: 100%;
+			margin-inline-start: 0;
+		}
+	}
+	.amb-stat {
+		color: var(--a-forest);
+		font-weight: 800;
+	}
+
+	/* 2. Get ready: four steps in a row, no boxes */
+	.amb-steps {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2rem;
+	}
+	@media (max-width: 860px) {
+		.amb-steps {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 560px) {
+		.amb-steps {
+			grid-template-columns: 1fr;
+			gap: 1.4rem;
+		}
+	}
+	.amb-steps li {
+		padding-top: 0.9rem;
+		border-top: 2px solid var(--a-gold-line);
+	}
+	.amb-steps li.is-done {
+		position: relative;
+	}
+	.amb-steps li.is-done > :not(.amb-tick) {
+		opacity: 0.35;
+	}
+	.amb-tick {
+		position: absolute;
+		top: 0.4rem;
+		inset-inline-start: 20%;
+		width: 6.5rem;
+		height: auto;
+		pointer-events: none;
+	}
+	.amb-tick path {
+		fill: none;
+		stroke: var(--a-forest);
+		stroke-width: 11;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.amb-step-n {
+		display: block;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 2.4rem;
+		line-height: 1;
+		color: var(--a-gold-deep);
+	}
+	.amb-steps h3 {
+		margin-top: 0.5rem;
+	}
+	.amb-steps p {
+		margin-top: 0.35rem;
+		line-height: 1.55;
+		color: var(--a-muted);
+	}
+
+	/* 3. Who: New / Returning buttons */
+	.amb-who-pick {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 15rem));
+		gap: 0.75rem;
+		margin-bottom: 1.75rem;
+	}
+	.amb-who-btn {
+		display: grid;
+		gap: 0.15rem;
+		justify-items: start;
+		padding: 0.85rem 1.1rem;
+		border-radius: 0.375rem;
+		text-align: start;
+		color: var(--a-forest);
+		background: #fff;
+		box-shadow: inset 0 0 0 1.5px rgb(48 104 59 / 0.35);
+		cursor: pointer;
+		transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+	}
+	.amb-who-btn strong {
+		font-size: 1.05rem;
+	}
+	.amb-who-btn span {
+		font-size: 0.85rem;
+		font-weight: 600;
+		opacity: 0.8;
+	}
+	.amb-who-btn:hover {
+		background: var(--a-pale);
+	}
+	.amb-who-btn[aria-pressed="true"] {
+		color: #fff;
+		background: var(--a-forest);
+		box-shadow: none;
+	}
+	@media (max-width: 420px) {
+		.amb-who-pick {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.amb-who[data-amb-who="returning"] [data-only="new"],
+	.amb-who[data-amb-who="new"] [data-only="returning"] {
+		display: none;
+	}
+	.amb-who-note {
+		max-width: 46rem;
+		margin-bottom: 1.5rem;
+		font-size: 1.08rem;
+		line-height: 1.65;
+		color: var(--a-ink);
+	}
+	.amb-who-note strong {
+		color: var(--a-deep);
+	}
+
+	/* 3. Who: two notes under the lists */
+	.amb-notes {
+		margin-top: 2rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--a-line);
+	}
+	.amb-notes p {
+		line-height: 1.6;
+		color: var(--a-muted);
+	}
+	.amb-notes .amb-tag {
+		display: table;
+	}
+
+	/* 4. Give: the opening's green, a drop-down per way to give */
+	.amb-sec--green {
+		color: #fff;
+		background:
+			radial-gradient(60% 50% at 85% 0%, rgb(250 255 235 / 0.18), transparent 70%),
+			linear-gradient(165deg, #5e9c3a 0%, #4c8634 55%, #3d702d 100%);
+	}
+	.amb-give {
+		max-width: 52rem;
+	}
+	.amb-drops {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.amb-drop {
+		border-radius: 0.375rem;
+		background: #fff;
+		color: var(--a-ink);
+		box-shadow: 0 10px 24px -18px rgb(10 30 15 / 0.6);
+	}
+	.amb-drop summary {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.95rem 1.15rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.amb-drop summary::-webkit-details-marker {
+		display: none;
+	}
+	.amb-drop-sym {
+		flex: none;
+		min-width: 2.6rem;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		color: var(--a-forest);
+	}
+	.amb[dir="rtl"] .amb-drop-sym {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+	.amb-drop-title {
+		flex: 1;
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: var(--a-deep);
+	}
+	/* A plus that turns into a minus when open. */
+	.amb-drop-plus {
+		position: relative;
+		flex: none;
+		width: 0.85rem;
+		height: 0.85rem;
+	}
+	.amb-drop-plus::before,
+	.amb-drop-plus::after {
+		content: "";
+		position: absolute;
+		inset: 50% 0 auto;
+		height: 2px;
+		margin-top: -1px;
+		background: var(--a-forest);
+		transition: transform 0.2s;
+	}
+	.amb-drop-plus::after {
+		transform: rotate(90deg);
+	}
+	.amb-drop[open] .amb-drop-plus::after {
+		transform: rotate(0deg);
+	}
+	.amb-drop-body {
+		padding: 0 1.15rem 1.1rem;
+		padding-inline-start: calc(1.15rem + 2.6rem + 0.9rem);
+		line-height: 1.55;
+	}
+	.amb-drop-body > p + *,
+	.amb-drop-body > dl + * {
+		margin-top: 0.7rem;
+	}
+	.amb-cur {
+		margin-top: 0.6rem;
+		display: grid;
+		gap: 0.35rem;
+	}
+	.amb-cur > div {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+	}
+	.amb-cur dt {
+		min-width: 2.6rem;
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		color: var(--a-forest);
+	}
+	.amb-cur dd strong {
+		color: var(--a-deep);
+	}
+	.amb-drop-stuck {
+		padding-top: 0.7rem;
+		border-top: 1px solid var(--a-line);
+		font-size: 0.95rem;
+		color: var(--a-muted);
+	}
+	.amb-drop-stuck strong {
+		color: var(--a-gold-deep);
+	}
+	.amb-drops-note {
+		margin: 0.9rem 0 0.3rem;
+		line-height: 1.6;
+		color: rgb(255 255 255 / 0.92);
+	}
+	.amb-drops-note strong {
+		color: #ffd772;
+	}
+	.amb-drop-link {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+	}
+	.amb-drop-sym--wide {
+		white-space: nowrap;
+	}
+	.amb-drop-link .amb-copy {
+		padding: 0.3rem 0.7rem;
+		font-size: 0.8rem;
+	}
+	.amb-drop-link a {
+		font-weight: 700;
+		color: var(--a-forest);
+		text-decoration: underline;
+		text-decoration-color: var(--a-gold-line);
+		text-underline-offset: 0.25em;
+		word-break: break-all;
+	}
+	.amb-drop-bank {
+		display: grid;
+		gap: 0.1rem;
+		font-weight: 600;
+		color: var(--a-deep);
+	}
+	@media (max-width: 560px) {
+		.amb-drop-body {
+			padding-inline-start: 1.15rem;
+		}
+	}
+
+	/* 5. Days: one row per day, launch day stands out */
+	.amb-timeline {
+		display: grid;
+	}
+	.amb-tl {
+		display: grid;
+		grid-template-columns: 12rem 1fr;
+		gap: 0.25rem 1.25rem;
+		padding: 0.95rem 0;
+		border-bottom: 1px solid var(--a-line);
+	}
+	.amb-tl:last-child {
+		border-bottom: 0;
+	}
+	.amb-tl-day {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.5rem;
+		align-content: start;
+		font-weight: 700;
+		color: var(--a-deep);
+	}
+	.amb-tl-day .amb-badge,
+	.amb-tl-day .amb-today {
+		margin-inline-start: 0;
+		vertical-align: baseline;
+	}
+
+	.amb-tl-text {
+		line-height: 1.55;
+		color: var(--a-ink);
+	}
+	/* Launch day: just its badge. Today: a fine gold line and a soft tint, wherever today falls. */
+	.amb-tl {
+		position: relative;
+		transition: background-color 0.2s;
+	}
+	.amb-today {
+		display: none;
+		margin-inline-start: 0.5rem;
+		padding: 0.05rem 0.5rem;
+		border-radius: var(--a-sq);
+		box-shadow: inset 0 0 0 1px var(--a-gold-line);
+		color: var(--a-gold-deep);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		vertical-align: 0.15em;
+	}
+	.amb[dir="rtl"] .amb-today {
+		letter-spacing: 0;
+		font-size: 0.8rem;
+	}
+	/* Today: the campaign green. */
+	.amb-tl.is-today {
+		padding-inline: 1rem;
+		margin-inline: -1rem;
+		border-bottom-color: transparent;
+		border-radius: 0.375rem;
+		background: var(--a-forest);
+	}
+	.amb-tl.is-today .amb-tl-day,
+	.amb-tl.is-today .amb-tl-text {
+		color: #fff;
+	}
+	.amb-tl.is-today .amb-today {
+		display: inline-block;
+		color: #fff;
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+	}
+	@media (max-width: 640px) {
+		.amb-tl {
+			grid-template-columns: 1fr;
+		}
+	}
+	.amb-rules--ask {
+		display: grid;
+		grid-template-columns: 11rem minmax(0, 40rem);
+		gap: 0.75rem 2rem;
+		align-items: start;
+		margin-bottom: 2.75rem;
+	}
+	.amb-rules-list {
+		display: grid;
+		gap: 0.55rem;
+	}
+	.amb-rules-list li {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		font-size: 1.05rem;
+		line-height: 1.5;
+		color: var(--a-ink);
+	}
+	.amb-rules-list .amb-chip-n {
+		flex: none;
+		width: 1.1rem;
+	}
+	@media (max-width: 760px) {
+		.amb-rules--ask {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* 6. How to ask */
+	.amb-script-after {
+		margin-top: 0.75rem;
+		font-weight: 700;
+		color: var(--a-leaf);
+	}
+	/* How to ask: one green panel. The ways to ask down the side, the chosen message in a phone. */
+	.amb-say {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+		padding: clamp(1.5rem, 4vw, 3.25rem);
+		border-radius: 0.75rem;
+		color: #fff;
+		background:
+			radial-gradient(70% 60% at 10% 0%, rgb(190 230 140 / 0.22), transparent 70%),
+			linear-gradient(160deg, #5a9a39 0%, #3f7a2f 45%, #2c5c26 100%);
+		box-shadow: 0 30px 60px -40px rgb(18 48 27 / 0.7);
+	}
+	.amb-say-hint {
+		font-size: 1.12rem;
+		line-height: 1.55;
+		color: rgb(255 255 255 / 0.92);
+	}
+	.amb-say-hint--edit {
+		margin-top: 0.5rem;
+	}
+	.amb-say-tabs {
+		margin-top: 1.75rem;
+		display: grid;
+		gap: 1.5rem;
+	}
+	.amb-say-group {
+		display: grid;
+		justify-items: start;
+		gap: 0.1rem;
+	}
+	.amb-say-glabel {
+		margin-bottom: 0.35rem;
+		font-size: 0.75rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #ffd772;
+	}
+	.amb[dir="rtl"] .amb-say-glabel {
+		letter-spacing: 0;
+		font-size: 0.88rem;
+	}
+	/* A way to ask: big type; the chosen one in white with the gold dash. */
+	.amb-say-tab {
+		display: flex;
+		align-items: center;
+		padding: 0.3rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.25rem, 2vw, 1.5rem);
+		text-transform: uppercase;
+		letter-spacing: 0.01em;
+		color: rgb(255 255 255 / 0.55);
+		cursor: pointer;
+		transition: color 0.15s;
+	}
+	.amb[dir="rtl"] .amb-say-tab {
+		font-family: var(--font-hebrew);
+		font-weight: 700;
+		text-transform: none;
+	}
+	.amb-say-tab::before {
+		content: "";
+		width: 0;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--a-gold);
+		transition: width 0.2s, margin 0.2s;
+	}
+	.amb-say-tab:hover {
+		color: rgb(255 255 255 / 0.85);
+	}
+	.amb-say-tab[aria-selected="true"] {
+		color: #fff;
+	}
+	.amb-say-tab[aria-selected="true"]::before {
+		width: 1.4rem;
+		margin-inline-end: 0.7rem;
+	}
+	.amb-say-link {
+		margin-top: 1.5rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid rgb(255 255 255 / 0.2);
+	}
+	.amb-say-link label {
+		display: block;
+		font-weight: 700;
+		font-size: 0.9rem;
+		color: #ffd772;
+	}
+	.amb-say-link input {
+		width: 100%;
+		margin-top: 0.4rem;
+		padding: 0.55rem 0;
+		border: 0;
+		border-bottom: 1.5px solid rgb(255 255 255 / 0.45);
+		background: transparent;
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+		outline: none;
+		transition: border-color 0.15s;
+	}
+	.amb-say-link input::placeholder {
+		color: rgb(255 255 255 / 0.55);
+		font-weight: 500;
+	}
+	.amb-say-link input:focus {
+		border-bottom-color: #ffd772;
+	}
+	.amb[dir="rtl"] .amb-say-link input {
+		text-align: right;
+	}
+	.amb[dir="rtl"] .amb-say-link input:placeholder-shown {
+		direction: rtl;
+	}
+	.amb-say-note {
+		margin-top: 0.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1rem;
+		font-size: 0.85rem;
+		color: rgb(255 255 255 / 0.7);
+	}
+	.amb-say-clearlink {
+		font-weight: 700;
+		color: #ffd772;
+		cursor: pointer;
+	}
+
+	/* The phone */
+	.amb-say-phone {
+		overflow: hidden;
+		border-radius: 1.5rem;
+		background: #eef4e7;
+		color: var(--a-ink);
+		box-shadow:
+			0 0 0 8px rgb(255 255 255 / 0.12),
+			0 30px 50px -30px rgb(10 30 15 / 0.75);
+	}
+	.amb-say-to {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.85rem 1.1rem;
+		background: #fff;
+		border-bottom: 1px solid rgb(48 104 59 / 0.12);
+		cursor: text;
+	}
+	.amb-say-avatar {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.3rem;
+		height: 2.3rem;
+		border-radius: 50%;
+		background: var(--a-gold);
+		color: var(--a-night);
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+	}
+	.amb-say-avatar:empty {
+		background:
+			radial-gradient(circle at 50% 38%, rgb(18 48 27 / 0.35) 0 22%, transparent 23%),
+			radial-gradient(ellipse 60% 45% at 50% 100%, rgb(18 48 27 / 0.35) 0 60%, transparent 61%),
+			#e9d7a4;
+	}
+	.amb-say-to-label {
+		font-weight: 700;
+		color: var(--a-muted);
+	}
+	.amb-say-to input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.3rem 0;
+		border: 0;
+		background: transparent;
+		color: var(--a-deep);
+		font: inherit;
+		font-size: 1.1rem;
+		font-weight: 700;
+		outline: none;
+	}
+	.amb-say-to input::placeholder {
+		color: rgb(48 104 59 / 0.45);
+		font-weight: 600;
+	}
+	.amb-say-card {
+		padding: 1.25rem 1.1rem 0.4rem;
+	}
+	.amb-say-kind {
+		text-align: center;
+		font-size: 0.75rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: rgb(48 104 59 / 0.6);
+	}
+	.amb[dir="rtl"] .amb-say-kind {
+		letter-spacing: 0;
+		font-size: 0.85rem;
+	}
+	/* The message: an outgoing chat bubble you can type in */
+	.amb-say-bubble {
+		position: relative;
+		margin-top: 0.85rem;
+		margin-inline-start: 1.5rem;
+		border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+		background: #fff;
+		box-shadow: 0 1px 2px rgb(18 48 27 / 0.12);
+		transition: box-shadow 0.15s;
+	}
+	.amb[dir="rtl"] .amb-say-bubble {
+		border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+	}
+	.amb-say-bubble:focus-within {
+		box-shadow: 0 0 0 2px var(--a-forest);
+	}
+	.amb-say-box,
+	.amb-say-under {
+		display: block;
+		width: 100%;
+		padding: 0.85rem 1rem;
+		border: 0;
+		border-radius: inherit;
+		font: inherit;
+		font-size: 1.02rem;
+		line-height: 1.6;
+		letter-spacing: normal;
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+		word-break: normal;
+		tab-size: 4;
+	}
+	.amb-say-under {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		color: transparent;
+		pointer-events: none;
+	}
+	.amb-say-under :global(u) {
+		text-decoration: underline;
+		text-decoration-color: var(--a-forest);
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 0.22em;
+	}
+	.amb-say-box {
+		position: relative;
+		min-height: 4rem;
+		background: transparent;
+		color: var(--a-ink);
+		overflow: hidden;
+		resize: none;
+		outline: none;
+	}
+	.amb-say-actions {
+		margin-top: 0.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 0.4rem 1rem;
+	}
+	.amb-say-act {
+		font-size: 0.88rem;
+		font-weight: 700;
+		color: var(--a-forest);
+		cursor: pointer;
+	}
+	.amb-say-act:hover {
+		color: var(--a-deep);
+	}
+	.amb-say-copy {
+		order: 3;
+		padding: 0.55rem 1.4rem;
+		border-radius: 999px;
+		background: var(--a-forest);
+		color: #fff;
+		font-weight: 700;
+		font-size: 0.95rem;
+		cursor: pointer;
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.amb-say-copy:hover {
+		background: var(--a-deep);
+	}
+	.amb-say-copy.is-copied {
+		background: var(--a-gold);
+		color: var(--a-night);
+	}
+	.amb-say-copy:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.amb-say-maybe {
+		margin: 1.25rem 0 0.5rem;
+		margin-inline-end: 1.5rem;
+		padding: 0.85rem 1rem;
+		border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+		background: rgb(255 255 255 / 0.6);
+	}
+	.amb[dir="rtl"] .amb-say-maybe {
+		border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+	}
+	.amb-say-maybe-title,
+	.amb-say-maybe-after {
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--a-gold-deep);
+	}
+	.amb[dir="rtl"] .amb-say-maybe-title,
+	.amb[dir="rtl"] .amb-say-maybe-after {
+		letter-spacing: 0;
+		font-size: 0.9rem;
+	}
+	.amb-say-maybe-text {
+		margin-top: 0.3rem;
+		line-height: 1.55;
+	}
+	.amb-say-maybe-after {
+		margin-top: 0.5rem;
+	}
+	.amb-say-saved {
+		padding: 0.6rem 1.1rem 1rem;
+		text-align: center;
+		font-size: 0.78rem;
+		color: var(--a-muted);
+	}
+	@media (max-width: 860px) {
+		.amb-say {
+			grid-template-columns: 1fr;
+			gap: 1.75rem;
+		}
+		.amb-say-tabs {
+			margin-top: 1.25rem;
+			gap: 1rem;
+		}
+		.amb-say-group {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.25rem 1.1rem;
+		}
+		.amb-say-glabel {
+			flex-basis: 100%;
+			margin-bottom: 0;
+		}
+		.amb-say-tab {
+			font-size: 1.1rem;
+		}
+		.amb-say-tab[aria-selected="true"]::before {
+			width: 0.9rem;
+			margin-inline-end: 0.45rem;
+		}
+		.amb-say-link {
+			margin-top: 1.25rem;
+			padding-bottom: 1.1rem;
+		}
+	}
+	@media (max-width: 480px) {
+		.amb-say {
+			margin-inline: calc(var(--amb-gutter, 1.25rem) * -0.6);
+			padding: 1.4rem 1.1rem;
+		}
+		.amb-say-bubble {
+			margin-inline-start: 0.5rem;
+		}
+		.amb-say-maybe {
+			margin-inline-end: 0.5rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html:has(.amb) {
+			scroll-behavior: smooth;
+		}
+	}
+</style>
+
+<script>
+	function initAmbassadors() {
+		const main = document.querySelector<HTMLElement>(".amb");
+		if (!main) return;
+
+		// A wrong code puts the cursor back in the box, ready to try again.
+		const codeInput = document.querySelector<HTMLInputElement>("[data-amb-code] input");
+		if (codeInput) {
+			codeInput.focus();
+			codeInput.select();
+		}
+
+		// Their own line: saved on this device as they type, back on every visit,
+		// gone only when they press Clear (or empty the box).
+		const own = document.querySelector<HTMLElement>("[data-amb-own]");
+		if (own) {
+			const KEY = "rck-ambassador-line";
+			const box = own.querySelector<HTMLTextAreaElement>("textarea")!;
+			const copyBtn = own.querySelector<HTMLButtonElement>("[data-amb-own-copy]")!;
+			const store = {
+				get: () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return ""; } },
+				set: (v: string) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} },
+			};
+			const sync = () => {
+				const v = box.value.trim();
+				copyBtn.dataset.ambCopy = v;
+				copyBtn.disabled = !v;
+			};
+			box.value = store.get();
+			sync();
+			box.addEventListener("input", () => {
+				store.set(box.value.trim() ? box.value : "");
+				sync();
+			});
+			own.querySelector("[data-amb-own-clear]")?.addEventListener("click", () => {
+				box.value = "";
+				store.set("");
+				sync();
+				box.focus();
+			});
+		}
+
+		// Who to ask: new or returning ambassador, remembered on this device.
+		const who = document.querySelector<HTMLElement>("[data-amb-who]");
+		if (who) {
+			const KEY = "rck-ambassador-type";
+			const pick = (type: string) => {
+				who.dataset.ambWho = type;
+				who.querySelectorAll<HTMLButtonElement>("[data-amb-who-pick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ambWhoPick === type)));
+			};
+			try {
+				const saved = localStorage.getItem(KEY);
+				if (saved === "returning") pick(saved);
+			} catch {}
+			who.querySelectorAll<HTMLButtonElement>("[data-amb-who-pick]").forEach((b) =>
+				b.addEventListener("click", () => {
+					const type = b.dataset.ambWhoPick ?? "new";
+					pick(type);
+					try { localStorage.setItem(KEY, type); } catch {}
+				}),
+			);
+		}
+
+		// Day by day: mark today's row, by the date in Israel.
+		const todayIL = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+		document.querySelectorAll<HTMLElement>(".amb-tl").forEach((row) => {
+			const from = row.dataset.from || "0000-00-00";
+			const to = row.dataset.to || "9999-12-31";
+			row.classList.toggle("is-today", todayIL >= from && todayIL <= to);
+		});
+
+		// Messages: one shown at a time, picked from the tabs (arrow keys too).
+		document.querySelectorAll<HTMLElement>("[data-amb-tabs]").forEach((wrap) => {
+			const tabs = [...wrap.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+			const show = (tab: HTMLButtonElement, focus = false) => {
+				tabs.forEach((t) => {
+					const on = t === tab;
+					t.setAttribute("aria-selected", String(on));
+					t.tabIndex = on ? 0 : -1;
+					const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+					if (panel) panel.hidden = !on;
+				});
+				if (focus) tab.focus();
+			};
+			tabs.forEach((t, i) => {
+				t.addEventListener("click", () => show(t));
+				t.addEventListener("keydown", (e) => {
+					const rtl = main.dir === "rtl";
+					const step = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+					if (!step) return;
+					e.preventDefault();
+					show(tabs[(i + step + tabs.length) % tabs.length], true);
+				});
+			});
+		});
+
+		// How to ask: each message is a box the ambassador can edit. Behind each box is its
+		// template, with [Name] and [your page link] as placeholders; the box shows it with
+		// the name and link typed above, so they appear in every message as they're typed.
+		// Edits are kept in this browser per message; "Back to the original" forgets them.
+		const say = document.querySelector<HTMLElement>("[data-amb-say]");
+		if (say) {
+			const lang = say.dataset.lang ?? "en";
+			const nameTok = say.dataset.nameToken ?? "[Name]";
+			const linkTok = say.dataset.linkToken ?? "[your page link]";
+			const nameIn = say.querySelector<HTMLInputElement>("[data-amb-say-name]");
+			const linkIn = say.querySelector<HTMLInputElement>("[data-amb-say-link]");
+			const LINK_KEY = "rck-ambassador-link";
+			const store = {
+				get: (k: string) => {
+					try {
+						return localStorage.getItem(k);
+					} catch {
+						return null;
+					}
+				},
+				set: (k: string, v: string | null) => {
+					try {
+						if (v === null) localStorage.removeItem(k);
+						else localStorage.setItem(k, v);
+					} catch {}
+				},
+			};
+			if (linkIn) linkIn.value = store.get(LINK_KEY) ?? "";
+			const name = () => nameIn?.value.trim() ?? "";
+			const link = () => linkIn?.value.trim() ?? "";
+			const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			// Template -> what the box shows.
+			const fill = (t: string) => {
+				let out = t;
+				if (name()) out = out.split(nameTok).join(name());
+				if (link()) out = out.split(linkTok).join(link());
+				return out;
+			};
+			// What the box shows -> template (the typed name, as a whole word, goes back to [Name]).
+			const unfill = (t: string) => {
+				let out = t;
+				if (link()) out = out.split(link()).join(linkTok);
+				if (name()) out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escape(name())}(?![\\p{L}\\p{N}])`, "gu"), nameTok);
+				return out;
+			};
+			const fit = (box: HTMLTextAreaElement) => {
+				box.style.height = "auto";
+				box.style.height = `${box.scrollHeight + 2}px`;
+			};
+			// Links (a typed page link, its placeholder, rckollel.com) get an underline in the layer behind.
+			// Whatever was typed as the page link counts, with or without https://, as does anything that looks like a web address.
+			const linkRe = () =>
+				new RegExp(
+					`(${link() ? `${escape(link())}|` : ""}https?:\\/\\/[^\\s]*[^\\s.,!?;:)]|(?:www\\.)?[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:com|org|net|co\\.il|org\\.il|io|me|uk|ca)(?:\\/[^\\s]*[^\\s.,!?;:)])?|${escape(linkTok)})`,
+					"gi",
+				);
+			const html = (t: string) => t.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch] ?? ch);
+			const paint = (box: HTMLTextAreaElement) => {
+				const under = box.previousElementSibling as HTMLElement | null;
+				if (!under) return;
+				under.innerHTML =
+					box.value
+						.split(linkRe())
+						.map((part, i) => (i % 2 ? `<u>${html(part)}</u>` : html(part)))
+						.join("") + " ";
+			};
+			type Card = { box: HTMLTextAreaElement; btn: HTMLButtonElement | null; key: string; tpl: string };
+			const cards: Card[] = [];
+			const show = (c: Card) => {
+				c.box.value = fill(c.tpl);
+				paint(c.box);
+				if (c.btn) {
+					c.btn.dataset.ambCopy = c.box.value.trim();
+					c.btn.disabled = !c.box.value.trim();
+				}
+				if (!c.box.closest("[hidden]")) fit(c.box);
+			};
+			say.querySelectorAll<HTMLElement>(".amb-say-card").forEach((el) => {
+				const box = el.querySelector<HTMLTextAreaElement>("[data-amb-say-box]");
+				if (!box) return;
+				const key = `rck-ambassador-msg-${lang}-${box.dataset.key}`;
+				const c: Card = { box, btn: el.querySelector("[data-amb-say-copy]"), key, tpl: store.get(key) ?? box.dataset.orig ?? "" };
+				cards.push(c);
+				box.addEventListener("input", () => {
+					c.tpl = unfill(box.value);
+					paint(box);
+					store.set(key, c.tpl === box.dataset.orig ? null : c.tpl);
+					if (c.btn) {
+						c.btn.dataset.ambCopy = box.value.trim();
+						c.btn.disabled = !box.value.trim();
+					}
+					fit(box);
+				});
+				el.querySelector("[data-amb-say-revert]")?.addEventListener("click", () => {
+					c.tpl = box.dataset.orig ?? "";
+					store.set(key, null);
+					show(c);
+				});
+				el.querySelector("[data-amb-say-clear]")?.addEventListener("click", () => {
+					c.tpl = "";
+					store.set(key, "");
+					show(c);
+					box.focus();
+				});
+			});
+			const avatar = say.querySelector<HTMLElement>("[data-amb-say-avatar]");
+			const showAll = () => {
+				cards.forEach(show);
+				if (avatar) avatar.textContent = name().charAt(0).toUpperCase();
+			};
+			nameIn?.addEventListener("input", showAll);
+			linkIn?.addEventListener("input", () => {
+				store.set(LINK_KEY, link() || null);
+				showAll();
+			});
+			say.querySelector("[data-amb-say-link-clear]")?.addEventListener("click", () => {
+				if (!linkIn) return;
+				linkIn.value = "";
+				store.set(LINK_KEY, null);
+				showAll();
+				linkIn.focus();
+			});
+			// A box only has a height once its tab is shown.
+			say.querySelectorAll<HTMLElement>('[role="tab"]').forEach((t) =>
+				t.addEventListener("click", () => {
+					const box = document.getElementById(t.getAttribute("aria-controls") ?? "")?.querySelector<HTMLTextAreaElement>("[data-amb-say-box]");
+					if (box) requestAnimationFrame(() => fit(box));
+				}),
+			);
+			showAll();
+		}
+
+		// Copy buttons: copy the text, say "Copied!" for two seconds.
+		document.querySelectorAll<HTMLButtonElement>("[data-amb-copy]").forEach((btn) => {
+			btn.addEventListener("click", async () => {
+				const text = btn.dataset.ambCopy ?? "";
+				try {
+					await navigator.clipboard.writeText(text);
+				} catch {
+					const ta = document.createElement("textarea");
+					ta.value = text;
+					ta.style.position = "fixed";
+					ta.style.opacity = "0";
+					document.body.append(ta);
+					ta.select();
+					document.execCommand("copy");
+					ta.remove();
+				}
+				const label = btn.querySelector("span");
+				if (!label) return;
+				const was = btn.dataset.label ?? label.textContent ?? "";
+				btn.dataset.label = was;
+				label.textContent = btn.dataset.copied ?? "✓";
+				btn.classList.add("is-copied");
+				clearTimeout(Number(btn.dataset.timer));
+				btn.dataset.timer = String(
+					window.setTimeout(() => {
+						label.textContent = was;
+						btn.classList.remove("is-copied");
+					}, 2000),
+				);
+			});
+		});
+
+		const navEl = document.querySelector<HTMLElement>("[data-amb-nav]");
+		if (!navEl) return;
+		const track = navEl.querySelector<HTMLElement>("[data-amb-track]")!;
+		const chips = Array.from(navEl.querySelectorAll<HTMLAnchorElement>("[data-amb-chip]"));
+		const reel = navEl.querySelector<HTMLElement>("[data-amb-reel]");
+		const faces = reel ? Array.from(reel.children) as HTMLElement[] : [];
+		const drumBtn = navEl.querySelector<HTMLButtonElement>("[data-amb-drum-btn]");
+		const drumList = navEl.querySelector<HTMLElement>("[data-amb-drum-list]");
+		const drumSr = navEl.querySelector<HTMLElement>("[data-amb-drum-sr]");
+		// Roll the phone line to face i (0 is "Jump to", then each section).
+		const roll = (i: number) => {
+			if (!reel) return;
+			reel.style.transform = `translateY(${-i * 2.6}rem)`;
+			faces.forEach((f, j) => {
+				f.classList.toggle("is-on", j === i);
+				f.classList.toggle("is-past", j < i);
+			});
+			if (drumSr) drumSr.textContent = faces[i]?.textContent?.trim() ?? "";
+		};
+		const openList = (open: boolean) => {
+			if (!drumBtn || !drumList) return;
+			drumBtn.setAttribute("aria-expanded", String(open));
+			drumList.hidden = !open;
+		};
+		const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-amb-sec]"));
+		const progress = navEl.querySelector<HTMLElement>("[data-amb-progress]");
+		const siteNav = document.querySelector<HTMLElement>("body > nav, header nav, nav.fixed");
+
+		// The section row sits just under the site menu while the menu shows,
+		// and at the very top once the menu slides away.
+		let current = "";
+		const update = () => {
+			const navBottom = siteNav ? Math.max(0, siteNav.getBoundingClientRect().bottom) : 0;
+			main.style.setProperty("--a-nav-top", `${Math.round(navBottom)}px`);
+
+			const line = navBottom + navEl.offsetHeight + window.innerHeight * 0.25;
+			let id = "";
+			for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+			if (id !== current) {
+				current = id;
+				chips.forEach((c) => {
+					const on = c.dataset.ambChip === id;
+					c.classList.toggle("is-current", on);
+					if (on) c.setAttribute("aria-current", "true");
+					else c.removeAttribute("aria-current");
+				});
+				roll(id ? sections.findIndex((x) => x.id === id) + 1 : 0);
+				const chip = chips.find((c) => c.dataset.ambChip === id && !c.closest("[data-amb-drum]"));
+				if (chip) {
+					const tr = track.getBoundingClientRect();
+					const cr = chip.getBoundingClientRect();
+					if (cr.left < tr.left + 16 || cr.right > tr.right - 16) {
+						track.scrollBy({ left: cr.left - tr.left - (tr.width - cr.width) / 2, behavior: "smooth" });
+					}
+				}
+			}
+			if (progress && sections.length) {
+				const first = sections[0].getBoundingClientRect().top + window.scrollY;
+				const last = sections[sections.length - 1];
+				const end = last.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+				const p = Math.min(1, Math.max(0, (window.scrollY - first + line) / (end - first + line)));
+				progress.style.transform = `scaleX(${p})`;
+			}
+		};
+		// The menu slides in and out with a 0.3 s transition, so keep following
+		// it for a moment after each scroll.
+		let raf = 0;
+		let followUntil = 0;
+		const tick = () => {
+			update();
+			raf = performance.now() < followUntil ? requestAnimationFrame(tick) : 0;
+		};
+		const onScroll = () => {
+			followUntil = performance.now() + 450;
+			if (!raf) raf = requestAnimationFrame(tick);
+		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll);
+		update();
+
+		const goTo = (id: string) => {
+			const target = document.getElementById(id);
+			if (!target) return;
+			target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+			history.replaceState(null, "", `#${target.id}`);
+		};
+		chips.forEach((c) =>
+			c.addEventListener("click", (e) => {
+				e.preventDefault();
+				openList(false);
+				goTo(c.dataset.ambChip ?? "");
+			}),
+		);
+
+		// The phone line: tap for the list; swipe up for the next section, down for the previous.
+		if (drumBtn) {
+			let startY = 0;
+			let swiped = false;
+			drumBtn.addEventListener("touchstart", (e) => {
+				startY = e.touches[0].clientY;
+				swiped = false;
+			}, { passive: true });
+			drumBtn.addEventListener("touchend", (e) => {
+				const dy = e.changedTouches[0].clientY - startY;
+				if (Math.abs(dy) < 25) return;
+				swiped = true;
+				const at = sections.findIndex((x) => x.id === current);
+				const next = Math.min(sections.length - 1, Math.max(0, at + (dy < 0 ? 1 : -1)));
+				openList(false);
+				goTo(sections[next].id);
+			});
+			drumBtn.addEventListener("click", () => {
+				if (swiped) {
+					swiped = false;
+					return;
+				}
+				openList(drumBtn.getAttribute("aria-expanded") !== "true");
+			});
+			document.addEventListener("click", (e) => {
+				if (!navEl.contains(e.target as Node)) openList(false);
+			});
+		}
+
+		// The language switch opens the other language at the section being read.
+		const lang = document.querySelector<HTMLAnchorElement>("[data-amb-lang]");
+		lang?.addEventListener("click", () => {
+			if (current) lang.href = lang.href.split("#")[0] + "#" + current;
+		});
+	}
+	initAmbassadors();
+</script>

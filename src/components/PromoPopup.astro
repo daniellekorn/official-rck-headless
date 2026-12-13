@@ -23,8 +23,10 @@ interface Props {
 
 const { pathname } = Astro.props;
 // An event's sign-up page (/events/<slug>, #089) already has its own panel
-// over the flyer — a second pop-up on top would bury it.
-const config = /^\/events\/[^/]+/.test(pathname) ? null : await siteData(Astro.locals).popup;
+// over the flyer — a second pop-up on top would bury it. The ambassadors'
+// guide (/ambassadors, /ambassadors/he, #099) is a private tool page: no pop-up.
+const noPopup = /^\/events\/[^/]+/.test(pathname) || /^\/ambassadors(\/|$)/.test(pathname);
+const config = noPopup ? null : await siteData(Astro.locals).popup;
 // Someone who lands on the button's own page (/learn for a shiur, /events for
 // an event, or the flyer's `popupLink` page) is already there — don't cover the page, but still count it as
 // this session's first page.

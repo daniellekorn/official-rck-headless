@@ -1,0 +1,33 @@
+---
+/**
+ * /ambassadors — the ambassadors' guide in English (design-log #099). Open to
+ * anyone holding the code (AMBASSADOR_CODE); everyone else sees the locked
+ * screen. The page is AmbassadorView; /ambassadors/he is the Hebrew one.
+ */
+import AmbassadorView from "../components/AmbassadorView.astro";
+import { getCampaignPage } from "../lib/campaign";
+import { hasAccess, signOut, tryCode } from "../lib/ambassador-access";
+
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "private, no-cache");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+
+if (Astro.url.searchParams.has("signout")) {
+	signOut(Astro.cookies);
+	return Astro.redirect(Astro.url.pathname, 303);
+}
+
+let wrongCode = false;
+if (Astro.request.method === "POST") {
+	const form = await Astro.request.formData().catch(() => null);
+	const code = String(form?.get("code") ?? "");
+	// Back to a normal page load, so a refresh doesn't resend the form.
+	if (await tryCode(Astro.locals, Astro.cookies, code)) return Astro.redirect(Astro.url.pathname, 303);
+	wrongCode = true;
+}
+const unlocked = !wrongCode && (await hasAccess(Astro.locals, Astro.cookies));
+const page = await getCampaignPage();
+---
+
+<AmbassadorView page={page} lang="en" unlocked={unlocked} wrongCode={wrongCode} />
