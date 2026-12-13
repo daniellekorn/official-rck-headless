@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import Anthropic from "@anthropic-ai/sdk";
 import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage } from "../../lib/campaign";
@@ -17,6 +16,10 @@ export const prerender = false;
  *
  * The key is the Wix environment variable ANTHROPIC_API_KEY. Without it the
  * bot answers with a polite "not switched on yet".
+ *
+ * It calls the Messages API with plain fetch, not @anthropic-ai/sdk: with the
+ * SDK in the server bundle, every page of the live site returned 500 on the
+ * Wix runtime (14 Dec 2026).
  */
 
 const MODEL = "claude-haiku-5-5";
@@ -115,35 +118,75 @@ export const POST: APIRoute = async ({ request, locals, cookies, clientAddress }
 	const apiKey = readEnv(locals, "ANTHROPIC_API_KEY");
 	if (!apiKey) return text(NOT_ON[lang]);
 
-	const client = new Anthropic({ apiKey });
 	const system = await knowledge();
+	let upstream: Response;
+	try {
+		upstream = await fetch("https://api.anthropic.com/v1/messages", {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				"x-api-key": apiKey,
+				"anthropic-version": "2023-06-01",
+			},
+			body: JSON.stringify({
+				model: MODEL,
+				max_tokens: 900,
+				stream: true,
+				thinking: { type: "disabled" },
+				output_config: { effort: "low" },
+				system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+				messages: [
+					...turns,
+					{ role: "system", content: `Now in Israel: ${israelToday()}. The page is in ${lang === "he" ? "Hebrew" : "English"}.` },
+				],
+			}),
+		});
+	} catch (err) {
+		console.error("[ambassador-bot]", err);
+		return text(OOPS[lang]);
+	}
+	if (!upstream.ok || !upstream.body) {
+		console.error("[ambassador-bot]", upstream.status, await upstream.text().catch(() => ""));
+		return text(OOPS[lang]);
+	}
 
+	// Pass the answer's text through as it streams in (server-sent events → plain text).
+	const reader = upstream.body.getReader();
+	const dec = new TextDecoder();
+	const enc = new TextEncoder();
 	const stream = new ReadableStream<Uint8Array>({
 		async start(controller) {
-			const enc = new TextEncoder();
+			let buf = "";
 			let sent = false;
 			try {
-				const s = client.messages.stream({
-					model: MODEL,
-					max_tokens: 900,
-					thinking: { type: "disabled" },
-					output_config: { effort: "low" },
-					system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-					messages: [
-						...turns,
-						{ role: "system", content: `Now in Israel: ${israelToday()}. The page is in ${lang === "he" ? "Hebrew" : "English"}.` },
-					] as Anthropic.MessageParam[],
-				});
-				s.on("text", (delta) => {
-					sent = true;
-					controller.enqueue(enc.encode(delta));
-				});
-				const final = await s.finalMessage();
-				if (final.stop_reason === "refusal" && !sent) controller.enqueue(enc.encode(OOPS[lang]));
+				for (;;) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					buf += dec.decode(value, { stream: true });
+					let nl: number;
+					while ((nl = buf.indexOf("\n")) >= 0) {
+						const line = buf.slice(0, nl).trim();
+						buf = buf.slice(nl + 1);
+						if (!line.startsWith("data:")) continue;
+						let ev: { type?: string; delta?: { type?: string; text?: string; stop_reason?: string } };
+						try {
+							ev = JSON.parse(line.slice(5));
+						} catch {
+							continue;
+						}
+						if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta" && ev.delta.text) {
+							sent = true;
+							controller.enqueue(enc.encode(ev.delta.text));
+						} else if (ev.type === "error") {
+							console.error("[ambassador-bot] stream error", line);
+						}
+					}
+				}
 			} catch (err) {
 				console.error("[ambassador-bot]", err);
-				if (!sent) controller.enqueue(enc.encode(OOPS[lang]));
 			}
+			// Nothing came back (an error, or a refusal before any text): a friendly line instead.
+			if (!sent) controller.enqueue(enc.encode(OOPS[lang]));
 			controller.close();
 		},
 	});
