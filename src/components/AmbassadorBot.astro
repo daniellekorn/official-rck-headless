@@ -65,6 +65,44 @@ const drops = [
 
 <div class="rbot" lang={lang} dir={dir} data-rbot data-lang={lang} data-error={T.error}>
 	{/* The greeting, on the first visit only. */}
+	{/* The bottle's colours live here, never hidden: on phones the corner bottle is
+	    hidden while the chat is open, and a gradient inside a hidden SVG stops painting,
+	    which left the little header bottle white. */}
+	<svg class="rbot-defs" width="0" height="0" aria-hidden="true" focusable="false">
+					<defs>
+						<linearGradient id="rbot-cola" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="#2a0905" />
+							<stop offset="0.2" stop-color="#120304" />
+							<stop offset="0.75" stop-color="#0b0203" />
+							<stop offset="1" stop-color="#1c0504" />
+						</linearGradient>
+						<radialGradient id="rbot-glow" cx="0.5" cy="0.62" r="0.6">
+							<stop offset="0" stop-color="#7a1a0c" stop-opacity="0" />
+							<stop offset="0.8" stop-color="#8e2210" stop-opacity="0.12" />
+							<stop offset="1" stop-color="#7a1e0e" stop-opacity="0.35" />
+						</radialGradient>
+						<linearGradient id="rbot-gloss" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#fff" stop-opacity="0" />
+							<stop offset="0.5" stop-color="#fff" stop-opacity="0.55" />
+							<stop offset="1" stop-color="#fff" stop-opacity="0" />
+						</linearGradient>
+						<linearGradient id="rbot-round" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#6e1a0c" stop-opacity="0.6" />
+							<stop offset="0.12" stop-color="#000" stop-opacity="0.2" />
+							<stop offset="0.24" stop-color="#fff" stop-opacity="0.1" />
+							<stop offset="0.34" stop-color="#fff" stop-opacity="0" />
+							<stop offset="0.8" stop-color="#000" stop-opacity="0.1" />
+							<stop offset="0.93" stop-color="#6e1a0c" stop-opacity="0.4" />
+							<stop offset="1" stop-color="#000" stop-opacity="0.5" />
+						</linearGradient>
+						<linearGradient id="rbot-cap" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="#d9dde2" />
+							<stop offset="0.35" stop-color="#ffffff" />
+							<stop offset="1" stop-color="#b9bfc6" />
+						</linearGradient>
+						<clipPath id="rbot-glass"><path d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" /></clipPath>
+					</defs>
+	</svg>
 	<div class="rbot-hi" data-rbot-hi hidden>
 		<button type="button" class="rbot-hi-x" data-rbot-hi-close aria-label={T.minimize} title={T.minimize}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg></button>
 		<p class="rbot-hi-title">{T.hi}</p>
@@ -128,39 +166,6 @@ const drops = [
 		<span class="rbot-lean" data-rbot-lean>
 			<span class="rbot-jump" data-rbot-jump>
 				<svg class="rbot-svg" viewBox="0 0 70 200" aria-hidden="true">
-					<defs>
-						<linearGradient id="rbot-cola" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="#2a0905" />
-							<stop offset="0.2" stop-color="#120304" />
-							<stop offset="0.75" stop-color="#0b0203" />
-							<stop offset="1" stop-color="#1c0504" />
-						</linearGradient>
-						<radialGradient id="rbot-glow" cx="0.5" cy="0.62" r="0.6">
-							<stop offset="0" stop-color="#7a1a0c" stop-opacity="0" />
-							<stop offset="0.8" stop-color="#8e2210" stop-opacity="0.12" />
-							<stop offset="1" stop-color="#7a1e0e" stop-opacity="0.35" />
-						</radialGradient>
-						<linearGradient id="rbot-gloss" x1="0" y1="0" x2="1" y2="0">
-							<stop offset="0" stop-color="#fff" stop-opacity="0" />
-							<stop offset="0.5" stop-color="#fff" stop-opacity="0.55" />
-							<stop offset="1" stop-color="#fff" stop-opacity="0" />
-						</linearGradient>
-						<linearGradient id="rbot-round" x1="0" y1="0" x2="1" y2="0">
-							<stop offset="0" stop-color="#6e1a0c" stop-opacity="0.6" />
-							<stop offset="0.12" stop-color="#000" stop-opacity="0.2" />
-							<stop offset="0.24" stop-color="#fff" stop-opacity="0.1" />
-							<stop offset="0.34" stop-color="#fff" stop-opacity="0" />
-							<stop offset="0.8" stop-color="#000" stop-opacity="0.1" />
-							<stop offset="0.93" stop-color="#6e1a0c" stop-opacity="0.4" />
-							<stop offset="1" stop-color="#000" stop-opacity="0.5" />
-						</linearGradient>
-						<linearGradient id="rbot-cap" x1="0" y1="0" x2="1" y2="0">
-							<stop offset="0" stop-color="#d9dde2" />
-							<stop offset="0.35" stop-color="#ffffff" />
-							<stop offset="1" stop-color="#b9bfc6" />
-						</linearGradient>
-						<clipPath id="rbot-glass"><path d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" /></clipPath>
-					</defs>
 					<g id="rbot-bottle">
 						<path class="rbot-glassbody" d="M28 18H42V28C42 40 62 46 62 64V96C62 100 60 102 60 106V146C60 150 62 152 62 156V182C62 190 58 194 53 194Q49 197 45 194Q40 198 35 195Q30 198 25 194Q21 197 17 194C12 194 8 190 8 182V156C8 152 10 150 10 146V106C10 102 8 100 8 96V64C8 46 28 40 28 28Z" />
 						<g clip-path="url(#rbot-glass)">
@@ -234,6 +239,13 @@ const drops = [
 	}
 	.rbot[dir="rtl"] {
 		font-family: var(--font-hebrew);
+	}
+	.rbot-defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+		pointer-events: none;
 	}
 	.rbot [hidden] {
 		display: none !important;
@@ -948,6 +960,7 @@ const drops = [
 
 		/* "?" bubbles out of the top, a few at a time. */
 		let lastQ = 0;
+		const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
 		const fizzQ = (gap = 220) => {
 			const now = performance.now();
 			if (reduced || document.hidden || now - lastQ < gap || root.querySelectorAll(".rbot-q").length > 7) return;
@@ -958,7 +971,7 @@ const drops = [
 			q.setAttribute("aria-hidden", "true");
 			q.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 50)}px`);
 			q.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 50)}deg`);
-			q.style.setProperty("--qs", `${14 + Math.round(Math.random() * 8)}px`);
+			q.style.setProperty("--qs", `${(canHover ? 14 : 20) + Math.round(Math.random() * 8)}px`);
 			const life = 600 + Math.random() * 300;
 			q.style.setProperty("--qt", `${Math.round(life)}ms`);
 			btn.appendChild(q);
@@ -968,7 +981,6 @@ const drops = [
 
 		/* Computers: bubbles only while the mouse is on the bottle.
 		   Phones: a quick burst of two or three when scrolling down, then quiet until the scroll stops. */
-		const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
 		btn.addEventListener("pointerenter", (e) => {
 			if (e.pointerType === "mouse") fizzQ(0);
 		});
@@ -985,12 +997,16 @@ const drops = [
 				burstQuiet = 0;
 				burstUntil = 0;
 			}, 600);
-			if (burstQuiet) return;
-			if (!burstUntil) burstUntil = now + 450;
-			if (now < burstUntil) fizzQ(150);
+			if (burstQuiet) {
+				if (now < burstQuiet) return;
+				burstQuiet = 0;
+			}
+			if (!burstUntil) burstUntil = now + 650;
+			if (now < burstUntil) fizzQ(110);
 			else {
+				// Quiet for a moment, then another burst if they're still scrolling down.
 				burstUntil = 0;
-				burstQuiet = 1;
+				burstQuiet = now + 1800;
 			}
 		};
 

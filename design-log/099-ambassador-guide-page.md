@@ -174,3 +174,4 @@ Before publishing:
 ## Addendum — automatic end on January 1 (2026-12-14)
 
 See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-01, midnight Israel time) the campaign is off as if `isLive` were unticked, and `isLive` off now also closes the ambassadors' guide (both languages → /donate) and stops the bot answering. The private preview link still opens everything.
+- **Phone fixes (14 Dec 2026):** the bottle's gradients and clip path now live in their own zero-size `svg.rbot-defs`, never hidden; on phones the corner bottle is `display:none` while the chat is open, and gradients inside it stopped painting, so the header bottle showed white with a stray cap rim. Phone scroll bubbles are larger (20–28px), five in the first 0.65s of scrolling down, then another burst every ~1.8s while it continues.
