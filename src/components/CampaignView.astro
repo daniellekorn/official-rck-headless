@@ -17,7 +17,8 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import FlyerFlip from "../components/FlyerFlip.astro";
 import ImpactStats from "../components/ImpactStats.astro";
-import { parseAmounts, type CAMPAIGN_DEFAULTS } from "../lib/campaign";
+import { type CAMPAIGN_DEFAULTS } from "../lib/campaign";
+import { GIVING_LINKS } from "../lib/ambassador-guide";
 import { googleMapsUrl } from "../lib/maps";
 import { israelDateStr } from "../lib/flyers";
 
@@ -35,13 +36,15 @@ const dir = he ? "rtl" : "ltr";
 const fromStart = he ? "right" : "left";
 const fromEnd = he ? "left" : "right";
 
-const amounts = parseAmounts(page.donateAmounts);
-const startAmount = amounts[1] ?? amounts[0] ?? 360;
 const ratio = Number(page.matchRatio) > 1 ? Number(page.matchRatio) : 1;
-const donateBase = page.donateUrl || "/donate";
-const ours = donateBase.startsWith("/");
-const donateHref = (n?: number) => (ours && n ? `${donateBase}?amount=${n}` : donateBase);
-const ext = ours ? {} : { target: "_blank", rel: "noopener" };
+const donateHref = page.donateUrl || "/donate";
+const ext = donateHref.startsWith("/") ? {} : { target: "_blank", rel: "noopener" };
+// The ways to give, as on the ambassadors' guide (#099, #100): the campaign
+// page for shekels and dollars, then the UK, Canada and a bank transfer.
+const otherWays = [
+	{ ...t.give.uk, href: page.donateUrlUK || GIVING_LINKS.achisomoch },
+	{ ...t.give.ca, href: GIVING_LINKS.israelGives },
+];
 const pillars = page.pillars.filter((p) => p?.word && p?.photo);
 const stats = page.stats.filter((s) => s.value && s.label);
 const families = page.campaignPillars.split("\n").map((s) => s.trim()).filter(Boolean);
@@ -50,15 +53,6 @@ const dinnerPhotos = page.dinnerPhotos.filter(Boolean);
 const small = (src: string) =>
 	src.startsWith("/campaign/photos/") ? src.replace(/\.jpg$/, "-m.jpg") : src.includes("wixstatic") ? src.replace(/w_\d+,h_\d+/, "w_900,h_900") : src;
 const mapUrl = googleMapsUrl(`${page.dinnerVenue}, ${page.dinnerAddress}`);
-const fmt = (n: number) => n.toLocaleString("en-US");
-// Which tax receipt the donor needs decides the currency and the link:
-// shekels and dollars both go to IsraelGives (the donor picks ILS or USD
-// there); the UK goes to Achisomoch. Links and words from Rabbi Horwitz.
-const receipts = [
-	{ id: "ils", sym: "₪", href: donateBase, ...t.receipts.ils },
-	{ id: "usd", sym: "$", href: donateBase, ...t.receipts.usd },
-	...(page.donateUrlUK ? [{ id: "gbp", sym: "£", href: page.donateUrlUK, ...t.receipts.gbp }] : []),
-];
 // The top buttons follow the calendar (Israel time). Until the evening of
 // the dinner (17:00 on `dinnerDay`), "Attend dinner" leads and opens the
 // dinner's sign-up form. From then on it only scrolls to the dinner section,
@@ -275,7 +269,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			</div>
 		</section>
 
-		{/* ── Give: amounts, the match, the button ──────────────────────────────── */}
+		{/* ── Give: the match, then one drop-down per way to give ───────────────── */}
 		<section id="give" class="cpg" data-cpg>
 			<div class="cpg-inner container-page">
 				<div class="cpg-copy">
@@ -295,7 +289,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 
 				{/* No card: the controls sit straight on the green, in the flyers'
 				   look (square corners, gold label strips). */}
-				<div class="cpg-card" data-reveal="up" data-reveal-delay="180" data-ratio={ratio} data-href={donateBase}>
+				<div class="cpg-card" data-reveal="up" data-reveal-delay="180">
 					{ratio > 1 && page.donationsOpen && <p class="cpg-match">{ratio === 2 ? t.matchDoubled : `${t.matchTimes} ×${ratio}`}</p>}
 					{/* While donations aren't open (`donationsOpen` off) the controls stay
 					   in the page but hidden, and a "Coming Soon!" note shows instead. */}
@@ -306,64 +300,72 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					)}
 					{!page.donationsOpen && <p class="cpg-soon">{t.comingSoon}</p>}
 					<div class="cpg-controls" hidden={!page.donationsOpen}>
-					{/* First: the receipt decides the currency and where Donate goes. */}
-					<div class="cpg-receipt">
-						<span id="cpg-receipt-label">{t.receiptFor}</span>
-						<span class="cpg-tabs" role="radiogroup" aria-labelledby="cpg-receipt-label">
-							{receipts.map((r, i) => (
-								<button
-									type="button"
-									role="radio"
-									class="cpg-tab"
-									aria-checked={i === 0 ? "true" : "false"}
-									data-cpg-cur={r.id}
-									data-sym={r.sym}
-									data-href={r.href}
-									data-hint={r.hint}
-								>
-									{r.label} <span aria-hidden="true">{r.sym}</span>
-								</button>
+						<div class="cpg-drops">
+							<details class="cpg-drop">
+								<summary>
+									<span class="cpg-drop-sym" dir="ltr">{t.give.main.tag}</span>
+									<span class="cpg-drop-title">{t.give.main.title}</span>
+									<span class="cpg-drop-plus" aria-hidden="true" />
+								</summary>
+								<div class="cpg-drop-body">
+									<p>{t.give.main.lead}</p>
+									<dl class="cpg-cur">
+										{t.give.main.currencies.map((c) => (
+											<div>
+												<dt dir="ltr">{c.code}</dt>
+												<dd>
+													<strong>{c.name}</strong> · {c.receipt}
+												</dd>
+											</div>
+										))}
+									</dl>
+									<a href={donateHref} class="cp-btn cp-btn--gold cpg-go" {...ext}>{t.donateNow}</a>
+									<p class="cpg-drop-stuck">
+										<strong>{t.give.main.stuckTitle}</strong> {t.give.main.stuck}
+									</p>
+								</div>
+							</details>
+
+							<p class="cpg-drops-note">
+								<strong>{t.give.noteTitle}</strong> {t.give.note}
+							</p>
+
+							{otherWays.map((w) => (
+								<details class="cpg-drop">
+									<summary>
+										<span class="cpg-drop-sym" dir="ltr">{w.tag}</span>
+										<span class="cpg-drop-title">{w.title}</span>
+										<span class="cpg-drop-plus" aria-hidden="true" />
+									</summary>
+									<div class="cpg-drop-body">
+										<p>{w.text}</p>
+										<a href={w.href} class="cpg-drop-go" target="_blank" rel="noopener">
+											{w.cta}
+										</a>
+									</div>
+								</details>
 							))}
-						</span>
-					</div>
-					{amounts.length > 0 && (
-						<div class="cpg-amounts" role="group" aria-label={t.chooseAmount}>
-							{amounts.map((a) => (
-								<button type="button" class="cpg-chip" data-cpg-amount={a} aria-pressed={a === startAmount ? "true" : "false"}>
-									<span data-cpg-sym>₪</span>{fmt(a)}
-								</button>
-							))}
-							<button type="button" class="cpg-chip" data-cpg-other aria-pressed="false" aria-controls="cpg-other">{t.other}</button>
-							<label class="cpg-other" id="cpg-other" hidden>
-								<span class="sr-only">{t.yourAmount}</span>
-								<span class="cpg-other-sym" data-cpg-sym aria-hidden="true">₪</span>
-								<input type="text" inputmode="numeric" autocomplete="off" placeholder={t.enterAmount} data-cpg-other-input />
-							</label>
+							{bank.length > 0 && (
+								<details class="cpg-drop">
+									<summary>
+										<span class="cpg-drop-sym cpg-drop-sym--wide">{t.give.bankTitle}</span>
+										<span class="cpg-drop-title" />
+										<span class="cpg-drop-plus" aria-hidden="true" />
+									</summary>
+									<div class="cpg-drop-body">
+										<p>{t.give.bankText}</p>
+										<p class="cpg-drop-bank">
+											{bank.map((l) => (
+												<span>{l}</span>
+											))}
+										</p>
+										<button type="button" class="cpg-copy-btn" data-cpg-copy={bank.join("\n")} data-copied={t.give.copied}>
+											<span>{t.give.copyBank}</span>
+										</button>
+									</div>
+								</details>
+							)}
 						</div>
-					)}
-					<p class="cpg-sum" aria-live="polite">
-						<span class="cpg-you">
-							<span class="cpg-tag">{t.youGive}</span>
-							<span class="cpg-big"><span data-cpg-sym>₪</span><span data-cpg-you>{fmt(startAmount)}</span></span>
-						</span>
-						{ratio > 1 && (
-							<>
-								<svg class="cpg-arrow" viewBox="0 0 32 16" aria-hidden="true"><path d="M2 8h26M21 2l7 6-7 6" /></svg>
-								<span class="cpg-they">
-									<span class="cpg-tag">{t.rckReceives}</span>
-									<span class="cpg-big cpg-big--gold"><span data-cpg-sym>₪</span><span data-cpg-they>{fmt(startAmount * ratio)}</span></span>
-								</span>
-							</>
-						)}
-					</p>
-					<a href={donateHref(startAmount)} class="cp-btn cp-btn--gold cp-btn--lg cpg-go" data-cpg-go {...ext}>{t.donateNow}</a>
-					<p class="cpg-hint" data-cpg-hint>{receipts[0].hint}</p>
-					{bank.length > 0 && (
-						<details class="cpg-bank">
-							<summary>{t.bankTransfer}</summary>
-							<p>{bank.map((l) => <span>{l}</span>)}</p>
-						</details>
-					)}
 					</div>
 				</div>
 			</div>
@@ -1266,10 +1268,10 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	/* ── Give ───────────────────────────────────────────────────── */
 	.cpg {
 		padding-block: var(--cp-pad);
+		/* The ambassadors' guide's "How people give" green (#100). */
 		background:
-			radial-gradient(50% 60% at 85% 20%, rgb(153 197 100 / 0.25), transparent 70%),
-			radial-gradient(40% 50% at 10% 90%, rgb(217 178 92 / 0.18), transparent 70%),
-			linear-gradient(160deg, var(--cp-forest), var(--cp-deep) 70%);
+			radial-gradient(60% 50% at 85% 0%, rgb(250 255 235 / 0.18), transparent 70%),
+			linear-gradient(165deg, #5e9c3a 0%, #4c8634 55%, #3d702d 100%);
 		color: #fff;
 		scroll-margin-top: 4rem;
 	}
@@ -1313,40 +1315,6 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		font-family: var(--font-hebrew);
 		font-weight: 800;
 	}
-	/* Receipt choice under the button: plain words, the chosen one underlined in gold. */
-	.cpg-receipt {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.3rem 0.9rem;
-		font-size: 0.95rem;
-		color: rgb(255 255 255 / 0.75);
-	}
-	.cpg-tabs {
-		display: inline-flex;
-		flex-wrap: wrap;
-		gap: 0.3rem 0.9rem;
-	}
-	.cpg-tab {
-		padding-block: 0.15rem;
-		font-weight: 600;
-		color: rgb(255 255 255 / 0.8);
-		border-bottom: 2px solid transparent;
-		transition: color 0.15s, border-color 0.15s;
-	}
-	.cpg-tab:hover {
-		color: #fff;
-	}
-	.cpg-tab[aria-checked="true"] {
-		color: #fff;
-		border-bottom-color: #ecc462;
-	}
-	.cpg-hint {
-		min-height: 2.9em;
-		font-size: 0.88rem;
-		line-height: 1.45;
-		color: rgb(255 255 255 / 0.7);
-	}
 	.cpg-contact {
 		margin-top: 1.25rem;
 		max-width: 38rem;
@@ -1362,156 +1330,161 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		text-underline-offset: 3px;
 		white-space: nowrap;
 	}
-	.cpg-amounts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
+	/* The ways to give: one drop-down each, as on the ambassadors' guide. */
+	.cpg-controls {
+		width: 100%;
 	}
-	/* Square corners like the site's buttons; chosen = solid gold. */
-	.cpg-chip {
-		min-width: 4.5rem;
-		padding: 0.6rem 0.9rem;
+	.cpg-drops {
+		display: grid;
+		gap: 0.6rem;
+		width: 100%;
+	}
+	.cpg-drop {
+		border-radius: 0.375rem;
+		background: #fff;
+		color: var(--color-navy-700);
+		box-shadow: 0 10px 24px -18px rgb(10 30 15 / 0.6);
+	}
+	.cpg-drop summary {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.95rem 1.15rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.cpg-drop summary::-webkit-details-marker {
+		display: none;
+	}
+	.cpg-drop-sym {
+		flex: none;
+		min-width: 2.6rem;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		color: var(--cp-forest);
+	}
+	.cp[dir="rtl"] .cpg-drop-sym {
+		font-family: var(--font-hebrew);
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+	.cpg-drop-sym--wide {
+		white-space: nowrap;
+	}
+	.cpg-drop-title {
+		flex: 1;
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: var(--cp-deep);
+	}
+	/* A plus that turns into a minus when open. */
+	.cpg-drop-plus {
+		position: relative;
+		flex: none;
+		width: 0.85rem;
+		height: 0.85rem;
+	}
+	.cpg-drop-plus::before,
+	.cpg-drop-plus::after {
+		content: "";
+		position: absolute;
+		inset: 50% 0 auto;
+		height: 2px;
+		margin-top: -1px;
+		background: var(--cp-forest);
+		transition: transform 0.2s;
+	}
+	.cpg-drop-plus::after {
+		transform: rotate(90deg);
+	}
+	.cpg-drop[open] .cpg-drop-plus::after {
+		transform: rotate(0deg);
+	}
+	.cpg-drop-body {
+		display: grid;
+		justify-items: start;
+		gap: 0.7rem;
+		padding: 0 1.15rem 1.1rem;
+		padding-inline-start: calc(1.15rem + 2.6rem + 0.9rem);
+		line-height: 1.55;
+	}
+	.cpg-cur {
+		display: grid;
+		gap: 0.35rem;
+	}
+	.cpg-cur > div {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+	}
+	.cpg-cur dt {
+		min-width: 2.6rem;
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		color: var(--cp-forest);
+	}
+	.cpg-cur dd strong {
+		color: var(--cp-deep);
+	}
+	.cpg-go {
+		margin-block: 0.2rem;
+		min-width: min(100%, 14rem);
+	}
+	.cpg-drop-stuck {
+		padding-top: 0.7rem;
+		border-top: 1px solid rgb(29 69 39 / 0.12);
+		font-size: 0.95rem;
+		color: var(--color-navy-600);
+	}
+	.cpg-drop-stuck strong {
+		color: var(--cp-gold-deep);
+	}
+	.cpg-drops-note {
+		margin: 0.9rem 0 0.3rem;
+		line-height: 1.6;
+		color: rgb(255 255 255 / 0.92);
+	}
+	.cpg-drops-note strong {
+		color: #ffd772;
+	}
+	.cpg-drop-go {
+		font-weight: 700;
+		color: var(--cp-forest);
+		text-decoration: underline;
+		text-decoration-color: var(--cp-gold);
+		text-underline-offset: 0.25em;
+	}
+	.cpg-drop-go:hover {
+		color: var(--cp-deep);
+	}
+	.cpg-drop-bank {
+		display: grid;
+		gap: 0.1rem;
+		font-weight: 600;
+		color: var(--cp-deep);
+	}
+	.cpg-copy-btn {
+		padding: 0.3rem 0.7rem;
 		border-radius: 0.125rem;
 		font-weight: 700;
-		color: #fff;
-		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
-		transition: background-color 0.15s, color 0.15s;
-		font-variant-numeric: tabular-nums;
+		font-size: 0.8rem;
+		color: var(--cp-forest);
+		box-shadow: inset 0 0 0 1px rgb(48 104 59 / 0.45);
+		transition: background-color 0.18s, color 0.18s;
+		cursor: pointer;
 	}
-	.cpg-chip:hover {
-		background: rgb(255 255 255 / 0.1);
+	.cpg-copy-btn:hover {
+		background: var(--cp-pale);
 	}
-	.cpg-chip[aria-pressed="true"] {
-		background: #ecc462;
+	.cpg-copy-btn.is-copied {
+		background: var(--cp-gold);
 		color: var(--cp-night);
 		box-shadow: none;
 	}
-	.cpg-chip[hidden] {
-		display: none;
-	}
-	.cpg-other {
-		display: flex;
-		align-items: center;
-		width: 7.75rem;
-		border-radius: 0.125rem;
-		background: #fff;
-		color: var(--cp-deep);
-		padding-inline: 0.9rem;
-	}
-	.cpg-other[hidden] {
-		display: none;
-	}
-	.cpg-other-sym {
-		font-weight: 700;
-	}
-	.cpg-other input {
-		flex: 1;
-		min-width: 0;
-		padding: 0.6rem 0.3rem;
-		background: transparent;
-		border: 0;
-		outline: none;
-		font-weight: 700;
-		font-size: 1.05rem;
-		color: inherit;
-		font-variant-numeric: tabular-nums;
-	}
-	.cpg-other input::placeholder {
-		color: rgb(18 48 27 / 0.45);
-		font-weight: 500;
-	}
-	.cpg-other:focus-within {
-		box-shadow: 0 0 0 3px #ecc462;
-	}
-	/* "[You give] ₪360 → [RCK receives] ₪720" on one line, as the flyer sets
-	   "RECEPTION 19:15": a gold label strip, then the figure. */
-	/* Narrow: two stacked lines, labels lined up, no arrow. Wide enough:
-	   one line with the arrow between. */
-	.cpg-sum {
-		display: grid;
-		grid-template-columns: auto auto;
-		justify-content: start;
-		align-items: center;
-		gap: 0.6rem 0.75rem;
-	}
-	.cpg-you,
-	.cpg-they {
-		display: contents;
-	}
-	.cpg-arrow {
-		display: none;
-	}
-	@container (min-width: 26rem) {
-		.cpg-sum {
-			display: flex;
-			flex-wrap: nowrap;
-			gap: 1rem;
+	@media (max-width: 560px) {
+		.cpg-drop-body {
+			padding-inline-start: 1.15rem;
 		}
-		.cpg-you,
-		.cpg-they {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.6rem;
-		}
-		.cpg-arrow {
-			display: block;
-		}
-	}
-	.cpg-tag {
-		padding: 0.25rem 0.6rem;
-		border-radius: 0.125rem;
-		background: #ecc462;
-		color: var(--cp-night);
-		font-size: 0.8rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
-	.cpg-big {
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: clamp(1.9rem, 3.2vw, 2.4rem);
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-	.cpg-big--gold {
-		color: #f3d27e;
-	}
-	.cpg-arrow {
-		flex: none;
-		width: 2rem;
-		fill: none;
-		stroke: #ecc462;
-		stroke-width: 2.2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.cp[dir="rtl"] .cpg-arrow {
-		scale: -1 1;
-	}
-	.cpg-they.is-pop .cpg-big {
-		animation: cpg-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
-	}
-	@keyframes cpg-pop {
-		40% {
-			transform: scale(1.1);
-		}
-	}
-	.cpg-go {
-		min-width: min(100%, 18rem);
-	}
-	.cpg-bank {
-		font-size: 0.9rem;
-		color: rgb(255 255 255 / 0.75);
-	}
-	.cpg-bank summary {
-		cursor: pointer;
-	}
-	.cpg-bank p {
-		margin-top: 0.5rem;
-		display: grid;
 	}
 	@media (max-width: 899px) {
 		.cpg-inner {
@@ -1799,93 +1772,34 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		new IntersectionObserver(([e]) => strip.classList.toggle("is-near", e.isIntersecting), { rootMargin: "200px 0px" }).observe(strip);
 	});
 
-	// ── Give: pick an amount; the matched sum counts up to it.
-	const card = document.querySelector<HTMLElement>(".cpg-card");
-	if (card) {
-		const ratio = Number(card.dataset.ratio) || 1;
-		const base = card.dataset.href ?? "/donate";
-		const youEl = card.querySelector<HTMLElement>("[data-cpg-you]");
-		const theyEl = card.querySelector<HTMLElement>("[data-cpg-they]");
-		const theyBox = theyEl?.closest<HTMLElement>(".cpg-they");
-		const go = card.querySelector<HTMLAnchorElement>("[data-cpg-go]");
-		const chips = [...card.querySelectorAll<HTMLButtonElement>("[data-cpg-amount]")];
-		let shown = Number((theyEl?.textContent ?? "0").replace(/\D/g, ""));
-		const animateTo = (target: number) => {
-			if (!theyEl) return;
-			const from = shown;
-			shown = target;
-			if (reduced) {
-				theyEl.textContent = target.toLocaleString("en-US");
-				return;
+	// ── Give: the bank details' Copy button says "Copied!" for two seconds.
+	document.querySelectorAll<HTMLButtonElement>("[data-cpg-copy]").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const text = btn.dataset.cpgCopy ?? "";
+			try {
+				await navigator.clipboard.writeText(text);
+			} catch {
+				const ta = document.createElement("textarea");
+				ta.value = text;
+				ta.style.position = "fixed";
+				ta.style.opacity = "0";
+				document.body.append(ta);
+				ta.select();
+				document.execCommand("copy");
+				ta.remove();
 			}
-			const t0 = performance.now();
-			const step = (t: number) => {
-				const p = Math.min(1, (t - t0) / 650);
-				theyEl.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US");
-				if (p < 1) requestAnimationFrame(step);
-			};
-			requestAnimationFrame(step);
-			theyBox?.classList.remove("is-pop");
-			void theyBox?.offsetWidth;
-			theyBox?.classList.add("is-pop");
-		};
-		// The receipt choice: currency sign, link and the line under the button.
-		const tabs = [...card.querySelectorAll<HTMLButtonElement>("[data-cpg-cur]")];
-		const hint = card.querySelector<HTMLElement>("[data-cpg-hint]");
-		let href = base;
-		let amount = Number(card.querySelector<HTMLButtonElement>('[data-cpg-amount][aria-pressed="true"]')?.dataset.cpgAmount) || 0;
-		const setLink = () => {
-			if (!go) return;
-			// Our /donate (shekels) takes the amount along; outside pages open as they are.
-			const own = href.startsWith("/");
-			go.href = own && amount ? `${href}?amount=${amount}` : href;
-			go.target = own ? "" : "_blank";
-			go.rel = own ? "" : "noopener";
-		};
-		tabs.forEach((tab) =>
-			tab.addEventListener("click", () => {
-				tabs.forEach((t) => t.setAttribute("aria-checked", String(t === tab)));
-				card.querySelectorAll("[data-cpg-sym]").forEach((el) => (el.textContent = tab.dataset.sym ?? "₪"));
-				if (hint) hint.textContent = tab.dataset.hint ?? "";
-				href = tab.dataset.href || base;
-				setLink();
-			}),
-		);
-		const otherChip = card.querySelector<HTMLButtonElement>("[data-cpg-other]");
-		const otherBox = card.querySelector<HTMLElement>(".cpg-other");
-		const otherInput = card.querySelector<HTMLInputElement>("[data-cpg-other-input]");
-		const pick = (n: number, chosen: HTMLButtonElement | null) => {
-			amount = n;
-			[...chips, otherChip].forEach((c) => c?.setAttribute("aria-pressed", String(c === chosen)));
-			if (youEl) youEl.textContent = amount.toLocaleString("en-US");
-			setLink();
-			animateTo(amount * ratio);
-		};
-		chips.forEach((chip) =>
-			chip.addEventListener("click", () => {
-				if (otherBox) otherBox.hidden = true;
-				if (otherChip) otherChip.hidden = false;
-				pick(Number(chip.dataset.cpgAmount), chip);
-			}),
-		);
-		// "Other": a box for any amount; the sums follow what's typed.
-		const readOther = () => Number((otherInput?.value ?? "").replace(/\D/g, "")) || 0;
-		otherChip?.addEventListener("click", () => {
-			// The box takes the chip's place in the row, so nothing below moves.
-			otherChip.hidden = true;
-			if (otherBox) otherBox.hidden = false;
-			otherInput?.focus();
-			pick(readOther(), otherChip);
+			const label = btn.querySelector("span");
+			if (!label) return;
+			const was = btn.dataset.label ?? label.textContent ?? "";
+			btn.dataset.label = was;
+			label.textContent = btn.dataset.copied ?? "✓";
+			btn.classList.add("is-copied");
+			setTimeout(() => {
+				label.textContent = was;
+				btn.classList.remove("is-copied");
+			}, 2000);
 		});
-		otherInput?.addEventListener("input", () => {
-			const n = readOther();
-			otherInput.value = n ? n.toLocaleString("en-US") : "";
-			pick(n, otherChip);
-		});
-		otherInput?.addEventListener("keydown", (e) => {
-			if (e.key === "Enter" && go) go.click();
-		});
-	}
+	});
 
 	// ── Floating Donate: after the opening, hidden at the Give section.
 	const pill = document.querySelector<HTMLElement>("[data-cp-pill]");

@@ -63,7 +63,7 @@ export interface CampaignPage {
 
 	donateTitle?: string;
 	donateText?: string;
-	/** Where Israel (₪) and US ($) donors give: RCK's IsraelGives page, where the donor picks the currency (Rabbi Horwitz, 2026-12-02). Empty → our /donate (with the chosen amount). */
+	/** Where Israel (₪) and US ($) donors give: the CauseMatch campaign page, where the donor picks ILS or USD (Yosef, 2026-12-14, #100). Empty → our /donate. */
 	donateUrl?: string;
 	/** Whether the donate controls (and the floating Donate button) show. Off: a "Coming Soon!" note instead. */
 	donationsOpen?: boolean;
@@ -168,9 +168,8 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	donateTitle: "Double your impact",
 	donateText:
 		"During the campaign every gift is matched, so whatever you give does twice as much: keeping the beis medrash open, the shiurim running and the community growing.",
-	// The CauseMatch campaign page goes here once it's up.
-	donationsOpen: false,
-	donateUrl: "https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693",
+	donationsOpen: true,
+	donateUrl: "https://causematch.com/rck2026",
 	donateUrlUK: "https://donate.achisomoch.org/1164",
 	donateAmounts: "180, 360, 540, 1000, 1800",
 	matchRatio: 2,

@@ -595,11 +595,11 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `ambassadorUrl` | Text | Where "Become ambassador now" goes: CauseMatch's ambassador sign-up (`https://causematch.com/rck2026-signup`). Opens in a new tab. |
 | `donateTitle` / `donateText` | Text | "Double your impact" and its paragraph. |
 | `donateUrlUK` | Text | The UK giving link, for a UK tax receipt (default Achisomoch, `https://donate.achisomoch.org/1164`). Empty = no UK option. |
-| `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: RCK's IsraelGives page (`https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693`), where the donor picks the currency. A link pasted here replaces it. |
-| `donationsOpen` | Boolean | **Donations switch.** Off (the default until the CauseMatch campaign link is in): the Give section shows a yellow "Coming Soon!" note instead of "Every gift doubled", the receipt choice, amounts, "Donate now" button and bank details, and there's no floating Donate button. On: all of it shows. |
-| `donateAmounts` | Text | Comma-separated chips: `180, 360, 540, 1000, 1800`. |
-| `matchRatio` | Number | `2` = "every shekel doubled": the card shows "You give ₪360 → RCK receives ₪720". `1` or empty = no match shown. |
-| `bankDetails` | Text | "Prefer a bank transfer?" lines, one per line. |
+| `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: the CauseMatch campaign page (`https://causematch.com/rck2026`), where the donor picks ILS or USD. A link pasted here replaces it. |
+| `donationsOpen` | Boolean | **Donations switch.** On by default. Off: the Give section shows a yellow "Coming Soon!" note instead of "Every gift doubled" and the ways to give (Israel and the US with "Donate now", UK, Canada, bank transfer), and there's no floating Donate button. On: all of it shows. |
+| `donateAmounts` | Text | No longer used: the amount chips were replaced by the ways to give ([#100](design-log/100-campaign-give-ways-to-give.md)). |
+| `matchRatio` | Number | `2` = "Every gift doubled" over the ways to give. `1` or empty = no match shown. |
+| `bankDetails` | Text | The "Bank transfer" drop-down's lines, one per line (with a Copy button). |
 | `pillarsTitle` / `campaignPillars` | Text | "Thank you to our Campaign Pillars" and the families, **one per line**. |
 | `contactName` / `contactPhone` / `contactEmail` | Text | Who to ask about donating, shown in the Give section (default Rabbi Dovid Horwitz, 054-571-0582, dovidhorwitz@gmail.com). |
 | `…He` (optional, any wording field + `He`) | Text | **The Hebrew page, `/campaign/he`.** Its wording is built in (`src/lib/campaign-he.ts`); to change a Hebrew line yourself, add a field named like the English one with `He` on the end, e.g. `heroIntroHe`, `dinnerTextHe`, `donateTextHe`, `ambassadorStepsHe` (one per line), `pillar1TextHe`. Links, dates, times, amounts and photos are shared with English. **Changing English wording doesn't change the Hebrew.** See [#094](design-log/093-campaign-page-hebrew.md). |

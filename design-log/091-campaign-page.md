@@ -1,6 +1,6 @@
 # 091 — Campaign page ("Torah Together")
 
-**Status:** public since 2026-12-03 (see the last addendum). Donating stays closed ("Coming Soon!") until the CauseMatch link.
+**Status:** public since 2026-12-03 (see the last addendum). Donating: `donateUrl` is now the CauseMatch campaign page and `donationsOpen` defaults to on (#100, released 2026-12-14). The Give card's receipt tabs, amount chips and You give / RCK receives count were replaced by drop-downs per way to give (#100, 2026-12-14).
 **Date:** 2026-12-02
 **Author:** claude-session (Yosef directing)
 **Related:** #090 (Summer Kollel page, the model for this one), #089 (on-site sign-up), #083 (pop-up, campaign mode), #042 (Nedarim Plus donate page)
@@ -158,3 +158,7 @@ Yosef worried that the "December 27–29" chip at the top, right above "Attend d
 
 Yosef: the home page's moving strip should say "Attend the gala dinner!" in place of "Donate now!" now, and switch back to donating on the day of the dinner. `CampaignBanner.astro` now runs "Join our campaign · Attend the gala dinner!" / "הצטרפו לקמפיין · בואו לדינר החגיגי!" (in code, linking to `/campaign#dinner` and `/campaign/he#dinner`) while today (Israel time) is before `dinnerDay`; from that day it's `bannerText` again. `?day=YYYY-MM-DD` previews a day on the dev server.
 
+
+## Addendum — Give section rebuilt as the ambassadors' ways to give (2026-12-14)
+
+See [#100](100-campaign-give-ways-to-give.md). The receipt tabs, amount chips, "Other" box and the You give / RCK receives count described above are gone. The Give section now has one drop-down per way to give, as in the ambassadors' guide: Israel and the US (Donate now → `donateUrl`), UK (Achisomoch), Canada (Israel Gives) and bank transfer. `donateAmounts` is no longer read. `donationsOpen`, "Coming Soon!", "Every gift doubled" and the floating Donate button work as before.
