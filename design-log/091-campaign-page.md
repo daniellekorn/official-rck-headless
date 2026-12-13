@@ -162,3 +162,7 @@ Yosef: the home page's moving strip should say "Attend the gala dinner!" in plac
 ## Addendum — Give section rebuilt as the ambassadors' ways to give (2026-12-14)
 
 See [#100](100-campaign-give-ways-to-give.md). The receipt tabs, amount chips, "Other" box and the You give / RCK receives count described above are gone. The Give section now has one drop-down per way to give, as in the ambassadors' guide: Israel and the US (Donate now → `donateUrl`), UK (Achisomoch), Canada (Israel Gives) and bank transfer. `donateAmounts` is no longer read. `donationsOpen`, "Coming Soon!", "Every gift doubled" and the floating Donate button work as before.
+
+## Addendum — automatic end on January 1 (2026-12-14)
+
+See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-01, midnight Israel time) the campaign is off as if `isLive` were unticked, and `isLive` off now also closes the ambassadors' guide (both languages → /donate) and stops the bot answering. The private preview link still opens everything.

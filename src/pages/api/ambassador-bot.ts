@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
-import { getCampaignPage } from "../../lib/campaign";
+import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -40,6 +40,10 @@ const NOT_ON = {
 const OOPS = {
 	en: "Oops, I got a bit fizzy there. Please try again in a moment, or ask Rabbi Horwitz: [054-571-0582](tel:+972545710582).",
 	he: "אופס, משהו השתבש. נסו שוב עוד רגע, או שאלו את הרב הורוביץ: [054-571-0582](tel:+972545710582).",
+};
+const ENDED = {
+	en: "The campaign is over, so I'm off duty now. Thank you for everything you did! For anything else, Rabbi Dovid Horwitz is happy to help: [054-571-0582](tel:+972545710582).",
+	he: "הקמפיין הסתיים, אז סיימתי את התפקיד. תודה על כל מה שעשיתם! לכל דבר אחר הרב דוד הורוביץ ישמח לעזור: [054-571-0582](tel:+972545710582).",
 };
 const BUSY = {
 	en: "That's a lot of questions in a short time! Give me a minute and try again.",
@@ -104,6 +108,8 @@ export const POST: APIRoute = async (ctx) => {
 	}
 	const lang = body.lang === "he" ? "he" : "en";
 	if (!(await hasAccess(locals, cookies))) return text("Not allowed.", 401);
+	// Campaign over (#101): no more answers, so no more API costs.
+	if (!campaignVisibleFor(await getCampaignPage(), locals)) return text(ENDED[lang]);
 
 	const turns = cleanTurns(body.messages);
 	if (!turns) return text("Invalid request.", 400);

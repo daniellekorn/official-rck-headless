@@ -5,13 +5,18 @@
  * screen. The page is AmbassadorView; /ambassadors/he is the Hebrew one.
  */
 import AmbassadorView from "../components/AmbassadorView.astro";
-import { getCampaignPage } from "../lib/campaign";
+import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 import { hasAccess, signOut, tryCode } from "../lib/ambassador-access";
 
 export const prerender = false;
 
 Astro.response.headers.set("Cache-Control", "private, no-cache");
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+
+// Once the campaign is over (isLive off, or its end date, #101) the guide closes
+// for everyone but the private preview link; visitors land on the donate page.
+const page = await getCampaignPage();
+if (!campaignVisibleFor(page, Astro.locals)) return Astro.redirect("/donate", 302);
 
 if (Astro.url.searchParams.has("signout")) {
 	signOut(Astro.cookies);
@@ -27,7 +32,6 @@ if (Astro.request.method === "POST") {
 	wrongCode = true;
 }
 const unlocked = !wrongCode && (await hasAccess(Astro.locals, Astro.cookies));
-const page = await getCampaignPage();
 ---
 
 <AmbassadorView page={page} lang="en" unlocked={unlocked} wrongCode={wrongCode} />

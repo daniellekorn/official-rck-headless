@@ -42,6 +42,8 @@ export interface CampaignPage {
 	dinnerDay?: string;
 	/** The first campaign day as YYYY-MM-DD: from four days before it, "Donate" leads; between the two, "Become an ambassador". */
 	campaignStart?: string;
+	/** The day the campaign switches itself off, as YYYY-MM-DD (Israel time, from midnight): the same as unticking `isLive` (#101). */
+	campaignEnd?: string;
 	dinnerVenue?: string;
 	dinnerAddress?: string;
 	dinnerReception?: string;
@@ -132,6 +134,8 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	dinnerDate: "Sunday, 20 December 2026",
 	dinnerDay: "2026-12-20",
 	campaignStart: "2026-12-27",
+	// From midnight on this day (Israel time) the campaign is over: as if isLive were off (Yosef, 2026-12-14).
+	campaignEnd: "2027-01-01",
 	dinnerVenue: "Noela Hasharon Hall",
 	dinnerAddress: "3 Mishol Gil, Kfar Saba",
 	dinnerReception: "19:15",
@@ -217,6 +221,13 @@ const filled = (v: unknown) => v !== undefined && v !== null && !(typeof v === "
 export const campaignVisibleFor = (page: { isLive?: boolean }, locals: App.Locals) =>
 	page.isLive === true || locals.skPreview === true;
 
+/** Whether today (Israel time) is on or after `end` (YYYY-MM-DD). No valid date → never over. */
+export function campaignOver(end: unknown, now = new Date()): boolean {
+	if (typeof end !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(end.trim())) return false;
+	const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+	return today >= end.trim();
+}
+
 /** The row merged over the defaults. A missing collection or row → the defaults. */
 export async function getCampaignPage(): Promise<typeof CAMPAIGN_DEFAULTS> {
 	let row: Record<string, unknown> = {};
@@ -231,6 +242,9 @@ export async function getCampaignPage(): Promise<typeof CAMPAIGN_DEFAULTS> {
 	// The "last year's video" tag belongs to the built-in video only: a new
 	// video from the CMS shows no tag unless the row gives it one.
 	if (out.videoId !== CAMPAIGN_DEFAULTS.videoId && !filled(row.videoNote)) out.videoNote = "";
+	// The automatic end (#101): from `campaignEnd` the campaign is off everywhere
+	// isLive is read (page, menu link, home strip, pop-up, sitemap, ambassadors' guide).
+	if (campaignOver(out.campaignEnd)) out.isLive = false;
 	return out as typeof CAMPAIGN_DEFAULTS;
 }
 

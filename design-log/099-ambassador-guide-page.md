@@ -170,3 +170,7 @@ Before publishing:
 - **Sign out (14 Dec 2026):** adding `?signout` to the guide's address (`/ambassadors?signout`, `/ambassadors/he?signout`) deletes the access cookie and shows the locked screen again, for shared devices and for checking the sign-in page. The language buttons now carry the campaign page's half-arrows icon.
 - **No Anthropic SDK on the server (14 Dec 2026):** the first release with `@anthropic-ai/sdk` took the whole live site down (500 on every page) for about three minutes; the SDK pulls `node:child_process`, `node:fs`, `node:worker_threads` and more into the server bundle, which the Wix runtime can't load. Rolled back, then `/api/ambassador-bot` was rewritten to call the Messages API with plain `fetch` and read the stream itself. Before adding any server dependency, build and compare the `node:` imports in `dist/` against the last good build (`wix preview` doesn't work for this site, see #090).
 - **No `clientAddress` on Wix (14 Dec 2026):** reading Astro's `clientAddress` throws on the Wix runtime, so `/api/ambassador-bot` answered 500 to everyone. The brake now reads `cf-connecting-ip` / `x-forwarded-for` first and tries `clientAddress` only inside a `try`.
+
+## Addendum — automatic end on January 1 (2026-12-14)
+
+See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-01, midnight Israel time) the campaign is off as if `isLive` were unticked, and `isLive` off now also closes the ambassadors' guide (both languages → /donate) and stops the bot answering. The private preview link still opens everything.

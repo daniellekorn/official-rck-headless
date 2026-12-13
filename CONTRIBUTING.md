@@ -578,7 +578,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 
 | Field | Type | Notes |
 |---|---|---|
-| `isLive` | Boolean | **The switch.** On, or no row (the default since the campaign went public on 2026-12-03): `/campaign` and `/campaign/he` work, the green "Campaign" link shows beside Donate in the menu and the strip on the home page. Unticked in a row: `/campaign` goes to /donate and the link and strip are gone (someone holding the site's private preview link still sees it). |
+| `isLive` | Boolean | **The switch.** On, or no row (the default since the campaign went public on 2026-12-03): `/campaign` and `/campaign/he` work, the green "Campaign" link shows beside Donate in the menu and the strip on the home page. Unticked in a row: `/campaign` goes to /donate, the link and strip are gone, and the ambassadors' guide closes too (someone holding the site's private preview link still sees it). The same happens by itself from `campaignEnd`. |
 | `campaignTitle` / `campaignDates` / `heroIntro` | Text | "Torah Together", the date chip above the logo and again in the Give section (default "December 27–29"; empty = no chip; above the logo the page puts "Campaign ·" / "הקמפיין ·" before it, so type the dates alone), and the paragraph under the title. |
 | `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
 | `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
@@ -587,6 +587,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `dinnerTitle` / `dinnerDate` / `dinnerVenue` / `dinnerAddress` | Text | The dinner section. The venue links to Google Maps. |
 | `dinnerReception` / `dinnerSeated` / `dinnerFeature` / `dinnerText` | Text | `19:15`, `20:00`, "Featuring singer …", and the paragraph. |
 | `dinnerFlyer` / `dinnerFlyerHebrew` | Text | The invitation, both sides (it flips like other flyers). |
+| `campaignEnd` | Text | **The automatic end**, as `YYYY-MM-DD` (default `2027-01-01`). From midnight that day, Israel time, the campaign switches itself off, the same as unticking `isLive`: `/campaign` and `/campaign/he` go to /donate, the menu link, home strip and pop-up link go, and the ambassadors' guide (`/ambassadors`, `/ambassadors/he`) closes too, its bot included. To keep the campaign up longer, put a later date here. See [#101](design-log/101-campaign-automatic-end.md). |
 | `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until 17:00 on the dinner day, **Attend dinner** is first and gold and opens the dinner sign-up form (`dinnerSignupUrl`); from then on it stays but only scrolls down to the dinner section, and **Become an ambassador** is gold; from four days before the first campaign day, **Donate** is gold. |
 | `dinnerSignupUrl` | Text | Where "Register for the dinner" goes (this year: the Google Form already sent out). Opens in a new tab. |
 | `dinnerPhotos` | Array of text | The "Last year's dinner" photo loop. |
