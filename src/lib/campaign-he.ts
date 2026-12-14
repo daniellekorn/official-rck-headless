@@ -58,7 +58,7 @@ export const CAMPAIGN_HE = {
 /** Words that belong to the page's design rather than its content. */
 export const CAMPAIGN_UI = {
 	en: {
-		logo: { src: "/campaign/torah-together.webp", alt: "Torah Together", width: 1400, height: 764 },
+		logo: { src: "/campaign/torah-together.webp", alt: "Torah Together", width: 1050, height: 573 },
 		subWords: ["Learning", "Growing", "Building"],
 		together: "Together",
 		togetherLabel: "Learning, growing and building together",
@@ -111,7 +111,7 @@ export const CAMPAIGN_UI = {
 		switchTo: { label: "עברית", lang: "he", href: "/campaign/he", aria: "Hebrew version of this page" },
 	},
 	he: {
-		logo: { src: "/campaign/torah-yachdav.webp", alt: "תורה יחדיו", width: 1400, height: 927 },
+		logo: { src: "/campaign/torah-yachdav.webp", alt: "תורה יחדיו", width: 1050, height: 695 },
 		subWords: CAMPAIGN_HE.pillarWords,
 		together: "יחדיו",
 		togetherLabel: "לומדים, צומחים ובונים יחדיו",
