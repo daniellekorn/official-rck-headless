@@ -39,6 +39,10 @@ Website: https://www.rckollel.com
 
 ## Learning
 - Shiurim, chaburos and chavrusos for every level, in English, Hebrew and even Spanish: Daf Yomi (several shiurim, one on Zoom), Mishna Yomi, Kitzur Shulchan Aruch Yomi, Gemara b'iyun, halacha (including Practical Halacha for Women), mussar, parsha, Nach, Penimiyus HaTorah, Living Inspired (men and women), TGIF shiur and breakfast, Thursday night learning, women's parsha and Nach shiurim. Filter and flyers: /learn. Can't find something: /contact.
+- **More chaburos and chavrusos** go on beyond what's listed on /learn. (Yosef, 14 December 2026.)
+- **Morning learning for strong, independent learners (being built):** RCK is working on a morning limud for someone who can learn on their own b'chavrusa, with marei mekomos and a pace that matches the kollel, so they learn alongside the kollel and its regular morning limud. Not running yet; anyone interested can get in touch through /contact.
+- **VHP chabura (night learning, running now):** chavrusos and chaburos that go from the pasuk all the way to the halacha, with a great group of guys growing and learning together. At the end of each topic, about once every three weeks, there's a shiur that goes over everything learned and solidifies it. It's on /learn (without a flyer). Don't spell out what "VHP" stands for.
+- **Nothing that fits?** If someone doesn't see what they're looking for, RCK will help set up a chavrusa or chabura for them: /contact, or Rabbi Dovid Horwitz.
 - WhatsApp groups (links on the home page): Halacha2Go (daily halacha), Boost2Go (daily inspiration), Torah Bytes, Daf Yomi, Minyanim Schedule, Announcements.
 
 ## Davening

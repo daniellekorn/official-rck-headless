@@ -35,15 +35,15 @@ const readEnv = (locals: unknown, key: string): string | undefined => {
 
 const NOT_ON = {
 	en: "I'm not switched on yet, but I will be soon! Until then, Rabbi Dovid Horwitz is happy to help: [054-571-0582](tel:+972545710582) or [WhatsApp](https://wa.me/972545710582).",
-	he: "עוד לא הפעילו אותי, אבל זה יקרה בקרוב! בינתיים הרב דוד הורוביץ ישמח לעזור: [054-571-0582](tel:+972545710582) או [וואטסאפ](https://wa.me/972545710582).",
+	he: "עוד לא הפעילו אותי, אבל זה יקרה בקרוב! בינתיים הרב דוד הורוויץ ישמח לעזור: [054-571-0582](tel:+972545710582) או [וואטסאפ](https://wa.me/972545710582).",
 };
 const OOPS = {
 	en: "Oops, I got a bit fizzy there. Please try again in a moment, or ask Rabbi Horwitz: [054-571-0582](tel:+972545710582).",
-	he: "אופס, משהו השתבש. נסו שוב עוד רגע, או שאלו את הרב הורוביץ: [054-571-0582](tel:+972545710582).",
+	he: "אופס, משהו השתבש. נסו שוב עוד רגע, או שאלו את הרב הורוויץ: [054-571-0582](tel:+972545710582).",
 };
 const ENDED = {
 	en: "The campaign is over, so I'm off duty now. Thank you for everything you did! For anything else, Rabbi Dovid Horwitz is happy to help: [054-571-0582](tel:+972545710582).",
-	he: "הקמפיין הסתיים, אז סיימתי את התפקיד. תודה על כל מה שעשיתם! לכל דבר אחר הרב דוד הורוביץ ישמח לעזור: [054-571-0582](tel:+972545710582).",
+	he: "הקמפיין הסתיים, אז סיימתי את התפקיד. תודה על כל מה שעשיתם! לכל דבר אחר הרב דוד הורוויץ ישמח לעזור: [054-571-0582](tel:+972545710582).",
 };
 const BUSY = {
 	en: "That's a lot of questions in a short time! Give me a minute and try again.",

@@ -52,7 +52,7 @@ export const CAMPAIGN_HE = {
 
 	pillarsTitle: "תודה לעמודי התווך של הקמפיין",
 	bannerText: "הצטרפו לקמפיין · תרמו עכשיו!",
-	contactName: "הרב דוד הורביץ",
+	contactName: "הרב דוד הורוויץ",
 };
 
 /** Words that belong to the page's design rather than its content. */
