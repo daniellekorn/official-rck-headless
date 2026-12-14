@@ -1,6 +1,6 @@
 # 102 — Lighter menu logo and campaign images
 
-**Status:** implemented, not released — 2026-12-14
+**Status:** released 2026-12-14 (Yosef: "Yes, release")
 **Date:** 2026-12-14
 **Author:** claude-session (Yosef directing)
 **Related:** [#091](091-campaign-page.md) / [#094](094-campaign-page-hebrew.md) (campaign page), [#093](093-parallel-cms-and-light-logos.md) and [#095](095-private-pages-speed.md) (earlier speed work, which left the campaign dinner flyers for later)
