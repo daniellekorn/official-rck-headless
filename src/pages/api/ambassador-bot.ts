@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
+import { siteKnowledge } from "../../lib/site-knowledge";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -79,8 +80,8 @@ function cleanTurns(raw: unknown): Turn[] | null {
 }
 
 /** Everything the bot knows, in the order the instructions rank it. Same text on every request, so it caches. */
-async function knowledge(): Promise<string> {
-	const page = await getCampaignPage();
+async function knowledge(apiKey: string): Promise<string> {
+	const [page, live] = await Promise.all([getCampaignPage(), siteKnowledge(apiKey)]);
 	const { dinnerPhotos: _p, dinnerFlyer: _f, dinnerFlyerHebrew: _fh, pillars: _pi, ...campaign } = page as Record<string, unknown>;
 	return [
 		instructions,
@@ -90,7 +91,9 @@ async function knowledge(): Promise<string> {
 		JSON.stringify(campaign),
 		"# 3. The fact sheet",
 		facts,
-		"# 4. RCK in general",
+		"# 4. RCK in general: the live website",
+		live,
+		"# 5. RCK in general: notes from the office (things the website doesn't say)",
 		site,
 	].join("\n\n");
 }
@@ -131,7 +134,7 @@ export const POST: APIRoute = async (ctx) => {
 	const apiKey = readEnv(locals, "ANTHROPIC_API_KEY");
 	if (!apiKey) return text(NOT_ON[lang]);
 
-	const system = await knowledge();
+	const system = await knowledge(apiKey);
 	let upstream: Response;
 	try {
 		upstream = await fetch("https://api.anthropic.com/v1/messages", {
@@ -208,4 +211,5 @@ export const POST: APIRoute = async (ctx) => {
 		headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
 	});
 };
+
 
