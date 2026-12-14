@@ -175,3 +175,10 @@ Before publishing:
 
 See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-01, midnight Israel time) the campaign is off as if `isLive` were unticked, and `isLive` off now also closes the ambassadors' guide (both languages → /donate) and stops the bot answering. The private preview link still opens everything.
 - **Phone fixes (14 Dec 2026):** the bottle's gradients and clip path now live in their own zero-size `svg.rbot-defs`, never hidden; on phones the corner bottle is `display:none` while the chat is open, and gradients inside it stopped painting, so the header bottle showed white with a stray cap rim. Phone scroll bubbles are larger (20–28px), five in the first 0.65s of scrolling down, then another burst every ~1.8s while it continues.
+
+## Addendum: the PDF guides (14 Dec 2026)
+
+- **The "Download a short PDF guide" button now works** in both languages. The files are Yosef's 4-page Canva guides ("NEW Ambassador guide 2026, 4 pages", English `DAHdrxuq8Bw`, Hebrew `DAHdr8p4DPo`), exported as PDF (regular quality) and saved as `public/ambassadors/rck-ambassador-guide-2026.pdf` and `…-2026-he.pdf`; `GUIDE_PDF` points to them.
+- **Links in the PDFs are clickable.** Canva's export had none, so link areas were added over the printed addresses afterwards (PyMuPDF): every `rckollel.com/campaign` (→ `/campaign`, or `/campaign/he` in the Hebrew file), the Achisomoch line (→ donate.achisomoch.org/1164) and the Israel Gives line (→ `GIVING_LINKS.israelGives`). Phone numbers are left as plain text.
+- **If the Canva guide changes,** export it again and re-add the links; a fresh Canva export has none.
+- **Limit:** files in `public/` aren't behind the ambassador code. Anyone with the exact address can download them. They hold nothing that isn't on the public campaign page except the ready-made messages.

@@ -467,7 +467,10 @@ export const SECTION_IDS = ["why", "ready", "who", "give", "days", "ask"] as con
  * The short PDF guide for each language, for ambassadors who want it on their phone.
  * Put the file in public/ambassadors/ and its path here. Empty: the button shows "coming soon".
  */
-export const GUIDE_PDF: Record<"en" | "he", string> = { en: "", he: "" };
+export const GUIDE_PDF: Record<"en" | "he", string> = {
+	en: "/ambassadors/rck-ambassador-guide-2026.pdf",
+	he: "/ambassadors/rck-ambassador-guide-2026-he.pdf",
+};
 
 export const GIVING_LINKS = {
 	achisomoch: "https://donate.achisomoch.org/1164",
