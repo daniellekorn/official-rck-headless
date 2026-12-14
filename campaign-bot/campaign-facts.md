@@ -189,7 +189,7 @@ Source: the campaign's CauseMatch page, https://causematch.com/rck2026 (read 13 
 | **United States** | The ambassador's own CauseMatch page: **Donate Now**, choose **USD** (dollars) | US tax receipt |
 | **United Kingdom (England)** | Achisomoch, in pounds: https://donate.achisomoch.org/1164 | English (UK) tax receipt |
 | **Canada** | Israel Gives: https://secured.israelgives.org/give/makedonation?MakeDonation=1&AmutaGovId=580340693 | Canadian tax receipt |
-| **Bank transfer (offline)** | Bank Mizrahi, branch 423, account 105801, in the name of Halichot Shalom Raanana | For a receipt, the donor contacts Rabbi Horwitz after the transfer |
+| **Bank transfer (offline)** | Bank Mizrahi, branch 423, account 105801, in the name of Halichot Shalom Raanana (in Hebrew, exactly: הליכות שלום רעננה) | For a receipt, the donor contacts Rabbi Horwitz after the transfer |
 
 - The CauseMatch page itself takes only shekels and US dollars. Gifts there are tax-deductible in Israel (ILS) or the US (USD).
 - **Questions about donating:** Rabbi Dovid Horwitz, 054-571-0582, dovidhorwitz@gmail.com
