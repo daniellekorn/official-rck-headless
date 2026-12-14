@@ -13,6 +13,7 @@ import { getContactInfo } from "./contact-info";
 import { getWhatsappGroups } from "./whatsapp-groups";
 import { getHistory } from "./history";
 import { ricosToPlainText } from "./ricos";
+import saved from "../../campaign-bot/flyer-readings.json";
 
 /**
  * Everything the public website shows, as text, for RCK Bot (design-log #099).
@@ -20,6 +21,11 @@ import { ricosToPlainText } from "./ricos";
  * date as the site. Flyers are pictures: their wording (day, time, teacher,
  * place) is read once by Claude and kept in this server's memory, keyed by
  * the image address, so a new or changed flyer is read again automatically.
+ *
+ * Readings already made are saved in campaign-bot/flyer-readings.json
+ * (`npm run bot:flyers` refreshes it from the live site), so a server restart
+ * starts with them and only new or changed flyers are read. A flyer that's no
+ * longer on the site is simply never looked up, and the next refresh drops it.
  *
  * The whole bundle is kept for 10 minutes, so the bot's prompt stays the same
  * between questions (prompt caching) and an office edit reaches it within
@@ -75,6 +81,13 @@ const flyerText = new Map<string, Promise<string>>();
 /** Flyers whose reading has finished, read or not (a failed one isn't tried again until the server restarts). */
 const flyerDone = new Set<string>();
 
+// Start with the saved readings.
+for (const [url, text] of Object.entries((saved as { readings?: Record<string, string> }).readings ?? {})) {
+	if (!text) continue;
+	flyerText.set(url, Promise.resolve(text));
+	flyerDone.add(url);
+}
+
 async function readFlyer(url: string, apiKey: string): Promise<string> {
 	try {
 		const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -111,17 +124,38 @@ async function readFlyer(url: string, apiKey: string): Promise<string> {
 /** The flyers' wording, waiting at most `waitMs`; slower ones fill in for the next build. */
 async function flyerWords(flyers: Flyer[], apiKey: string | undefined, waitMs: number): Promise<Map<string, string>> {
 	const words = new Map<string, string>();
-	if (!apiKey) return words;
 	const jobs = flyers
 		.filter((f) => f.imageUrl)
 		.map(async (f) => {
 			const url = f.imageUrl!;
-			if (!flyerText.has(url)) flyerText.set(url, readFlyer(url, apiKey).finally(() => flyerDone.add(url)));
+			if (!flyerText.has(url)) {
+				if (!apiKey) return; // no key (local): saved readings only
+				flyerText.set(url, readFlyer(url, apiKey).finally(() => flyerDone.add(url)));
+			}
 			const t = await flyerText.get(url)!;
 			if (t) words.set(f._id, t);
 		});
 	await Promise.race([Promise.allSettled(jobs), new Promise((r) => setTimeout(r, waitMs))]);
 	return words;
+}
+
+/**
+ * Every flyer now on the site with its reading (reading any that are new),
+ * for `npm run bot:flyers` to save. Flyers that are gone aren't included, so
+ * saving this replaces the old file.
+ */
+export async function currentFlyerReadings(apiKey: string): Promise<Record<string, string>> {
+	const lists = await Promise.all((["learning", "events", "schedules", "youth"] as const).map((c) => getFlyers(c).catch(() => [] as Flyer[])));
+	const flyers = lists.flat();
+	await flyerWords(flyers, apiKey, 90_000);
+	const out: Record<string, string> = {};
+	for (const f of flyers) {
+		const url = f.imageUrl;
+		if (!url || out[url]) continue;
+		const t = await (flyerText.get(url) ?? Promise.resolve(""));
+		if (t) out[url] = t;
+	}
+	return out;
 }
 
 /* ── The bundle ────────────────────────────────────────────────────────── */

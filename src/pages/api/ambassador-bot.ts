@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
-import { siteKnowledge } from "../../lib/site-knowledge";
+import { siteKnowledge, currentFlyerReadings } from "../../lib/site-knowledge";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -212,4 +212,17 @@ export const POST: APIRoute = async (ctx) => {
 	});
 };
 
-
+/**
+ * The flyers' readings, for `npm run bot:flyers` to save into
+ * campaign-bot/flyer-readings.json (design-log #099). Same access as the bot.
+ */
+export const GET: APIRoute = async ({ url, locals, cookies }) => {
+	if (url.searchParams.get("flyers") !== "1") return text("Not found.", 404);
+	if (!(await hasAccess(locals, cookies))) return text("Not allowed.", 401);
+	const apiKey = readEnv(locals, "ANTHROPIC_API_KEY");
+	if (!apiKey) return text("No key here.", 503);
+	const readings = await currentFlyerReadings(apiKey);
+	return new Response(JSON.stringify({ savedAt: new Date().toISOString(), readings }, null, 2) + "\n", {
+		headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+	});
+};

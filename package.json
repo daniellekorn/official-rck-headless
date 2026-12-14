@@ -13,7 +13,8 @@
     "env": "wix env",
     "skills": "wix skills",
     "skill:pack": "bash scripts/pack-skill.sh",
-    "check:design-log": "node scripts/check-design-log.mjs"
+    "check:design-log": "node scripts/check-design-log.mjs",
+    "bot:flyers": "node scripts/save-flyer-readings.mjs"
   },
   "dependencies": {
     "@hebcal/core": "^6.6.0",
