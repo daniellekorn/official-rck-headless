@@ -1,5 +1,8 @@
 # 017 — Split Programming into Events + Youth pages
 
+> **Note (2026-12-14):** `/programming` and its redirect are gone (see the
+> last addendum). Nothing links there any more; it now 404s.
+
 > **Note (#031, 2026-06-30):** the `flyerEmbedUrl` field was removed from
 > `YouthPrograms` (and `PastEvents`). Flyers are now `flyerImage` / `flyerPdfUrl`
 > only. Ignore `flyerEmbedUrl` in the field tables below.
@@ -165,4 +168,8 @@ empty. The youth callout on `/events` links to `/youth`. `/programming`
 308-redirects to `/events`. No in-code link points at `/programming`. `/team`
 shows a "Youth Programming" section once youth rabbis are added there. Editor
 workflow per CONTRIBUTING.md holds.
+
+## Addendum — /programming removed (2026-12-14)
+
+Yosef asked to delete the old `/programming` address after the SEO pass listed it among the Wix main pages. Checked first: no code and no `HomePage` CMS field (hero and JoinUs CTAs now say `/events`, `/daven`, `/learn`) points there any more, so the 308 only served old bookmarks and search results. `src/pages/programming.astro` is deleted and the sitemap's redirect-only list keeps just `/drafts`; `/programming` now returns 404.
 
