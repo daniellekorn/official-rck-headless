@@ -3,6 +3,7 @@ import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 import { siteKnowledge, currentFlyerReadings } from "../../lib/site-knowledge";
+import { getComputedShabbosSchedule } from "../../lib/zmanim-schedule";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -101,6 +102,21 @@ async function knowledge(apiKey: string): Promise<string> {
 const israelToday = () =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
 
+/**
+ * The Shabbos the Daven page is showing, spelled out. With only the dates in the
+ * knowledge, the bot gave the right time but said it wasn't for this Shabbos.
+ */
+function comingShabbos(): string {
+	try {
+		const s = getComputedShabbosSchedule();
+		const rows = (list: { label: string; time: string }[]) => list.map((r) => `${r.label} ${r.time}`).join(", ");
+		return ` The coming Shabbos is ${s.parsha ? `Parshas ${s.parsha}, ` : ""}${s.dateLabel}. Its RCK times, final and correct: Friday: ${rows(s.fridayRows)}. Shabbos day: ${rows(s.dayRows)}.`;
+	} catch (err) {
+		console.error("[ambassador-bot] shabbos times", err);
+		return "";
+	}
+}
+
 export const POST: APIRoute = async (ctx) => {
 	const { request, locals, cookies } = ctx;
 	let body: { lang?: string; messages?: unknown };
@@ -153,7 +169,7 @@ export const POST: APIRoute = async (ctx) => {
 				system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
 				messages: [
 					...turns,
-					{ role: "system", content: `Now in Israel: ${israelToday()}. The page is in ${lang === "he" ? "Hebrew" : "English"}.` },
+					{ role: "system", content: `Now in Israel: ${israelToday()}.${comingShabbos()} The page is in ${lang === "he" ? "Hebrew" : "English"}.` },
 				],
 			}),
 		});

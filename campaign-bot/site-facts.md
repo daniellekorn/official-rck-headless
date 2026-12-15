@@ -1,6 +1,6 @@
 # RCK in general: what the website says
 
-Taken from rckollel.com on 13 December 2026, for the ambassador bot (design-log #099). Times that change every week (minyanim, Shabbos) are left out on purpose: the bot links to the page instead.
+Taken from rckollel.com on 13 December 2026, for the ambassador bot (design-log #099). Times that change every week (minyanim, Shabbos) are not in these notes; they are in the live website section, already worked out for this week.
 
 Website: https://www.rckollel.com
 
@@ -46,7 +46,7 @@ Website: https://www.rckollel.com
 - WhatsApp groups (links on the home page): Halacha2Go (daily halacha), Boost2Go (daily inspiration), Torah Bytes, Daf Yomi, Minyanim Schedule, Announcements.
 
 ## Davening
-- Daily minyanim: Shacharis, Mincha and Maariv. Shabbos davening at Tel Khai 8, Ra'anana, including Tefillat Yeladim. Times change every week: send people to /daven.
+- Daily minyanim: Shacharis, Mincha and Maariv. Shabbos davening at Tel Khai 8, Ra'anana, including Tefillat Yeladim. This week's times are in the live website section: give them, and link https://www.rckollel.com/daven for other weeks.
 
 ## Youth (/youth)
 - **Dor L'Dor for Boys**: father-son learning every Motzei Shabbos with the weekly ParshaLink sheet, pizza and a raffle; 60+ boys weekly. Contact: Rabbi Yosef Postelnek.
