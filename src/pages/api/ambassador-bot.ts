@@ -3,7 +3,7 @@ import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 import { siteKnowledge, currentFlyerReadings } from "../../lib/site-knowledge";
-import { getComputedShabbosSchedule } from "../../lib/zmanim-schedule";
+import { getComputedShabbosSchedule, getComputedWeekdaySchedule } from "../../lib/zmanim-schedule";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -99,8 +99,30 @@ async function knowledge(apiKey: string): Promise<string> {
 	].join("\n\n");
 }
 
-const israelToday = () =>
-	new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
+const israelDay = (locale: string, daysAhead = 0) =>
+	new Intl.DateTimeFormat(locale, { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(Date.now() + daysAhead * 86_400_000));
+
+/** The day, with its Hebrew name too: asked in Hebrew, the bot mixed up the days of the week. */
+const israelNow = () => {
+	const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" }).format(new Date());
+	return `Now in Israel: ${israelDay("en-GB")} (${israelDay("he-IL")}), ${time}. Tomorrow: ${israelDay("en-GB", 1)} (${israelDay("he-IL", 1)}).`;
+};
+
+/** The weekday minyanim the Daven page is showing, one line per tefillah. */
+function weekdayTimes(): string {
+	try {
+		const w = getComputedWeekdaySchedule();
+		const lines = new Map<string, string[]>();
+		for (const row of w.rows) {
+			const key = `${row.service} (${row.daySpec})`;
+			lines.set(key, [...(lines.get(key) ?? []), row.time]);
+		}
+		return ` RCK weekday minyanim, week of Sunday ${w.weekOf}: ${[...lines].map(([k, t]) => `${k} ${t.join(", ")}`).join("; ")}.`;
+	} catch (err) {
+		console.error("[ambassador-bot] weekday times", err);
+		return "";
+	}
+}
 
 /**
  * The Shabbos the Daven page is showing, spelled out. With only the dates in the
@@ -150,6 +172,13 @@ export const POST: APIRoute = async (ctx) => {
 	const apiKey = readEnv(locals, "ANTHROPIC_API_KEY");
 	if (!apiKey) return text(NOT_ON[lang]);
 
+	// Decided here, not left to the model: with the English Shabbos times in the note
+	// below, it sometimes answered a Hebrew question in English.
+	const asked = turns[turns.length - 1].content;
+	const hebrew = (asked.match(/[\u05D0-\u05EA]/g) ?? []).length;
+	const latin = (asked.match(/[a-z]/gi) ?? []).length;
+	const answerIn = hebrew === latin ? (lang === "he" ? "Hebrew" : "English") : hebrew > latin ? "Hebrew" : "English";
+
 	const system = await knowledge(apiKey);
 	let upstream: Response;
 	try {
@@ -169,7 +198,7 @@ export const POST: APIRoute = async (ctx) => {
 				system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
 				messages: [
 					...turns,
-					{ role: "system", content: `Now in Israel: ${israelToday()}.${comingShabbos()} The page is in ${lang === "he" ? "Hebrew" : "English"}.` },
+					{ role: "system", content: `${israelNow()}${weekdayTimes()}${comingShabbos()} Write your whole answer in ${answerIn}.` },
 				],
 			}),
 		});
