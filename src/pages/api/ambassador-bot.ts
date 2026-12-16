@@ -191,10 +191,12 @@ export const POST: APIRoute = async (ctx) => {
 			},
 			body: JSON.stringify({
 				model: MODEL,
-				max_tokens: 900,
+				// Thinking counts toward max_tokens, so this leaves room for both. Without
+				// thinking, Hebrew answers rambled and contradicted themselves (#099).
+				max_tokens: 4000,
 				stream: true,
-				thinking: { type: "disabled" },
-				output_config: { effort: "low" },
+				thinking: { type: "adaptive" },
+				output_config: { effort: "medium" },
 				system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
 				messages: [
 					...turns,
