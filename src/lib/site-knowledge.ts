@@ -33,6 +33,7 @@ import saved from "../../campaign-bot/flyer-readings.json";
  */
 
 const KEEP_MS = 10 * 60_000;
+const STALE_MS = 60 * 60_000;
 let kept: { at: number; text: string; keepMs: number } | null = null;
 /** Kept only a minute while some flyers are still being read, so their wording joins soon. */
 const PARTIAL_MS = 60_000;
@@ -229,7 +230,11 @@ async function build(apiKey: string | undefined): Promise<{ text: string; comple
 	return { text, complete };
 }
 
-/** The site as text for the bot; rebuilt every 10 minutes. */
+/**
+ * The site as text for the bot; rebuilt every 10 minutes. For up to an hour after
+ * that the old text still answers at once while the new one is built behind it, so
+ * nobody waits for the rebuild.
+ */
 export async function siteKnowledge(apiKey: string | undefined): Promise<string> {
 	if (kept && Date.now() - kept.at < kept.keepMs) return kept.text;
 	building ??= build(apiKey)
@@ -240,5 +245,9 @@ export async function siteKnowledge(apiKey: string | undefined): Promise<string>
 		.finally(() => {
 			building = null;
 		});
+	if (kept && Date.now() - kept.at < STALE_MS) {
+		building.catch((err) => console.error("[site-knowledge]", err));
+		return kept.text;
+	}
 	return building;
 }

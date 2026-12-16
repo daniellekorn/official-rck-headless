@@ -81,8 +81,8 @@ function cleanTurns(raw: unknown): Turn[] | null {
 }
 
 /** Everything the bot knows, in the order the instructions rank it. Same text on every request, so it caches. */
-async function knowledge(apiKey: string): Promise<string> {
-	const [page, live] = await Promise.all([getCampaignPage(), siteKnowledge(apiKey)]);
+async function knowledge(apiKey: string, page: Awaited<ReturnType<typeof getCampaignPage>>): Promise<string> {
+	const live = await siteKnowledge(apiKey);
 	const { dinnerPhotos: _p, dinnerFlyer: _f, dinnerFlyerHebrew: _fh, pillars: _pi, ...campaign } = page as Record<string, unknown>;
 	return [
 		instructions,
@@ -150,7 +150,8 @@ export const POST: APIRoute = async (ctx) => {
 	const lang = body.lang === "he" ? "he" : "en";
 	if (!(await hasAccess(locals, cookies))) return text("Not allowed.", 401);
 	// Campaign over (#101): no more answers, so no more API costs.
-	if (!campaignVisibleFor(await getCampaignPage(), locals)) return text(ENDED[lang]);
+	const page = await getCampaignPage();
+	if (!campaignVisibleFor(page, locals)) return text(ENDED[lang]);
 
 	const turns = cleanTurns(body.messages);
 	if (!turns) return text("Invalid request.", 400);
@@ -179,7 +180,7 @@ export const POST: APIRoute = async (ctx) => {
 	const latin = (asked.match(/[a-z]/gi) ?? []).length;
 	const answerIn = hebrew === latin ? (lang === "he" ? "Hebrew" : "English") : hebrew > latin ? "Hebrew" : "English";
 
-	const system = await knowledge(apiKey);
+	const system = await knowledge(apiKey, page);
 	let upstream: Response;
 	try {
 		upstream = await fetch("https://api.anthropic.com/v1/messages", {
@@ -196,7 +197,7 @@ export const POST: APIRoute = async (ctx) => {
 				max_tokens: 4000,
 				stream: true,
 				thinking: { type: "adaptive" },
-				output_config: { effort: "medium" },
+				output_config: { effort: "low" }, // medium took 3 to 12 seconds to start answering
 				system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
 				messages: [
 					...turns,
