@@ -72,3 +72,9 @@ gives); Maariv stays 2 minutes before the end, 16:57. The fliers drop "Down
 Stairs" from these two only — the week's regular Mincha and Maariv keep it. The
 date is listed in `FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA`; other fasts follow the
 rule above.
+
+On that Sunday the fast-day Mincha and Maariv were also the only late Mincha and
+Maariv (the 16:29, 16:59, 18:00 and 20:00 did not run). `publicWeekdayRows()`
+posts those four as Mon – Thu for that week on `/daven` and to both bots. The
+fliers were not changed: the Sunday sheet was a one-off render outside the repo's
+scripts.

@@ -5,7 +5,7 @@ import { getPastEvents } from "./past-events";
 import { getYouthPrograms } from "./youth-programs";
 import { getCommunityPage, getCommunityMembers } from "./community";
 import { getDaveningGrouped } from "./davening";
-import { getComputedShabbosSchedule, getComputedWeekdaySchedule } from "./zmanim-schedule";
+import { getComputedShabbosSchedule, getComputedWeekdaySchedule, publicWeekdayRows } from "./zmanim-schedule";
 import { getTorahSheets } from "./torah-sheets";
 import { getSummerKollelPage } from "./summer-kollel";
 import { getDonateConfig, getDonatePurposes } from "./donate";
@@ -210,7 +210,10 @@ async function build(apiKey: string | undefined): Promise<{ text: string; comple
 		part("Events: upcoming", "/events", flyers(events)),
 		part("Events: past events", "/events", past),
 		part("Davening times this week (worked out from the zmanim, as the page shows them)", "/daven", {
-			weekday: safeSync(getComputedWeekdaySchedule),
+			weekday: safeSync(() => {
+				const week = getComputedWeekdaySchedule();
+				return { ...week, rows: publicWeekdayRows(week) };
+			}),
 			shabbos: safeSync(getComputedShabbosSchedule),
 			fromCms: davening,
 		}),

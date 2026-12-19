@@ -4,7 +4,7 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { getDaveningGrouped, groupByService } from "../lib/davening";
-import { getComputedShabbosSchedule, getComputedWeekdaySchedule } from "../lib/zmanim-schedule";
+import { getComputedShabbosSchedule, getComputedWeekdaySchedule, publicWeekdayRows } from "../lib/zmanim-schedule";
 import { getFlyers } from "../lib/flyers";
 import { googleMapsUrl } from "../lib/maps";
 import { scaleFlyerImage, flyerSrcset, flyerLightboxSrc } from "../lib/wix-media";
@@ -18,7 +18,7 @@ const [grouped, scheduleFlyers] = await Promise.all([
 // Weekday times are computed from zmanim (see design-log #040); CMS weekday
 // rows are appended after them for seasonal extras like Selichos.
 const computed = getComputedWeekdaySchedule();
-const weekdayGroups = groupByService([...computed.rows, ...grouped.Weekday.flatMap((g) => g.rows)]);
+const weekdayGroups = groupByService([...publicWeekdayRows(computed), ...grouped.Weekday.flatMap((g) => g.rows)]);
 
 // Shabbos times are computed too (see design-log #041); CMS Shabbat rows are
 // appended after the computed schedule as the office's escape hatch.
