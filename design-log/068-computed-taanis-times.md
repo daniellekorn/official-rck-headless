@@ -1,6 +1,6 @@
 # 068 — Fast-day (Taanis) start/end times computed from zmanim
 
-**Status:** implemented
+**Status:** implemented; see the 2026-12-19 addendum (end-time rounding)
 **Date:** 2026-09-06
 **Author:** claude-session (Yosef directing)
 **Related:** [#040](040-computed-davening-times.md), [#067](067-computed-selichos-times.md)
@@ -143,3 +143,18 @@ rows. `npx tsc --noEmit` and `npm run check:design-log` both clean.
 multiple of 5) and a Maariv (2 min before the end) to the four fasts other than
 Tisha B'Av. `ComputedTaanisRow` gained optional `minchaTime` / `maarivTime`;
 start and end times above are unchanged.
+
+## Addendum — end rounded up for Asara B'Tevet 2026 (2026-12-19)
+
+The "zero minutes of error" for fast ends above does not hold for what the code
+posts. It posts sunset + 19 with the seconds rounded down, and the printed luach
+(times in `Planning/RCK_Zmanim_Analysis.md`, outside this repo) is one minute
+later for all five fasts of 5787: 19:08, 16:59, 18:13, 20:05 and 19:48 against
+19:07, 16:58, 18:12, 20:04 and 19:47.
+
+Yosef: round up **this fast only** (Asara B'Tevet, 2026-12-20). Its end is now
+16:59 and the fast-day Maariv ([#082](082-fast-day-mincha-maariv.md), end − 2)
+16:57. The date is listed in `FAST_END_ROUND_UP`; every other fast is unchanged.
+Rounding up would also match the luach on Tzom Gedaliah, Ta'anit Esther and
+Tisha B'Av, but not 17 Tammuz 2027 (20:03:56 → 20:04). Not applied to those
+without his word.

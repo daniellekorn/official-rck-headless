@@ -45,6 +45,9 @@ const SELICHOS_BEFORE_EREV_YOM_KIPPUR = 15;
 // minutes of error. This is its own constant — do not reuse TZEIS_ANGLE
 // (8.5°/~37 min), which is for Shabbos motzash and is measurably different.
 const TAANIS_END_AFTER_SHKIYA = 19;
+// Fasts (by the civil date they end) whose end is posted rounded *up* to the next
+// minute, matching the printed luach. Yosef decides these one by one (#068).
+const FAST_END_ROUND_UP = new Set(["2026-12-20"]);
 
 // Fast-day davening (#082), the four fasts other than Tisha B'Av. These are
 // posted in addition to the week's regular Mincha/Maariv, for the fast day only.
@@ -434,7 +437,10 @@ function getComputedTaanisRows(sunday: CivilDate): ComputedTaanisRow[] {
 		const zStart = new Zmanim(LOCATION, anchor(startDay), false);
 		const zEnd = new Zmanim(LOCATION, anchor(endDay), false);
 		const startTime = fmtTime(minutesOf(isTishaBav ? zStart.sunset() : zStart.alotHaShachar()));
-		const endMinutes = minutesOf(zEnd.sunsetOffset(TAANIS_END_AFTER_SHKIYA, true));
+		const endISO = `${endDay.y}-${String(endDay.m).padStart(2, "0")}-${String(endDay.d).padStart(2, "0")}`;
+		const endMinutes = FAST_END_ROUND_UP.has(endISO)
+			? Math.ceil(secondsOfDay(zEnd.sunset()) / 60) + TAANIS_END_AFTER_SHKIYA
+			: minutesOf(zEnd.sunsetOffset(TAANIS_END_AFTER_SHKIYA, true));
 		const endTime = fmtTime(endMinutes);
 		const fastDavening = isTishaBav
 			? {}
