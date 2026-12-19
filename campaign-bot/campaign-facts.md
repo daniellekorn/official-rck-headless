@@ -57,7 +57,7 @@ For 28 years RCK has brought Torah to Ra'anana, to men, women and children of al
 
 **The RCK Summer Kollel (new this year):** young men came for the summer, learned and taught, and took it home with them.
 
-**Campaign Pillars (thanked on the campaign page):** Ricky & Evan Neumann & Families, Daniel Cohen & Family, Peter Veres & Family, Shulamit Yativ & Family, Eli Ausubel & Family, Uri Cohen & Family, Melissa Shwebel & Family, Yirmie Elkus & Family, Daniel Treisman & Family, Greg Narunsky & Family, Paul Vesely & Family, Paul Friedman & Family, Robbie Hilkowitz & Family, Eli Spitalnik & Family, Neil Maurice & Family, Ilan Chasen & Family, Uriel Gochin & Family, Dovid Horwitz & Family, Moshe Horwitz & Family.
+**Campaign Pillars (thanked on the campaign page):** the families in `campaignPillars` in the live campaign page content, one per line. Use only that list.
 
 ---
 

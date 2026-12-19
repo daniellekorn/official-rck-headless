@@ -111,6 +111,8 @@ Checked on the dev server at 1440 and 375 widths: every section renders, the num
 
 ## Addendum — collection created, empty (2026-12-02)
 
+> **Note (2026-12-19):** it now has one row; see the last addendum.
+
 `CampaignPage` now exists in the live CMS, in the **Special Pages** folder, with no rows. Fields: every English field in `CampaignPage` (`src/lib/campaign.ts`) with its type (`pillars`, `stats`, `dinnerPhotos`, `ambassadorSteps` as Array; `matchRatio` Number; `isLive`, `bannerOnHome` Boolean; the rest Text), plus `title` ("Internal name") as the display field, as on `SummerKollelPage`. Permissions: read ANYONE, write ADMIN. The `…He` fields were left out; add one when a Hebrew line needs changing. With no row, `getCampaignPage()` falls back to the defaults, so `isLive` stays off in production. Going-live step (1) is now: **add the row** with `isLive` on and `donateUrl`.
 
 ## Implementation Results
@@ -166,3 +168,7 @@ See [#100](100-campaign-give-ways-to-give.md). The receipt tabs, amount chips, "
 ## Addendum — automatic end on January 1 (2026-12-14)
 
 See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-01, midnight Israel time) the campaign is off as if `isLive` were unticked, and `isLive` off now also closes the ambassadors' guide (both languages → /donate) and stops the bot answering. The private preview link still opens everything.
+
+## Addendum — the Campaign Pillars' names live in the CMS (2026-12-19)
+
+Yosef: the names need to be easy to edit, the look stays as it is, and two families come off the list. `CampaignPage` now has its one row ("Torah Together 2026") with `campaignPillars` (17 families, one per line), and `isLive` and `bannerOnHome` ticked so the row doesn't read as switching them off. Every other field is empty and keeps its built-in wording. The list in `src/lib/campaign.ts` is only the fallback and matches. The RCK Bot's `campaign-facts.md` no longer carries its own copy; it uses the live `campaignPillars`.

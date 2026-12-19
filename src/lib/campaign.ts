@@ -78,7 +78,7 @@ export interface CampaignPage {
 	bankDetails?: string;
 
 	pillarsTitle?: string;
-	/** One family per line. */
+	/** One family per line. The live list is in the CMS row (#091); the one below is only the fallback. */
 	campaignPillars?: string;
 
 	/** The green strip on the home page that links here. */
@@ -189,8 +189,6 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 		"Uri Cohen & Family",
 		"Melissa Shwebel & Family",
 		"Yirmie Elkus & Family",
-		"Daniel Treisman & Family",
-		"Greg Narunsky & Family",
 		"Paul Vesely & Family",
 		"Paul Friedman & Family",
 		"Robbie Hilkowitz & Family",
