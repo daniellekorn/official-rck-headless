@@ -78,3 +78,8 @@ and the 16:59 Maariv; the 18:00 and 20:00 Maariv run as usual (Yosef, correcting
 an earlier "one Maariv only"). `publicWeekdayRows()` posts 16:29 and 16:59 as
 Mon – Thu for that week on `/daven` and to both bots. The fliers were not
 changed: the Sunday sheet was a one-off render outside the repo's scripts.
+
+**Maariv at the end of the fast, 2026-12-20:** Yosef set that Sunday's Maariv to
+16:59, when the fast ends, instead of end − 2 (`FAST_MAARIV_AT_END`). This equals
+the week's usual early Maariv, so only the 16:29 Mincha is now posted as Mon – Thu.
+The end − 2 rule is unchanged for other fasts.

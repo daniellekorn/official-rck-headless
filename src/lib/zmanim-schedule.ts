@@ -52,6 +52,9 @@ const FAST_END_ROUND_UP = new Set(["2026-12-20"]);
 // marked downstairs, with Mincha this many minutes before shkiya (#082).
 const FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA = new Map([["2026-12-20", 22]]);
 
+/** Fasts whose Maariv starts as the fast ends, not FAST_MAARIV_BEFORE_FAST_END before it. */
+const FAST_MAARIV_AT_END = new Set(["2026-12-20"]);
+
 // Fast-day davening (#082), the four fasts other than Tisha B'Av. These are
 // posted in addition to the week's regular Mincha/Maariv, for the fast day only.
 // Mincha: a minute that is a multiple of 5, between 20 and 25 minutes before
@@ -453,7 +456,7 @@ function getComputedTaanisRows(sunday: CivilDate): ComputedTaanisRow[] {
 			: {
 					minchaTime: fmtTime(mainHallMincha ? minutesOf(zEnd.sunset()) - mainHallMincha : fastMinchaMinutes(secondsOfDay(zEnd.sunset()))),
 					mainHall: mainHallMincha !== undefined,
-					maarivTime: fmtTime(endMinutes - FAST_MAARIV_BEFORE_FAST_END),
+					maarivTime: fmtTime(FAST_MAARIV_AT_END.has(endISO) ? endMinutes : endMinutes - FAST_MAARIV_BEFORE_FAST_END),
 				};
 
 		rows.push({
@@ -609,14 +612,14 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 
 /**
  * The weekday rows as the public reads them (Daven page and both bots). The same
- * as `rows`, except for a one-off week where some minyanim skip a day: on Asara
- * B'Tevet 2026 the fast-day Mincha and Maariv replace the usual late Mincha and
- * early Maariv, so those two are Mon – Thu that week (#082). The fliers read `rows`; their
- * Sunday sheet was made by hand.
+ * as `rows`, except for a one-off week where a minyan skips a day: on Asara
+ * B'Tevet 2026 the fast-day Mincha replaces the usual late Mincha, so that one is
+ * Mon – Thu that week (#082). The fliers read `rows`; their Sunday sheet was made
+ * by hand.
  */
 export function publicWeekdayRows({ weekStartISO, rows }: ComputedWeekdaySchedule): ComputedDaveningRow[] {
 	if (weekStartISO !== "2026-12-20") return rows;
-	return rows.map((r) => ((r.service === "Maariv" && r.time === "4:59 PM") || (r.service === "Mincha" && r.time === "4:29 PM") ? { ...r, daySpec: "Mon – Thu" } : r));
+	return rows.map((r) => (r.service === "Mincha" && r.time === "4:29 PM" ? { ...r, daySpec: "Mon – Thu" } : r));
 }
 
 // ─────────────────────────── Shabbos ───────────────────────────
