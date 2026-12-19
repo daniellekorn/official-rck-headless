@@ -184,7 +184,7 @@ export function buildA4Html({ weekOf, rows, taanis = [], chanukah = false, photo
         <div style="display:flex;justify-content:space-between;gap:24px;margin-top:6px">${cells
           .map(([l, t, davening]) => {
             const t24 = to24(t);
-            const down = davening && t24 < "18:00";
+            const down = davening && !f.mainHall && t24 < "18:00";
             return `<div><div style="${CAP};line-height:1.15;min-height:2.3em">${l}</div>${time(t24, TS(0.92))}${down ? `<div style="${CAP};font-size:16px;letter-spacing:.08em;margin-top:6px">Down Stairs</div>` : ""}</div>`;
           })
           .join("")}</div>

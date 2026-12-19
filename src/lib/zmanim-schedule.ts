@@ -48,6 +48,9 @@ const TAANIS_END_AFTER_SHKIYA = 19;
 // Fasts (by the civil date they end) whose end is posted rounded *up* to the next
 // minute, matching the printed luach. Yosef decides these one by one (#068).
 const FAST_END_ROUND_UP = new Set(["2026-12-20"]);
+// Fasts whose Mincha and Maariv are in the main hall (אולם הגדול), so they are not
+// marked downstairs, with Mincha this many minutes before shkiya (#082).
+const FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA = new Map([["2026-12-20", 22]]);
 
 // Fast-day davening (#082), the four fasts other than Tisha B'Av. These are
 // posted in addition to the week's regular Mincha/Maariv, for the fast day only.
@@ -122,6 +125,8 @@ export interface ComputedTaanisRow {
 	minchaTime?: string;
 	/** Fast-day Maariv, 2 minutes before `endTime`. Absent for Tisha B'Av (#082). */
 	maarivTime?: string;
+	/** Set when the fast-day Mincha and Maariv are in the main hall, not downstairs (#082). */
+	mainHall?: boolean;
 }
 
 export interface ComputedWeekdaySchedule {
@@ -442,10 +447,12 @@ function getComputedTaanisRows(sunday: CivilDate): ComputedTaanisRow[] {
 			? Math.ceil(secondsOfDay(zEnd.sunset()) / 60) + TAANIS_END_AFTER_SHKIYA
 			: minutesOf(zEnd.sunsetOffset(TAANIS_END_AFTER_SHKIYA, true));
 		const endTime = fmtTime(endMinutes);
+		const mainHallMincha = FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA.get(endISO);
 		const fastDavening = isTishaBav
 			? {}
 			: {
-					minchaTime: fmtTime(fastMinchaMinutes(secondsOfDay(zEnd.sunset()))),
+					minchaTime: fmtTime(mainHallMincha ? minutesOf(zEnd.sunset()) - mainHallMincha : fastMinchaMinutes(secondsOfDay(zEnd.sunset()))),
+					mainHall: mainHallMincha !== undefined,
 					maarivTime: fmtTime(endMinutes - FAST_MAARIV_BEFORE_FAST_END),
 				};
 

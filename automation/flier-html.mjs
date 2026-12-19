@@ -242,7 +242,7 @@ function taanisColumn(taanisRows) {
       const edges = [
         f.startInWeek && { label: "Start of Fast", time: to24(f.startTime), day: f.startDateLabel },
         // Fast-day Mincha and Maariv (#082) sit between start and end; same day as the end.
-        f.endInWeek && f.minchaTime && { davening: true, mincha: to24(f.minchaTime), maariv: to24(f.maarivTime), day: f.endDateLabel },
+        f.endInWeek && f.minchaTime && { davening: true, mincha: to24(f.minchaTime), maariv: to24(f.maarivTime), mainHall: f.mainHall, day: f.endDateLabel },
         f.endInWeek && { label: "End of Fast", time: to24(f.endTime), day: f.endDateLabel },
       ].filter(Boolean);
       const sameDay = edges.length >= 2 && edges.every((e) => e.day === edges[0].day);
@@ -261,7 +261,7 @@ function taanisColumn(taanisRows) {
             <div>
               <div style="${GOLD_CAP}">${lab}</div>
               <div style="${TIME_STYLE};font-size:58px;margin-top:4px">${t}</div>
-              ${t < "18:00" ? `<div style="${GOLD_CAP};font-size:19px;letter-spacing:0.08em;margin-top:2px">Down Stairs</div>` : ""}
+              ${!e.mainHall && t < "18:00" ? `<div style="${GOLD_CAP};font-size:19px;letter-spacing:0.08em;margin-top:2px">Down Stairs</div>` : ""}
             </div>`,
               )
               .join("")}

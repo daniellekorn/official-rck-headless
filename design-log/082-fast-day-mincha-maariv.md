@@ -63,3 +63,12 @@ module), every Maariv is exactly 2 minutes before the end. Examples:
 The fast-day Mincha and Maariv are marked "Down Stairs" when before 18:00, the
 same as the regular ones, and the Mincha tie-break (earlier on an exact tie) is
 accepted.
+
+## Addendum — Asara B'Tevet 2026 in the main hall (2026-12-19)
+
+Yosef: Mincha and Maariv of this fast are in the main hall (אולם הגדול), with
+Mincha 22 minutes before shkiya. Mincha is 16:17 (not the 16:15 the window rule
+gives); Maariv stays 2 minutes before the end, 16:57. The fliers drop "Down
+Stairs" from these two only — the week's regular Mincha and Maariv keep it. The
+date is listed in `FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA`; other fasts follow the
+rule above.
