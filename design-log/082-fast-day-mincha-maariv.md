@@ -73,8 +73,8 @@ Stairs" from these two only — the week's regular Mincha and Maariv keep it. Th
 date is listed in `FAST_MAIN_HALL_MINCHA_BEFORE_SHKIYA`; other fasts follow the
 rule above.
 
-On that Sunday the fast-day Mincha and Maariv were also the only late Mincha and
-Maariv (the 16:29, 16:59, 18:00 and 20:00 did not run). `publicWeekdayRows()`
-posts those four as Mon – Thu for that week on `/daven` and to both bots. The
-fliers were not changed: the Sunday sheet was a one-off render outside the repo's
-scripts.
+On that Sunday the fast-day Mincha and Maariv take the place of the 16:29 Mincha
+and the 16:59 Maariv; the 18:00 and 20:00 Maariv run as usual (Yosef, correcting
+an earlier "one Maariv only"). `publicWeekdayRows()` posts 16:29 and 16:59 as
+Mon – Thu for that week on `/daven` and to both bots. The fliers were not
+changed: the Sunday sheet was a one-off render outside the repo's scripts.

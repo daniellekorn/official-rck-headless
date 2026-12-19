@@ -610,13 +610,13 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 /**
  * The weekday rows as the public reads them (Daven page and both bots). The same
  * as `rows`, except for a one-off week where some minyanim skip a day: on Asara
- * B'Tevet 2026 the only late Mincha and Maariv were the fast-day ones, so the
- * usual ones are Mon – Thu that week (#082). The fliers read `rows`; their
+ * B'Tevet 2026 the fast-day Mincha and Maariv replace the usual late Mincha and
+ * early Maariv, so those two are Mon – Thu that week (#082). The fliers read `rows`; their
  * Sunday sheet was made by hand.
  */
 export function publicWeekdayRows({ weekStartISO, rows }: ComputedWeekdaySchedule): ComputedDaveningRow[] {
 	if (weekStartISO !== "2026-12-20") return rows;
-	return rows.map((r) => (r.service === "Maariv" || (r.service === "Mincha" && r.time === "4:29 PM") ? { ...r, daySpec: "Mon – Thu" } : r));
+	return rows.map((r) => ((r.service === "Maariv" && r.time === "4:59 PM") || (r.service === "Mincha" && r.time === "4:29 PM") ? { ...r, daySpec: "Mon – Thu" } : r));
 }
 
 // ─────────────────────────── Shabbos ───────────────────────────
