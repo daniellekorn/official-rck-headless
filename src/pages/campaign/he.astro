@@ -9,7 +9,7 @@ import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 
 export const prerender = false;
 
-const page = await getCampaignPage();
+const page = await getCampaignPage(Astro.locals.skPreview === true);
 if (!campaignVisibleFor(page, Astro.locals)) return Astro.redirect("/donate", 302);
 ---
 

@@ -172,3 +172,7 @@ See [#101](101-campaign-automatic-end.md). From `campaignEnd` (default 2027-01-0
 ## Addendum — the Campaign Pillars' names live in the CMS (2026-12-19)
 
 Yosef: the names need to be easy to edit, the look stays as it is, and two families come off the list. `CampaignPage` now has its one row ("Torah Together 2026") with `campaignPillars` (17 families, one per line), and `isLive` and `bannerOnHome` ticked so the row doesn't read as switching them off. Every other field is empty and keeps its built-in wording. The list in `src/lib/campaign.ts` is only the fallback and matches. The RCK Bot's `campaign-facts.md` no longer carries its own copy; it uses the live `campaignPillars`.
+
+## Addendum — this year's video, on a timer (2026-12-20)
+
+Yosef: this year's video should appear to everyone at a set time, with nothing to do by hand. New text field `videoFrom` on `CampaignPage` ("YYYY-MM-DD HH:MM", Israel time). Before it, the row's `videoId` and `videoNote` are ignored and the built-in (last year's) video shows; the pages are server-rendered on every visit, so it changes over by itself. The private preview link shows the new video early. A time that can't be read keeps the video hidden. Chosen over a scheduled CMS edit, which depends on a computer being awake.

@@ -33,6 +33,8 @@ export interface CampaignPage {
 	stats?: CampaignStat[];
 
 	videoId?: string;
+	/** When the row's `videoId` starts showing: "YYYY-MM-DD HH:MM", Israel time (#091). Empty → at once. */
+	videoFrom?: string;
 	/** A small label on the video, e.g. "Last year's campaign video". Empty = none. */
 	videoNote?: string;
 
@@ -128,6 +130,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	],
 
 	videoId: "TUAYUbxZCHY",
+	videoFrom: "",
 	videoNote: "Last year's campaign video",
 
 	dinnerTitle: "28th Year Gala Dinner",
@@ -226,14 +229,41 @@ export function campaignOver(end: unknown, now = new Date()): boolean {
 	return today >= end.trim();
 }
 
-/** The row merged over the defaults. A missing collection or row → the defaults. */
-export async function getCampaignPage(): Promise<typeof CAMPAIGN_DEFAULTS> {
+/**
+ * Whether the row's video is still waiting for its start time (Israel time).
+ * Empty → not waiting. A time we can't read → waiting, so a typo never shows
+ * a video early.
+ */
+export function videoWaiting(from: unknown, now = new Date()): boolean {
+	if (!filled(from)) return false;
+	const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})$/.exec(String(from).trim());
+	if (!m) return true;
+	const clock = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(now);
+	return clock < `${m[1]} ${m[2]}`;
+}
+
+/**
+ * The row merged over the defaults. `early` (a visitor with the private preview
+ * link) shows a video that is still waiting for its `videoFrom`. A missing
+ * collection or row → the defaults.
+ */
+export async function getCampaignPage(early = false): Promise<typeof CAMPAIGN_DEFAULTS> {
 	let row: Record<string, unknown> = {};
 	try {
 		const { items: rows } = await auth.elevate(items.query)("CampaignPage").limit(1).find();
 		row = (rows[0] as Record<string, unknown>) ?? {};
 	} catch {
 		// No collection yet: the defaults carry the page.
+	}
+	return mergeCampaign(row, early);
+}
+
+export function mergeCampaign(source: Record<string, unknown>, early = false, now = new Date()): typeof CAMPAIGN_DEFAULTS {
+	const row = { ...source };
+	// Until then the built-in video stays, with its own tag.
+	if (!early && videoWaiting(row.videoFrom, now)) {
+		delete row.videoId;
+		delete row.videoNote;
 	}
 	const out: Record<string, unknown> = { ...CAMPAIGN_DEFAULTS };
 	for (const [k, v] of Object.entries(row)) if (!k.startsWith("_") && filled(v)) out[k] = v;

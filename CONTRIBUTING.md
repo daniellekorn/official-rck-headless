@@ -583,6 +583,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `pillars` | Array | The three "___ Together" cards under the opening: `[{ "word": "Learning", "text", "photo" }]`. |
 | `stats` | Array | The green numbers band (the home page's band, in green): `[{ "value": "90+", "label": "Shiurim every week" }]`. Numbers count up on scroll and on hover. |
 | `videoId` | Text | YouTube id of the campaign video (the part after `v=`), shown beside the title at the top. |
+| `videoFrom` | Text | When `videoId` starts showing: `YYYY-MM-DD HH:MM`, Israel time, e.g. `2026-12-20 18:47`. Until then everyone sees the built-in video (the private preview link shows the new one early). Empty = at once. If it's typed another way the new video stays hidden. |
 | `videoNote` | Text | A small tag on the video's cover. Default "Last year's campaign video", shown only on the built-in (last year's) video: put in this year's `videoId` and the tag goes away by itself, unless you type one here. |
 | `dinnerTitle` / `dinnerDate` / `dinnerVenue` / `dinnerAddress` | Text | The dinner section. The venue links to Google Maps. |
 | `dinnerReception` / `dinnerSeated` / `dinnerFeature` / `dinnerText` | Text | `19:15`, `20:00`, "Featuring singer …", and the paragraph. |
