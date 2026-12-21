@@ -4,7 +4,7 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { getDaveningGrouped, groupByService } from "../lib/davening";
-import { getComputedShabbosSchedule, getComputedWeekdaySchedule, publicWeekdayRows } from "../lib/zmanim-schedule";
+import { getComputedShabbosSchedule, getComputedWeekdaySchedule, todaysTaanis } from "../lib/zmanim-schedule";
 import { getFlyers } from "../lib/flyers";
 import { googleMapsUrl } from "../lib/maps";
 import { scaleFlyerImage, flyerSrcset, flyerLightboxSrc } from "../lib/wix-media";
@@ -18,7 +18,7 @@ const [grouped, scheduleFlyers] = await Promise.all([
 // Weekday times are computed from zmanim (see design-log #040); CMS weekday
 // rows are appended after them for seasonal extras like Selichos.
 const computed = getComputedWeekdaySchedule();
-const weekdayGroups = groupByService([...publicWeekdayRows(computed), ...grouped.Weekday.flatMap((g) => g.rows)]);
+const weekdayGroups = groupByService([...computed.rows, ...grouped.Weekday.flatMap((g) => g.rows)]);
 
 // Shabbos times are computed too (see design-log #041); CMS Shabbat rows are
 // appended after the computed schedule as the office's escape hatch.
@@ -50,11 +50,12 @@ const weekday = weekdayGroups.map((group) => {
 
 // Fast days (see design-log #068): shown as their own row above Shacharis,
 // same spot Selichos takes when in season. Computed, not CMS — empty on
-// every week without a fast, so nothing renders (no placeholder). Only the
+// every day but a fast, so nothing renders (no placeholder). Only the
 // half (start/end) whose own day actually falls in this week is shown — a
 // split Tisha B'Av lists "Begins" on one week's page and "Ends" on the
-// other's, never both on the same week.
-const taanisTimeGroups = computed.taanis.flatMap((f) => [
+// other's, never both on the same week. It shows only on the fast's own day,
+// until it ends.
+const taanisTimeGroups = todaysTaanis().flatMap((f) => [
 	...(f.startInWeek ? [{ daySpec: `${f.name} — Begins`, items: [{ time: f.startTime, notes: f.startDayLabel }] }] : []),
 	// Fast-day Mincha and Maariv (#082), in addition to the week's regular ones.
 	// They sit on the day the fast ends, so they follow the same endInWeek gate.

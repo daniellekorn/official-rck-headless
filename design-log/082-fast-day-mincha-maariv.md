@@ -75,6 +75,7 @@ rule above.
 
 On that Sunday the fast-day Mincha and Maariv take the place of the 16:29 Mincha
 and the 16:59 Maariv; the 18:00 and 20:00 Maariv run as usual (Yosef, correcting
-an earlier "one Maariv only"). `publicWeekdayRows()` posts 16:29 and 16:59 as
-Mon – Thu for that week on `/daven` and to both bots. The fliers were not
-changed: the Sunday sheet was a one-off render outside the repo's scripts.
+an earlier "one Maariv only"). While the fast was still ahead, `/daven` and both bots posted 16:29 and 16:59 as
+Mon – Thu for that week. That one-off was removed on 2026-12-21, once it had
+passed. The fliers were not changed: the Sunday sheet was a one-off render
+outside the repo's scripts.

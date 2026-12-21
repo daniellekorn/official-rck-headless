@@ -158,3 +158,12 @@ Yosef: round up **this fast only** (Asara B'Tevet, 2026-12-20). Its end is now
 Rounding up would also match the luach on Tzom Gedaliah, Ta'anit Esther and
 Tisha B'Av, but not 17 Tammuz 2027 (20:03:56 → 20:04). Not applied to those
 without his word.
+
+## Addendum 2026-12-21 — the fast shows only on its day
+
+Yosef: the fast information is only for the day of the fast; once it passes, the
+page goes back to the week's regular minyanim. `/daven` reads `todaysTaanis()`:
+nothing in the days before, the fast from the start of its day (for Tisha B'Av,
+the day it begins that evening), and nothing once it ends (Israel time). This
+replaces showing it all week. The site bot reads `upcomingTaanis()`, so it can
+still answer about a coming fast. The fliers are unchanged.

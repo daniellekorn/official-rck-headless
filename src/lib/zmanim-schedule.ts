@@ -121,6 +121,10 @@ export interface ComputedTaanisRow {
 	endDateLabel: string;
 	/** Whether the end day itself falls in this Sun–Sat week. */
 	endInWeek: boolean;
+	/** The day the fast starts, e.g. "2026-12-20" (the evening before, for Tisha B'Av). */
+	startsOn: string;
+	/** When the fast is over, Israel time, e.g. "2026-12-20 16:59". */
+	endsAt: string;
 	/** Fast-day Mincha (e.g. "6:25 PM"), on the day the fast ends. Absent for Tisha B'Av (#082). */
 	minchaTime?: string;
 	/** Fast-day Maariv, 2 minutes before `endTime`. Absent for Tisha B'Av (#082). */
@@ -321,6 +325,7 @@ interface SelichosWindow {
 
 /** Milliseconds timestamp for a CivilDate — safe for equality/ordering (see `anchor`). */
 const civilTime = (c: CivilDate) => anchor(c).getTime();
+const isoDate = ({ y, m, d }: CivilDate) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 function selichosWindowForYear(ref: CivilDate, refAbs: number, hebrewYear: number): SelichosWindow {
 	const tishrei1Abs = new HDate(1, months.TISHREI, hebrewYear).abs();
@@ -442,7 +447,7 @@ function getComputedTaanisRows(sunday: CivilDate): ComputedTaanisRow[] {
 		const zStart = new Zmanim(LOCATION, anchor(startDay), false);
 		const zEnd = new Zmanim(LOCATION, anchor(endDay), false);
 		const startTime = fmtTime(minutesOf(isTishaBav ? zStart.sunset() : zStart.alotHaShachar()));
-		const endISO = `${endDay.y}-${String(endDay.m).padStart(2, "0")}-${String(endDay.d).padStart(2, "0")}`;
+		const endISO = isoDate(endDay);
 		const endMinutes = FAST_END_ROUND_UP.has(endISO)
 			? Math.ceil(secondsOfDay(zEnd.sunset()) / 60) + TAANIS_END_AFTER_SHKIYA
 			: minutesOf(zEnd.sunsetOffset(TAANIS_END_AFTER_SHKIYA, true));
@@ -466,6 +471,8 @@ function getComputedTaanisRows(sunday: CivilDate): ComputedTaanisRow[] {
 			endDayLabel: DAY_NAMES[dayOfWeek(endDay)],
 			endDateLabel: weekdayDateFmt.format(anchor(endDay)),
 			endInWeek,
+			startsOn: isoDate(startDay),
+			endsAt: `${endISO} ${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`,
 			...fastDavening,
 		});
 	}
@@ -608,15 +615,25 @@ export function getComputedWeekdaySchedule(now: Date = new Date()): ComputedWeek
 }
 
 /**
- * The weekday rows as the public reads them (Daven page and both bots). The same
- * as `rows`, except for a one-off week where some minyanim skip a day: on Asara
- * B'Tevet 2026 the fast-day Mincha and Maariv replace the usual late Mincha and
- * early Maariv, so those two are Mon – Thu that week (#082). The fliers read `rows`; their
- * Sunday sheet was made by hand.
+ * The fasts that are not over yet, for the site bot, which is asked about them
+ * ahead of time (#068). The fliers read `taanis` unfiltered, so a week's sheet
+ * can still be rendered after its fast.
  */
-export function publicWeekdayRows({ weekStartISO, rows }: ComputedWeekdaySchedule): ComputedDaveningRow[] {
-	if (weekStartISO !== "2026-12-20") return rows;
-	return rows.map((r) => ((r.service === "Maariv" && r.time === "4:59 PM") || (r.service === "Mincha" && r.time === "4:29 PM") ? { ...r, daySpec: "Mon – Thu" } : r));
+export function upcomingTaanis(taanis: ComputedTaanisRow[], now = new Date()): ComputedTaanisRow[] {
+	// sv-SE formats as "2026-12-20 16:59", which sorts the same way `endsAt` does.
+	const israelNow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }).format(now);
+	return taanis.filter((f) => israelNow < f.endsAt);
+}
+
+/**
+ * The fast to show on the Daven page: only on its own day, and only until it
+ * ends (#068). Read from today's own week, not the posted one, which has already
+ * moved on by Friday and would miss a Friday fast.
+ */
+export function todaysTaanis(now = new Date()): ComputedTaanisRow[] {
+	const today = civilDateOf(now);
+	const rows = getComputedTaanisRows(addDays(today, -dayOfWeek(today)));
+	return upcomingTaanis(rows, now).filter((f) => f.startsOn <= isoDate(today));
 }
 
 // ─────────────────────────── Shabbos ───────────────────────────

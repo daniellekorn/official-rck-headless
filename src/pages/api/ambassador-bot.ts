@@ -3,7 +3,7 @@ import { hasAccess } from "../../lib/ambassador-access";
 import { GUIDE, GIVING_LINKS } from "../../lib/ambassador-guide";
 import { getCampaignPage, campaignVisibleFor } from "../../lib/campaign";
 import { siteKnowledge, currentFlyerReadings } from "../../lib/site-knowledge";
-import { getComputedShabbosSchedule, getComputedWeekdaySchedule, publicWeekdayRows } from "../../lib/zmanim-schedule";
+import { getComputedShabbosSchedule, getComputedWeekdaySchedule } from "../../lib/zmanim-schedule";
 import instructions from "../../../campaign-bot/bot-instructions.md?raw";
 import facts from "../../../campaign-bot/campaign-facts.md?raw";
 import site from "../../../campaign-bot/site-facts.md?raw";
@@ -113,7 +113,7 @@ function weekdayTimes(): string {
 	try {
 		const w = getComputedWeekdaySchedule();
 		const lines = new Map<string, string[]>();
-		for (const row of publicWeekdayRows(w)) {
+		for (const row of w.rows) {
 			const key = `${row.service} (${row.daySpec})`;
 			lines.set(key, [...(lines.get(key) ?? []), row.time]);
 		}
