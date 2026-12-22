@@ -16,6 +16,7 @@
  * active pop-up.
  */
 import { siteData } from "../lib/site-data";
+import ShareVideo from "./ShareVideo.astro";
 
 interface Props {
 	pathname: string;
@@ -70,9 +71,12 @@ const isVideo = config?.media.type === "youtube";
 								allow="autoplay; encrypted-media; picture-in-picture"
 								allowfullscreen
 							/>
-							<button type="button" class="promo-unmute" data-promo-unmute aria-pressed="false">
-								Unmute
-							</button>
+							<div class="promo-tools">
+								<button type="button" class="promo-unmute" data-promo-unmute aria-pressed="false">
+									Unmute
+								</button>
+								<ShareVideo videoId={config.media.id} donateUrl={new URL(config.cta.href, "https://www.rckollel.com").href} />
+							</div>
 							{/* Phones: the video full screen. Computers: the pop-up enlarged over the page. */}
 							<button type="button" class="promo-expand" data-promo-expand aria-pressed="false">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -173,10 +177,15 @@ const isVideo = config?.media.type === "youtube";
 		height: 100%;
 		border: 0;
 	}
-	.promo-unmute {
+	.promo-tools {
 		position: absolute;
 		top: 0.5rem;
 		inset-inline-start: 0.5rem;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.promo-unmute {
 		padding: 0.3rem 0.65rem;
 		border-radius: 9999px;
 		font-size: 0.75rem;

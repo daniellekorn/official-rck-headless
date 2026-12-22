@@ -1,0 +1,156 @@
+---
+/**
+ * One small share icon for a YouTube video (design-log #083, #091). Tapping it
+ * shows three more small icons: WhatsApp, Facebook, and "more" (the phone's
+ * own share menu, or copy link where there isn't one).
+ *
+ * The YouTube link is first in the message, because WhatsApp builds its
+ * preview (the one people can tap to watch) from the first link. Facebook
+ * takes only a link.
+ */
+interface Props {
+	videoId: string;
+	donateUrl?: string;
+	lang?: "en" | "he";
+}
+
+const { videoId, donateUrl, lang = "en" } = Astro.props;
+const T = {
+	en: { share: "Share the video", watch: "Watch what the RCK means to our community:", donate: "Donate now:", more: "More ways to share", copy: "Copy link", copied: "Link copied" },
+	he: { share: "שיתוף הסרטון", watch: "צפו מה ה־RCK נותן לקהילה שלנו:", donate: "לתרומה:", more: "אפשרויות שיתוף נוספות", copy: "העתקת קישור", copied: "הקישור הועתק" },
+}[lang];
+const url = `https://youtu.be/${videoId}`;
+const message = [`${T.watch} ${url}`, donateUrl && `${T.donate} ${donateUrl}`].filter(Boolean).join("\n");
+---
+
+<div class="sv" lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-sv data-sv-message={message} data-sv-url={url}>
+	<button type="button" class="sv-icon" data-sv-toggle aria-expanded="false" aria-label={T.share} title={T.share}>
+		<svg viewBox="0 0 24 24" class="sv-line" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H5v9h14v-9h-2" /></svg>
+	</button>
+	<div class="sv-list" data-sv-list hidden>
+		<a class="sv-icon" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">
+			<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.85-1.46A10 10 0 1 0 12 2Zm0 18.2a8.18 8.18 0 0 1-4.17-1.14l-.3-.18-2.86.86.86-2.78-.2-.32A8.2 8.2 0 1 1 12 20.2Z"/> <path d="M17.5 14.4c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.14-.42-2.17-1.34-.8-.71-1.34-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.44-.46-.61-.46l-.52-.01c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.27 0 1.34.97 2.63 1.11 2.81.14.18 1.91 2.92 4.63 4.09.65.28 1.15.45 1.54.58.65.2 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.28.23-.63.23-1.17.16-1.28-.07-.11-.25-.18-.52-.32Z"/></svg>
+		</a>
+		<a class="sv-icon" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+			<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.5 1.6-1.5h1.7V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.5H7.7V14h2.6v8h3.2Z" /></svg>
+		</a>
+		<button type="button" class="sv-icon" data-sv-more data-state="copy" data-more={T.more} data-copy={T.copy} data-copied={T.copied} aria-label={T.copy} title={T.copy}>
+			<svg viewBox="0 0 24 24" class="sv-line" data-for="copy" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+			<svg viewBox="0 0 24 24" class="sv-line" data-for="copied" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+			<svg viewBox="0 0 24 24" fill="currentColor" data-for="more" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+		</button>
+	</div>
+</div>
+
+<style>
+	.sv,
+	.sv-list {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.sv-list[hidden] {
+		display: none;
+	}
+	.sv-icon {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 9999px;
+		color: var(--color-navy-700);
+		background: rgb(255 255 255 / 0.92);
+		transition: background 0.18s;
+	}
+	/* A bigger tap area than the icon looks. */
+	.sv-icon::after {
+		content: "";
+		position: absolute;
+		inset: -0.5rem -0.2rem;
+	}
+	.sv-icon:hover,
+	.sv-icon[aria-expanded="true"] {
+		background: var(--color-gold-400);
+	}
+	.sv-icon svg {
+		width: 1rem;
+		height: 1rem;
+	}
+	.sv-line {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	[data-sv-more] svg {
+		display: none;
+	}
+	[data-state="copy"] [data-for="copy"],
+	[data-state="copied"] [data-for="copied"],
+	[data-state="more"] [data-for="more"] {
+		display: block;
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-sv]").forEach((root) => {
+		const toggle = root.querySelector<HTMLButtonElement>("[data-sv-toggle]");
+		const list = root.querySelector<HTMLElement>("[data-sv-list]");
+		const more = root.querySelector<HTMLButtonElement>("[data-sv-more]");
+		const message = root.dataset.svMessage ?? "";
+		const url = root.dataset.svUrl ?? "";
+
+		const show = (on: boolean) => {
+			if (!toggle || !list) return;
+			list.hidden = !on;
+			toggle.setAttribute("aria-expanded", String(on));
+		};
+		if (toggle) {
+			toggle.addEventListener("click", () => show(Boolean(list?.hidden)));
+			document.addEventListener("click", (e) => {
+				if (!root.contains(e.target as Node)) show(false);
+			});
+			// Escape closes this list first, not the pop-up around it.
+			document.addEventListener(
+				"keydown",
+				(e) => {
+					if (e.key !== "Escape" || list?.hidden) return;
+					e.stopImmediatePropagation();
+					show(false);
+					toggle.focus();
+				},
+				true,
+			);
+			list?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => show(false)));
+		}
+
+		if (!more) return;
+		const canShare = typeof navigator.share === "function";
+		const setMore = (state: "copy" | "copied" | "more") => {
+			more.dataset.state = state;
+			const label = more.dataset[state] ?? "";
+			more.setAttribute("aria-label", label);
+			more.title = label;
+		};
+		if (canShare) setMore("more");
+		more.addEventListener("click", async () => {
+			if (canShare) {
+				// Rejects when the person closes the menu without choosing.
+				await navigator.share({ text: message }).catch(() => {});
+				show(false);
+				return;
+			}
+			try {
+				await navigator.clipboard.writeText(url);
+			} catch {
+				window.prompt("", url); // clipboard blocked: the link, ready to copy
+				return;
+			}
+			setMore("copied");
+			setTimeout(() => setMore("copy"), 2000);
+		});
+	});
+</script>

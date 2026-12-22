@@ -176,3 +176,7 @@ Yosef: the names need to be easy to edit, the look stays as it is, and two famil
 ## Addendum — this year's video, on a timer (2026-12-20)
 
 Yosef: this year's video should appear to everyone at a set time, with nothing to do by hand. New text field `videoFrom` on `CampaignPage` ("YYYY-MM-DD HH:MM", Israel time). Before it, the row's `videoId` and `videoNote` are ignored and the built-in (last year's) video shows; the pages are server-rendered on every visit, so it changes over by itself. The private preview link shows the new video early. A time that can't be read keeps the video hidden. Chosen over a scheduled CMS edit, which depends on a computer being awake.
+
+## Addendum — share the video (2026-12-22)
+
+On the campaign video, as on the pop-up, in both languages: one small share icon (right-hand corner, since the RCK logo is in the left; it drops below YouTube's title bar once the video plays; the `videoNote` tag moved to the bottom corner to make room) that opens WhatsApp, Facebook and "more" icons. Same component and reasons as the pop-up's (#083, last addendum). The wording is in `ShareVideo.astro`; the links follow `videoId` and `donateUrl`.

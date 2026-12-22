@@ -17,6 +17,7 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import FlyerFlip from "../components/FlyerFlip.astro";
 import ImpactStats from "../components/ImpactStats.astro";
+import ShareVideo from "../components/ShareVideo.astro";
 import { type CAMPAIGN_DEFAULTS } from "../lib/campaign";
 import { GIVING_LINKS } from "../lib/ambassador-guide";
 import { googleMapsUrl } from "../lib/maps";
@@ -141,6 +142,9 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 									<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
 								</span>
 							</button>
+							<div class="cpv-share">
+								<ShareVideo videoId={page.videoId} donateUrl={page.donateUrl} lang={lang} />
+							</div>
 						</div>
 					</div>
 				)}
@@ -813,6 +817,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		isolation: isolate;
 	}
 	.cpv-frame {
+		position: relative;
 		aspect-ratio: 16 / 9;
 		border-radius: 0.75rem;
 		overflow: hidden;
@@ -823,6 +828,21 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			0 50px 90px -30px rgb(18 48 27 / 0.65),
 			0 20px 40px -20px rgb(0 0 0 / 0.35);
 		transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s;
+	}
+	/* On the video, as on the pop-up. Right-hand corner in both languages: the
+	   RCK logo is in the video's left one. The icons open towards the middle. */
+	.cpv-share {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 1;
+	}
+	.cpv-share:not(:lang(he)) :global(.sv) {
+		flex-direction: row-reverse;
+	}
+	/* Once it plays: under YouTube's own title bar. */
+	.cpv-frame.is-playing .cpv-share {
+		top: 3.25rem;
 	}
 	.cpi-video:hover .cpv-frame {
 		transform: translateY(-4px);
@@ -845,7 +865,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	/* "Last year's campaign video": a tag on the cover, gone once it plays. */
 	.cpv-note {
 		position: absolute;
-		top: 0.9rem;
+		bottom: 0.9rem;
 		inset-inline-end: 0.9rem;
 		padding: 0.35rem 0.75rem;
 		border-radius: 0.125rem;
@@ -1751,6 +1771,7 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 			f.title = btn.dataset.cpvTitle ?? "RCK campaign video";
 			f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 			f.allowFullscreen = true;
+			btn.closest(".cpv-frame")?.classList.add("is-playing");
 			btn.replaceWith(f);
 		}),
 	);
