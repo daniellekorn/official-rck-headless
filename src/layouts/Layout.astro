@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Lightbox from "../components/Lightbox.astro";
 import PromoPopup from "../components/PromoPopup.astro";
 import PageLoader from "../components/PageLoader.astro";
+import { META_PIXEL_ID, showsMetaPixel } from "../lib/meta-pixel";
 import { buildThemeStyle } from "../lib/theme";
 import { siteData } from "../lib/site-data";
 
@@ -20,6 +21,9 @@ const dir = lang === "he" ? "rtl" : "ltr";
 // Client-editable brand colors (ThemeSettings collection). Returns "" when the
 // row is empty/unset, so the code defaults in global.css stand. See design-log/028.
 const themeStyle = buildThemeStyle(await siteData(Astro.locals).theme);
+
+// Meta (Facebook/Instagram ads) visit counter, public pages only. See design-log/103.
+const metaPixel = showsMetaPixel(Astro.url, Astro.locals);
 
 // Sitewide ReligiousOrganization structured data. Wix's dashboard SEO settings
 // already auto-inject a thin LocalBusiness + WebSite JSON-LD block on the
@@ -100,8 +104,25 @@ const speculationRules = {
 		<!-- Dynamic pages fill this slot with Wix-resolved SEO tags. Static pages
 		     leave it empty and rely on Wix's automatic tag injection. -->
 		<slot name="seo-tags" />
+		{metaPixel && (
+			<script is:inline define:vars={{ pixelId: META_PIXEL_ID }}>
+				!function(f,b,e,v,n,t,s)
+				{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+				n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+				if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+				n.queue=[];t=b.createElement(e);t.async=!0;
+				t.src=v;s=b.getElementsByTagName(e)[0];
+				s.parentNode.insertBefore(t,s)}(window, document,'script',
+				'https://connect.facebook.net/en_US/fbevents.js');
+				fbq('init', pixelId);
+				fbq('track', 'PageView');
+			</script>
+		)}
 	</head>
 	<body class="bg-paper text-ink">
+		{metaPixel && (
+			<noscript><img height="1" width="1" style="display:none" alt="" src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`} /></noscript>
+		)}
 		<PageLoader />
 		<slot />
 		<Lightbox />
