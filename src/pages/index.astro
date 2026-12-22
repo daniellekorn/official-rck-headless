@@ -30,11 +30,12 @@ import { getHeroMedia } from "../lib/hero-media";
 import { getWhatsappGroups } from "../lib/whatsapp-groups";
 import { yearsOfDevotion, spellOutYears } from "../lib/founding";
 
-const [homepage, history, heroSlides, whatsappGroups] = await Promise.all([
+const [homepage, history, heroSlides, whatsappGroups, campaign] = await Promise.all([
 	getHomepage(),
 	getHistory(),
 	getHeroMedia(),
 	getWhatsappGroups(),
+	getCampaignPage(),
 ]);
 
 // The two stacked "image + text" bands. Named by position, not content
@@ -81,7 +82,6 @@ const imageTextSection2 = {
 };
 
 // While the campaign strip shows, it takes the Summer Kollel strip's place (#091).
-const campaign = await getCampaignPage();
 const campaignStrip = campaignVisibleFor(campaign, Astro.locals) && campaign.bannerOnHome !== false && campaign.bannerText.trim().length > 0;
 ---
 
