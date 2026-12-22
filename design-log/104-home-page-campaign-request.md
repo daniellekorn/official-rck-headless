@@ -1,6 +1,6 @@
 # 104 — Home page asks for the campaign with everything else
 
-**Status:** implemented, not released — 2026-12-22
+**Status:** released 2026-12-22 (Yosef: "ok, release it")
 **Date:** 2026-12-22
 **Author:** claude-session (Yosef directing)
 **Related:** [#093](093-parallel-cms-and-light-logos.md) (CMS requests run together), [#091](091-campaign-page.md) (campaign strip on the home page), [#029](029-hero-media-sequence.md) (header videos), [#102](102-campaign-images-speed.md) (lighter images)
