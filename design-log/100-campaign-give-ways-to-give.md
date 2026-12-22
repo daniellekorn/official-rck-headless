@@ -46,3 +46,7 @@ Checked: on `/campaign` and `/campaign/he` Donate now → causematch.com/rck2026
 ## Addendum — all drop-downs closed at first (2026-12-14)
 
 Yosef: don't have Israel and the US open when the visitor arrives. All four drop-downs now start closed. (Also fixed: the bank Copy button shared the class `cpg-copy` with the left-hand text column, so the column got the button's outline and its pale hover box; the button is now `cpg-copy-btn`.)
+
+## Addendum: donate links labelled "website" (2026-12-22)
+
+CauseMatch lists a link's `utm_` values in its donation export. The site's two CauseMatch donate buttons now carry `utm_source=website`, `utm_campaign=rck2026` and `utm_medium` = `campaign_page` or `popup` (`src/lib/donate-link.ts`). A link that already has a `utm_source` is left alone. The "Share the video" messages keep the plain link, since those gifts come from a friend's message, and the ambassadors' links are untouched.

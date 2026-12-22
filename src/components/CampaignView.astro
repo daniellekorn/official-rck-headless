@@ -20,6 +20,7 @@ import ImpactStats from "../components/ImpactStats.astro";
 import ShareVideo from "../components/ShareVideo.astro";
 import { type CAMPAIGN_DEFAULTS } from "../lib/campaign";
 import { GIVING_LINKS } from "../lib/ambassador-guide";
+import { websiteDonateLink } from "../lib/donate-link";
 import { googleMapsUrl } from "../lib/maps";
 import { israelDateStr } from "../lib/flyers";
 
@@ -38,7 +39,7 @@ const fromStart = he ? "right" : "left";
 const fromEnd = he ? "left" : "right";
 
 const ratio = Number(page.matchRatio) > 1 ? Number(page.matchRatio) : 1;
-const donateHref = page.donateUrl || "/donate";
+const donateHref = websiteDonateLink(page.donateUrl || "/donate", "campaign_page");
 const ext = donateHref.startsWith("/") ? {} : { target: "_blank", rel: "noopener" };
 // The ways to give, as on the ambassadors' guide (#099, #100): the campaign
 // page for shekels and dollars, then the UK, Canada and a bank transfer.

@@ -16,6 +16,7 @@
  * active pop-up.
  */
 import { siteData } from "../lib/site-data";
+import { websiteDonateLink } from "../lib/donate-link";
 import ShareVideo from "./ShareVideo.astro";
 
 interface Props {
@@ -89,7 +90,7 @@ const isVideo = config?.media.type === "youtube";
 					)}
 					<a
 						class="promo-cta"
-						href={config.cta.href}
+						href={websiteDonateLink(config.cta.href, "popup")}
 						target={config.cta.external ? "_blank" : undefined}
 						rel={config.cta.external ? "noopener" : undefined}
 						data-promo-cta

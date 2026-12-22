@@ -597,7 +597,7 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `ambassadorUrl` | Text | Where "Become ambassador now" goes: CauseMatch's ambassador sign-up (`https://causematch.com/rck2026-signup`). Opens in a new tab. |
 | `donateTitle` / `donateText` | Text | "Double your impact" and its paragraph. |
 | `donateUrlUK` | Text | The UK giving link, for a UK tax receipt (default Achisomoch, `https://donate.achisomoch.org/1164`). Empty = no UK option. |
-| `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: the CauseMatch campaign page (`https://causematch.com/rck2026`), where the donor picks ILS or USD. A link pasted here replaces it. |
+| `donateUrl` | Text | Where "Donate now" goes for Israel (₪) and US ($) receipts; opens in a new tab. Default: the CauseMatch campaign page (`https://causematch.com/rck2026`), where the donor picks ILS or USD. A link pasted here replaces it. Paste the plain link: the site adds the "website" label for CauseMatch's donation export by itself. |
 | `donationsOpen` | Boolean | **Donations switch.** On by default. Off: the Give section shows a yellow "Coming Soon!" note instead of "Every gift doubled" and the ways to give (Israel and the US with "Donate now", UK, Canada, bank transfer), and there's no floating Donate button. On: all of it shows. |
 | `donateAmounts` | Text | No longer used: the amount chips were replaced by the ways to give ([#100](design-log/100-campaign-give-ways-to-give.md)). |
 | `matchRatio` | Number | `2` = "Every gift doubled" over the ways to give. `1` or empty = no match shown. |
