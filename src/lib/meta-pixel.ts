@@ -1,4 +1,4 @@
-/** The campaign's Meta Pixel, sent by CauseMatch (2026-12-22). See design-log/103. */
+/** The campaign's Meta Pixel, from RCK's video editor by way of the director (2026-12-22). See design-log/103. */
 export const META_PIXEL_ID = "1071476432647751";
 
 /** Pages that aren't public: the ambassadors' guide and the drafts preview. */
