@@ -190,3 +190,7 @@ Through Wednesday, December 30, 2026 the home strip gives the campaign's dates (
 Yosef: with the dinner over, the top "Attend dinner" button goes, and the dinner section's "Register for the dinner" button becomes a box in the same gold: "Thank you to all those who attended the dinner!" / "תודה לכל מי שהשתתף בדינר!" (in code). The invitation text above it (`dinnerText`) gives way to a line looking back on the evening ("What a beautiful evening! A packed room…"); graying out the invitation was tried first and wasn't clear. All change at 17:00 on `dinnerDay`, and come back when a new `dinnerDay` is set. This replaces the 2026-12-07 rule that the top button stays and scrolls to the section.
 
 The photo loop now shows eleven photos of this year's dinner, chosen from the photographer's 276 (`dinner26-*.jpg`), plus one Yosef asked to keep from last year, the rabbi on someone's shoulders (`dinner-lift.jpg`). Photos with donors' names and amounts readable on the screen were left out.
+
+Later the same day, Yosef: a gray sign, slightly slanted, hangs over the dinner's date, place and times: "SOLD OUT!" / "אזלו הכרטיסים!". It appears with the thank-you, from 17:00 on `dinnerDay`.
+
+Also: the opening text no longer invites people to the dinner, and the page's gold floating Donate pill gives way while the minimized video's green one (#083) sits in the same corner.

@@ -17,7 +17,7 @@ type Page = typeof CAMPAIGN_DEFAULTS;
 export const CAMPAIGN_HE = {
 	campaignDates: "27–29 בדצמבר",
 	heroIntro:
-		"מאז 1998 אנחנו צומחים יחד. בואו לדינר, הצטרפו לצוות השגרירים או תרמו, והיו שותפים למה שנבנה מכאן והלאה.",
+		"מאז 1998 אנחנו צומחים יחד. הצטרפו לצוות השגרירים או תרמו, והיו שותפים למה שנבנה מכאן והלאה.",
 	pillarWords: ["לומדים", "צומחים", "בונים"],
 	pillarTexts: [
 		"יותר מ־90 שיעורים בשבוע ו־1,000 שעות תורה, לכל גיל ולכל רמה. חברותות, חבורות, סדר ערב וכולל קיץ.",
@@ -74,6 +74,7 @@ export const CAMPAIGN_UI = {
 		reception: "Reception",
 		seated: "Seated dinner",
 		register: "Register for the dinner",
+		soldOut: "SOLD OUT!",
 		dinnerAfter: "What a beautiful evening! A packed room, our community together, music, dancing, and 28 years of Torah Together to celebrate.",
 		dinnerThanks: "Thank you to all those who attended the dinner!",
 		lastDinner: "The RCK gala dinner",
@@ -128,6 +129,7 @@ export const CAMPAIGN_UI = {
 		reception: "קבלת פנים",
 		seated: "ארוחת ערב",
 		register: "להרשמה לדינר",
+		soldOut: "אזלו הכרטיסים!",
 		dinnerAfter: "איזה ערב יפה היה! אולם מלא, קהילה שלמה ביחד, מוזיקה, ריקודים וחגיגה של 28 שנות תורה יחדיו.",
 		dinnerThanks: "תודה לכל מי שהשתתף בדינר!",
 		lastDinner: "הדינר החגיגי של RCK",

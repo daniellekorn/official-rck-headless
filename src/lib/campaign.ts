@@ -102,7 +102,7 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	campaignTitle: "Torah Together",
 	campaignDates: "December 27–29",
 	heroIntro:
-		"Since 1998, we've been growing together. Come to the dinner, join the team of ambassadors, or give, and be part of what we build next.",
+		"Since 1998, we've been growing together. Join the team of ambassadors, or give, and be part of what we build next.",
 
 	pillars: [
 		{

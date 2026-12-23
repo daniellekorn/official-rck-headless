@@ -189,27 +189,30 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 					<h2 class="cp-h2">
 						<span data-cp-word>{page.dinnerTitle}</span>
 					</h2>
-					<p class="cpd-date" data-reveal="up" data-reveal-delay="120">{page.dinnerDate}</p>
-					<dl class="cpd-facts" data-reveal="up" data-reveal-delay="200">
-						<div class="cpd-place">
-							<dt class="sr-only">{t.where}</dt>
-							<dd>
-								<svg class="cpd-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.6" /></svg>
-								<span class="cpd-place-text">
-									<a href={mapUrl} target="_blank" rel="noopener">{page.dinnerVenue}</a>
-									<span>{page.dinnerAddress}</span>
-								</span>
-							</dd>
-						</div>
-						<div>
-							<dt>{t.reception}</dt>
-							<dd class="cpd-time">{page.dinnerReception}</dd>
-						</div>
-						<div>
-							<dt>{t.seated}</dt>
-							<dd class="cpd-time">{page.dinnerSeated}</dd>
-						</div>
-					</dl>
+					<div class="cpd-when">
+						<p class="cpd-date" data-reveal="up" data-reveal-delay="120">{page.dinnerDate}</p>
+						<dl class="cpd-facts" data-reveal="up" data-reveal-delay="200">
+							<div class="cpd-place">
+								<dt class="sr-only">{t.where}</dt>
+								<dd>
+									<svg class="cpd-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.6" /></svg>
+									<span class="cpd-place-text">
+										<a href={mapUrl} target="_blank" rel="noopener">{page.dinnerVenue}</a>
+										<span>{page.dinnerAddress}</span>
+									</span>
+								</dd>
+							</div>
+							<div>
+								<dt>{t.reception}</dt>
+								<dd class="cpd-time">{page.dinnerReception}</dd>
+							</div>
+							<div>
+								<dt>{t.seated}</dt>
+								<dd class="cpd-time">{page.dinnerSeated}</dd>
+							</div>
+						</dl>
+						{dinnerEvening && <p class="cpd-sold" data-reveal="fade" data-reveal-delay="450"><span>{t.soldOut}</span></p>}
+					</div>
 					{page.dinnerFeature && <p class="cpd-feature" data-reveal="up" data-reveal-delay="260">{page.dinnerFeature}</p>}
 					<p class="cp-text" data-reveal="up" data-reveal-delay="300">{dinnerEvening ? t.dinnerAfter : page.dinnerText}</p>
 					{/* From the evening of the dinner, the words above look back on it and a thank-you takes the sign-up button's place. */}
@@ -1111,6 +1114,39 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		color: var(--cp-gold-deep);
 		font-size: 1.05rem;
 	}
+	/* A gray sign hung a little crooked over the date, place and times. */
+	.cpd-when {
+		position: relative;
+	}
+	.cpd-sold {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		pointer-events: none;
+	}
+	.cpd-sold span {
+		padding: 0.5rem 1.5rem 0.6rem;
+		border-radius: 0.375rem;
+		background: rgb(128 135 146 / 0.74);
+		outline: 2px solid rgb(255 255 255 / 0.75);
+		outline-offset: -8px;
+		box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.55);
+		color: #fff;
+		font-family: var(--font-display);
+		font-size: clamp(3rem, 17.5cqi, 6.4rem);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: 0.04em;
+		white-space: nowrap;
+		rotate: -4deg;
+		width: 100%;
+		text-align: center;
+	}
+	.cpd-sold span:lang(he) {
+		font-size: clamp(2.2rem, 12.5cqi, 4.8rem);
+		padding-block: 0.9rem 1rem;
+	}
 	.cpd-thanks {
 		width: fit-content;
 		margin-top: 1.6rem;
@@ -1645,6 +1681,10 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 	.cp-pill svg {
 		width: 1.15rem;
 		fill: var(--cp-forest);
+	}
+	/* The minimized video leaves a green Donate button in the same corner: one is enough. */
+	:global(body:has([data-promo-pill]:not([hidden]))) .cp-pill {
+		display: none;
 	}
 	.cp-pill.is-on {
 		opacity: 1;
