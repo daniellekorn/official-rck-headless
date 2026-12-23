@@ -592,6 +592,9 @@ const isVideo = config?.media.type === "youtube";
 		};
 
 		closeBtn?.addEventListener("click", dismiss);
+		// A page's own video started (the Summer Kollel videos send this): step
+		// out of its way, as × does.
+		document.addEventListener("rck:video-play", dismiss);
 		pill?.addEventListener("click", open);
 		// Tapping the dark area around the flyer (phones) dismisses too; around
 		// the enlarged video it only makes it small again.

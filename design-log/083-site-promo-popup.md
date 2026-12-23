@@ -155,3 +155,7 @@ A video pop-up has one small share icon beside Unmute (`src/components/ShareVide
 ## Addendum: green button with the flame (2026-12-23)
 
 The small button a minimized campaign video leaves behind is now green with the CauseMatch flame, matching the menu's Campaign button, in place of the white one with a heart (#105).
+
+## Addendum — steps aside for a page's own video (2026-12-23)
+
+On computers the corner pop-up covered part of the Summer Kollel videos (#090), and both played at once. Now, when someone presses play on either of them, the page sends a `rck:video-play` event and the pop-up does what its × does: a campaign shrinks to its Donate tab, and its video stops. Other videos on the site don't send the event.
