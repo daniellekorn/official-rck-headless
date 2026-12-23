@@ -1,7 +1,7 @@
 /**
- * When the home page's campaign leaves and the strip's "on now" words stop, to
+ * When the campaign leaves and the dates on the home strip stop, to
  * the hour (Israel time): the end of Wednesday night, 30 December 2026 (Yosef,
- * 2026-12-23). They have no start: they show from the moment they're published.
+ * 2026-12-23), a day after the campaign itself (December 27–29). They have no start: they show from the moment they're published.
  */
 export const CAMPAIGN_CLOSES = "2026-12-31 00:00";
 

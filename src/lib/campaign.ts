@@ -40,7 +40,7 @@ export interface CampaignPage {
 
 	dinnerTitle?: string;
 	dinnerDate?: string;
-	/** The dinner's day as YYYY-MM-DD: until 17:00 that day, "Attend dinner" leads the top buttons and opens the sign-up form. */
+	/** The dinner's day as YYYY-MM-DD: until 17:00 that day, "Attend dinner" leads the top buttons and opens the sign-up form; after that it is not shown. */
 	dinnerDay?: string;
 	/** The first campaign day as YYYY-MM-DD: from four days before it, "Donate" leads; between the two, "Become an ambassador". */
 	campaignStart?: string;
@@ -149,14 +149,21 @@ export const CAMPAIGN_DEFAULTS: Required<CampaignPage> = {
 	dinnerFlyer: "/campaign/dinner-en.jpg",
 	dinnerFlyerHebrew: "/campaign/dinner-he.jpg",
 	dinnerSignupUrl: "https://docs.google.com/forms/d/e/1FAIpQLSc3W6UwFp7d1uvL3wizR7ERSyIxzB5KGmARCCJyFkYEG5P-Ug/viewform",
+	// The December 2026 dinner, plus one kept from the year before: the rabbi on
+	// someone's shoulders (`dinner-lift`, Yosef, 2026-12-23).
 	dinnerPhotos: [
-		`${P}dinner-hall.jpg`,
-		`${P}dinner-dance.jpg`,
-		`${P}dinner-band.jpg`,
-		`${P}dinner-reception.jpg`,
+		`${P}dinner26-program.jpg`,
+		`${P}dinner26-tables.jpg`,
+		`${P}dinner26-speech.jpg`,
+		`${P}dinner26-dancing.jpg`,
+		`${P}dinner26-music.jpg`,
+		`${P}dinner26-rabbis.jpg`,
 		`${P}dinner-lift.jpg`,
-		`${P}dinner-joy.jpg`,
-		`${P}dinner-table.jpg`,
+		`${P}dinner26-circle.jpg`,
+		`${P}dinner26-stage.jpg`,
+		`${P}dinner26-together.jpg`,
+		`${P}dinner26-hall.jpg`,
+		`${P}dinner26-line.jpg`,
 	],
 
 	ambassadorTitle: "Become an ambassador",

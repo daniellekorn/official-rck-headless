@@ -1,6 +1,6 @@
 # 091 — Campaign page ("Torah Together")
 
-**Status:** public since 2026-12-03 (see the last addendum). Donating: `donateUrl` is now the CauseMatch campaign page and `donationsOpen` defaults to on (#100, released 2026-12-14). The Give card's receipt tabs, amount chips and You give / RCK receives count were replaced by drop-downs per way to give (#100, 2026-12-14).
+**Status:** public since 2026-12-03; after the dinner, see the addendum of 2026-12-23. Donating: `donateUrl` is now the CauseMatch campaign page and `donationsOpen` defaults to on (#100, released 2026-12-14). The Give card's receipt tabs, amount chips and You give / RCK receives count were replaced by drop-downs per way to give (#100, 2026-12-14).
 **Date:** 2026-12-02
 **Author:** claude-session (Yosef directing)
 **Related:** #090 (Summer Kollel page, the model for this one), #089 (on-site sign-up), #083 (pop-up, campaign mode), #042 (Nedarim Plus donate page)
@@ -144,7 +144,7 @@ Yosef: on a phone nothing pointed to the campaign until you opened the ☰ menu.
 
 Yosef: "publish campaign page with all its details now for public". `isLive` now defaults to on (no CMS row exists, so the default rules), and the release made /campaign and /campaign/he public, with the menu link, the home strip (which takes the Summer Kollel strip's place on the home page) and both pages in the sitemap. Donating stays closed (`donationsOpen` off, "Coming Soon!") until the CauseMatch link comes and Yosef says. To take the page down without code: add a `CampaignPage` row with `isLive` unticked.
 
-## Addendum — Top buttons: dinner form, then stays (2026-12-07)
+## Addendum — Top buttons: dinner form, then stays (2026-12-07) (partly superseded: see "after the dinner")
 
 Yosef: the top "Attend dinner" button should open the dinner sign-up form directly, not scroll to the dinner section; from the evening of the dinner it should only scroll down to the dinner section, and stay rather than disappear; the gold button then becomes "Become an ambassador", and four days before the campaign begins, "Donate". Now (Israel time):
 - until 17:00 on `dinnerDay`: Attend dinner (gold, opens `dinnerSignupUrl` in a new tab) · Become an ambassador · Donate;
@@ -183,4 +183,10 @@ On the campaign video, as on the pop-up, in both languages: one small share icon
 
 ## Addendum: leaves and strip wording (2026-12-23)
 
-Through Wednesday, December 30, 2026 the home strip gives the campaign's closing day in both languages instead of `bannerText`, and leaves fall over the headers of the other pages, not this one (#105).
+Through Wednesday, December 30, 2026 the home strip gives the campaign's dates (`campaignDates`) in both languages instead of `bannerText`, and leaves fall over the headers of the other pages, not this one (#105).
+
+## Addendum: after the dinner (2026-12-23)
+
+Yosef: with the dinner over, the top "Attend dinner" button goes, and the dinner section's "Register for the dinner" button becomes a box in the same gold: "Thank you to all those who attended the dinner!" / "תודה לכל מי שהשתתף בדינר!" (in code). The invitation text above it (`dinnerText`) gives way to a line looking back on the evening ("What a beautiful evening! A packed room…"); graying out the invitation was tried first and wasn't clear. All change at 17:00 on `dinnerDay`, and come back when a new `dinnerDay` is set. This replaces the 2026-12-07 rule that the top button stays and scrolls to the section.
+
+The photo loop now shows eleven photos of this year's dinner, chosen from the photographer's 276 (`dinner26-*.jpg`), plus one Yosef asked to keep from last year, the rabbi on someone's shoulders (`dinner-lift.jpg`). Photos with donors' names and amounts readable on the screen were left out.

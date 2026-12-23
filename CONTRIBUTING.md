@@ -589,9 +589,9 @@ only needs what changes. Photo fields take a site path (`/campaign/…`) or a Wi
 | `dinnerReception` / `dinnerSeated` / `dinnerFeature` / `dinnerText` | Text | `19:15`, `20:00`, "Featuring singer …", and the paragraph. |
 | `dinnerFlyer` / `dinnerFlyerHebrew` | Text | The invitation, both sides (it flips like other flyers). |
 | `campaignEnd` | Text | **The automatic end**, as `YYYY-MM-DD` (default `2027-01-01`). From midnight that day, Israel time, the campaign switches itself off, the same as unticking `isLive`: `/campaign` and `/campaign/he` go to /donate, the menu link, home strip and pop-up link go, and the ambassadors' guide (`/ambassadors`, `/ambassadors/he`) closes too, its bot included. To keep the campaign up longer, put a later date here. See [#101](design-log/101-campaign-automatic-end.md). |
-| `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until 17:00 on the dinner day, **Attend dinner** is first and gold and opens the dinner sign-up form (`dinnerSignupUrl`); from then on it stays but only scrolls down to the dinner section, and **Become an ambassador** is gold; from four days before the first campaign day, **Donate** is gold. |
-| `dinnerSignupUrl` | Text | Where "Register for the dinner" goes (this year: the Google Form already sent out). Opens in a new tab. |
-| `dinnerPhotos` | Array of text | The "Last year's dinner" photo loop. |
+| `dinnerDay` / `campaignStart` | Text | Dates as `YYYY-MM-DD` (default `2026-12-20` / `2026-12-27`). They decide the top buttons: until 17:00 on the dinner day, **Attend dinner** is first and gold and opens the dinner sign-up form (`dinnerSignupUrl`); from then on it is gone, the dinner section looks back on the evening and thanks those who came, and **Become an ambassador** is gold; from four days before the first campaign day, **Donate** is gold. |
+| `dinnerSignupUrl` | Text | Where "Register for the dinner" (shown until the dinner evening) goes (this year: the Google Form already sent out). Opens in a new tab. |
+| `dinnerPhotos` | Array of text | The dinner photo loop. |
 | `ambassadorTitle` / `ambassadorText` / `ambassadorNote` | Text | "Become an ambassador", the paragraph, and the "No experience?" line. |
 | `ambassadorSteps` | Array of text | The "We make it easy" list. |
 | `ambassadorUrl` | Text | Where "Become ambassador now" goes: CauseMatch's ambassador sign-up (`https://causematch.com/rck2026-signup`). Opens in a new tab. |

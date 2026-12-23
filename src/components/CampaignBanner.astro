@@ -10,7 +10,7 @@
  *
  * Until the dinner day (`dinnerDay`, Israel time) it invites to the gala
  * dinner instead, linking to the dinner section; from that day it's back to
- * `bannerText`. `?day=YYYY-MM-DD` previews a day on the dev server.
+ * `bannerText`, or, until CAMPAIGN_CLOSES, the campaign's dates (#105). `?day=YYYY-MM-DD` previews a day on the dev server.
  */
 import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 import { campaignIn } from "../lib/campaign-he";
@@ -20,7 +20,11 @@ import { campaignRunning } from "../lib/campaign-days";
 const page = await getCampaignPage();
 const text = page.bannerText.trim();
 const on = campaignVisibleFor(page, Astro.locals) && page.bannerOnHome !== false && text.length > 0;
-const textHe = campaignIn(page, "he").bannerText.trim();
+const pageHe = campaignIn(page, "he");
+const textHe = pageHe.bannerText.trim();
+// The same dates as the label on the campaign page.
+const dates = page.campaignDates.trim();
+const datesHe = pageHe.campaignDates.trim();
 const previewDay = import.meta.env.DEV ? Astro.url.searchParams.get("day") : null;
 const today = previewDay && /^\d{4}-\d{2}-\d{2}$/.test(previewDay) ? previewDay : israelDateStr(new Date());
 const dinnerAhead = Boolean(page.dinnerDay) && today < page.dinnerDay;
@@ -29,10 +33,10 @@ const items = dinnerAhead
 			{ text: "Join our campaign · Attend the gala dinner!", href: "/campaign#dinner", lang: "en", dir: "ltr" },
 			{ text: "הצטרפו לקמפיין · בואו לדינר החגיגי!", href: "/campaign/he#dinner", lang: "he", dir: "rtl" },
 		]
-	: campaignRunning(Astro.url)
+	: campaignRunning(Astro.url) && dates && datesHe
 	? [
-			{ text: "Our campaign is on now, through Wednesday, December 30 · Donate now!", href: "/campaign", lang: "en", dir: "ltr" },
-			{ text: "הקמפיין שלנו בעיצומו, עד יום רביעי, 30 בדצמבר · תרמו עכשיו!", href: "/campaign/he", lang: "he", dir: "rtl" },
+			{ text: `Our campaign: ${dates} · Donate now!`, href: "/campaign", lang: "en", dir: "ltr" },
+			{ text: `הקמפיין שלנו: ${datesHe} · תרמו עכשיו!`, href: "/campaign/he", lang: "he", dir: "rtl" },
 		]
 	: [
 			{ text, href: "/campaign", lang: "en", dir: "ltr" },

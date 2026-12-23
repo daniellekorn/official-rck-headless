@@ -15,7 +15,7 @@ Yosef: anyone arriving on the site should clearly see that the campaign is on, t
 - **Where:** the home page, every page using `PageHeader` (fewer and smaller there), and Summer Kollel, whose leaves open `causematch.com/rck2026/rabbi-stohl-summer-kollel`. Not on the campaign or ambassadors pages, nor `/drafts`.
 - **When:** from release until `CAMPAIGN_CLOSES` in `src/lib/campaign-days.ts` (midnight at the end of Dec 30), and only while the campaign is live in the CMS. On the dev server `?day=2026-12-31&time=00:00` previews a date.
 - **Colours:** five greens and a few yellows. Yosef ruled out red, then orange.
-- **Home strip:** while the campaign runs it says "Our campaign is on now, through Wednesday, December 30 · Donate now!" in English and Hebrew, instead of `bannerText`. In code, not the CMS, because it goes with the closing date.
+- **Home strip:** while the campaign runs it says "Our campaign: December 27–29 · Donate now!" in English and Hebrew, instead of `bannerText`. The dates are `campaignDates`, as on the campaign page. (The first release said "through Wednesday, December 30"; Yosef corrected it the same day: the campaign is three days, 27–29.)
 - **Minimized video button:** green with the CauseMatch flame, like the menu's Campaign button.
 
 ## Details that matter

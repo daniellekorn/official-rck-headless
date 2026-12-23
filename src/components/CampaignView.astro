@@ -57,8 +57,8 @@ const small = (src: string) =>
 const mapUrl = googleMapsUrl(`${page.dinnerVenue}, ${page.dinnerAddress}`);
 // The top buttons follow the calendar (Israel time). Until the evening of
 // the dinner (17:00 on `dinnerDay`), "Attend dinner" leads and opens the
-// dinner's sign-up form. From then on it only scrolls to the dinner section,
-// and "Become an ambassador" leads; from four days before `campaignStart`,
+// dinner's sign-up form. From then on it is gone (Yosef, 2026-12-23) and
+// "Become an ambassador" leads; from four days before `campaignStart`,
 // "Donate" leads. The leader is gold and first. `?day=YYYY-MM-DD` (and
 // optionally `&time=HH:MM`) previews a moment on the dev server.
 const previewDay = import.meta.env.DEV ? Astro.url.searchParams.get("day") : null;
@@ -89,15 +89,16 @@ const dinnerShort = dinnerMonth && dinnerDate
 		? `${dinnerDate}.${dinnerMonth}`
 		: `${new Date(Date.UTC(2000, dinnerMonth - 1, dinnerDate)).toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${dinnerDate}`
 	: "";
-const dinnerBtn: TopBtn = dinnerEvening
-	? { href: "#dinner", label: t.btnDinner }
-	: { href: page.dinnerSignupUrl || "#dinner", label: dinnerShort ? `${t.btnDinner} · ${dinnerShort}` : t.btnDinner, external: Boolean(page.dinnerSignupUrl) };
+const dinnerBtn: TopBtn = {
+	href: page.dinnerSignupUrl || "#dinner",
+	label: dinnerShort ? `${t.btnDinner} · ${dinnerShort}` : t.btnDinner,
+	external: Boolean(page.dinnerSignupUrl),
+};
 const ambassadorBtn: TopBtn = { href: "#ambassador", label: t.btnAmbassador };
-const topButtons = donateLeads
-	? [donateBtn, ambassadorBtn, dinnerBtn]
-	: dinnerEvening
-		? [ambassadorBtn, dinnerBtn, donateBtn]
-		: [dinnerBtn, ambassadorBtn, donateBtn];
+const topButtons = [
+	...(dinnerEvening ? [] : [dinnerBtn]),
+	...(donateLeads ? [donateBtn, ambassadorBtn] : [ambassadorBtn, donateBtn]),
+];
 const phoneDigits = page.contactPhone.replace(/\D/g, "");
 ---
 
@@ -210,11 +211,16 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 						</div>
 					</dl>
 					{page.dinnerFeature && <p class="cpd-feature" data-reveal="up" data-reveal-delay="260">{page.dinnerFeature}</p>}
-					<p class="cp-text" data-reveal="up" data-reveal-delay="300">{page.dinnerText}</p>
-					{/* A quick, light fade so the sign-up button is there almost at once. */}
-					<div class="cp-actions cpd-signup" data-reveal="up">
-						<a href={page.dinnerSignupUrl} class="cp-btn cp-btn--gold" target="_blank" rel="noopener">{t.register}</a>
-					</div>
+					<p class="cp-text" data-reveal="up" data-reveal-delay="300">{dinnerEvening ? t.dinnerAfter : page.dinnerText}</p>
+					{/* From the evening of the dinner, the words above look back on it and a thank-you takes the sign-up button's place. */}
+					{dinnerEvening ? (
+						<p class="cpd-thanks" data-reveal="up">{t.dinnerThanks}</p>
+					) : (
+						/* A quick, light fade so the sign-up button is there almost at once. */
+						<div class="cp-actions cpd-signup" data-reveal="up">
+							<a href={page.dinnerSignupUrl} class="cp-btn cp-btn--gold" target="_blank" rel="noopener">{t.register}</a>
+						</div>
+					)}
 				</div>
 				<div class="cpd-flyer" data-reveal={fromEnd} data-reveal-delay="150" data-bilingual data-flyer-id="campaign-dinner" data-view={he ? "hebrew" : "english"}>
 					<FlyerFlip imageUrl={page.dinnerFlyer} imageUrlHebrew={page.dinnerFlyerHebrew} title={Astro.props.page.dinnerTitle} titleHebrew="דינר חגיגי 28 שנות" />
@@ -1104,6 +1110,18 @@ const phoneDigits = page.contactPhone.replace(/\D/g, "");
 		font-weight: 600;
 		color: var(--cp-gold-deep);
 		font-size: 1.05rem;
+	}
+	.cpd-thanks {
+		width: fit-content;
+		margin-top: 1.6rem;
+		padding: 1rem 1.4rem;
+		border-radius: 0.375rem;
+		background: #ecc462; /* the sign-up button's gold */
+		color: var(--cp-night);
+		font-size: 1.15rem;
+		font-weight: 600;
+		line-height: 1.4;
+		text-wrap: balance;
 	}
 	.cpd-flyer {
 		max-width: 26rem;
