@@ -551,7 +551,7 @@ Photos fields take a site path (`/summer-kollel/photos/…`) or a Wix image URL.
 | `schedule` | Array | The sample day: `[{ "time": "08:15", "label", "note", "photo" }]`. 24-hour times; sorted by time. Drives "A day in the kollel". |
 | `scheduleNote` | Text | Line under the day. |
 | `videoTagline` / `videoCredit` | Text | The big quote beside the testimonial video, and who said it. |
-| `testimonials` | Array | More quotes: `[{ "quote", "name", "detail", "video" }]`. Empty quotes are skipped. With a YouTube link in `video`, the quote and that video become the next one behind the "Another video" button beside the testimonial (until one is added, the 2026 video with "The community was alive!" shows); without it, the quote is a card underneath. |
+| `testimonials` | Array | More quotes: `[{ "quote", "name", "detail", "video" }]`. Empty quotes are skipped. With a YouTube link in `video`, the quote and that video become the next one behind the "See next" button beside the testimonial (until one is added, the 2026 video with "The community was alive!" shows); without it, the quote is a card underneath. |
 | `life` | Array | The "Beyond the beis medrash" strip: `[{ "photo", "caption" }]`. The first five show. |
 | `roshKollelName` / `roshKollelRoles` / `roshKollelPhoto` | Text | Shown as a card beside "We're back". Roles one per line; the first line ("Rosh Kollel, …") is replaced by the card's own "Rosh Kollel" label, the rest are listed. |
 | `shabbosTitle` / `shabbosText` | Text | The yellow Shabbos card under "what's included". `shabbosPhoto` exists but isn't shown. |
