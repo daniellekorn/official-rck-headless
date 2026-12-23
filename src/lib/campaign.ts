@@ -276,6 +276,15 @@ export function mergeCampaign(source: Record<string, unknown>, early = false, no
 	return out as typeof CAMPAIGN_DEFAULTS;
 }
 
+const perRequest = new WeakMap<object, ReturnType<typeof getCampaignPage>>();
+
+/** The same row, asked for once per page view however many components need it (the menu, the header's leaves). */
+export function campaignFor(locals: App.Locals): ReturnType<typeof getCampaignPage> {
+	let page = perRequest.get(locals);
+	if (!page) perRequest.set(locals, (page = getCampaignPage()));
+	return page;
+}
+
 export function parseAmounts(raw: string | undefined): number[] {
 	return (raw ?? "")
 		.split(",")

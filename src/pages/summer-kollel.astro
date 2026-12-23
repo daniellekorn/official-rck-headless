@@ -14,6 +14,9 @@ import Footer from "../components/Footer.astro";
 import SignupLayer from "../components/SignupLayer.astro";
 import PaidIcon from "../components/PaidIcon.astro";
 import Highlight from "../components/Highlight.astro";
+import CampaignLeaves from "../components/CampaignLeaves.astro";
+import { campaignFor, campaignVisibleFor } from "../lib/campaign";
+import { campaignRunning } from "../lib/campaign-days";
 import { getSummerKollelPage, sortedSchedule, clockLabel, hoursOf, summerKollelVisibleFor } from "../lib/summer-kollel";
 import { getSignupFormBySlug, isClosed } from "../lib/event-signup";
 import type { Flyer } from "../lib/flyers";
@@ -24,6 +27,8 @@ export const prerender = false;
 // Not public yet: the live site sends visitors to Learn, as if the page
 // did not exist (see SUMMER_KOLLEL_PUBLIC).
 if (!summerKollelVisibleFor(Astro.locals)) return Astro.redirect("/learn", 302);
+// Asked for now, used further down for the leaves, so it adds no wait of its own.
+const campaignSoon = campaignFor(Astro.locals);
 const page = await getSummerKollelPage();
 if (!page) return Astro.redirect("/learn", 302);
 
@@ -110,6 +115,11 @@ const small = (src: string) =>
 	src.startsWith("/summer-kollel/photos/") ? src.replace(/\.jpg$/, "-m.jpg") : src.includes("wixstatic") ? src.replace(/w_\d+,h_\d+/, "w_900,h_900") : src;
 const applyLabel = "Apply";
 const email = page.contactEmail?.trim();
+
+// The campaign's falling leaves, here opening the Summer Kollel's own
+// CauseMatch page (Yosef, 2026-12-23).
+const SK_DONATE_URL = "https://causematch.com/rck2026/rabbi-stohl-summer-kollel";
+const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSoon, Astro.locals);
 ---
 
 <Layout>
@@ -126,6 +136,7 @@ const email = page.contactEmail?.trim();
 			<div class="skh-plane skh-light" data-depth="0.32" aria-hidden="true"></div>
 			<div class="skh-scrim" aria-hidden="true"></div>
 
+			{leaves && <CampaignLeaves donateUrl={SK_DONATE_URL} />}
 			<div class="skh-copy container-page" data-depth="-0.08">
 				<img class="skh-logo" src="/summer-kollel/logo.webp" alt="RCK Ra'anana Community Kollel: Summer Kollel" width="1040" height="265" />
 				{page.dates && <p class="skh-dates">{page.dates}</p>}

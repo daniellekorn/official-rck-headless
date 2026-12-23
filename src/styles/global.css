@@ -174,3 +174,11 @@
     transition: none;
   }
 }
+
+/* Things that slide in from the side wait just past the edge, which made
+   phones lay the page out wider than the screen (Community, Summer Kollel)
+   and pushed the corner Donate button partly off it. Clip, not hidden, so
+   pinned sections keep working. */
+main {
+  overflow-x: clip;
+}

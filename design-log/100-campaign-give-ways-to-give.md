@@ -50,3 +50,7 @@ Yosef: don't have Israel and the US open when the visitor arrives. All four drop
 ## Addendum: donate links labelled "website" (2026-12-22)
 
 CauseMatch lists a link's `utm_` values in its donation export. The site's two CauseMatch donate buttons now carry `utm_source=website`, `utm_campaign=rck2026` and `utm_medium` = `campaign_page` or `popup` (`src/lib/donate-link.ts`). A link that already has a `utm_source` is left alone. The "Share the video" messages keep the plain link, since those gifts come from a friend's message, and the ambassadors' links are untouched.
+
+## Addendum: "leaves" label (2026-12-23)
+
+`utm_medium` can also be `leaves`, for the falling leaves (#105).

@@ -94,6 +94,9 @@ const singleVideo = slides.length === 1 && slides[0].kind === "video";
 		</>
 	)}
 
+	{/* Decoration between the pictures and the words (the campaign's leaves). */}
+	<slot name="backdrop" />
+
 	<div class="container-page pb-20 pt-40 md:pt-48 md:pb-24 w-full">
 		{/* Text shadow keeps the lockup legible over bright video frames the
 		    scrim can't fully predict. */}

@@ -30,7 +30,7 @@ const pagerSections = programs.map((p) => ({ id: p.slug, label: p.title }));
 	/>
 
 	{programs.length > 0 ? (
-		<div>
+		<div class="overflow-x-clip">
 			{programs.map((program, i) => {
 				const description = program.description ? ricosToPlainText(program.description) : "";
 				const hasPhotos = program.galleryUrls.length > 0;

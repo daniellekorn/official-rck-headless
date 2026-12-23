@@ -151,3 +151,7 @@ Yosef: people should be able to make the campaign video full screen on a phone, 
 ## Addendum — sharing the video (2026-12-22)
 
 A video pop-up has one small share icon beside Unmute (`src/components/ShareVideo.astro`, also on the video on the campaign page, #091): tapping it shows small WhatsApp, Facebook and "more" icons ("more" is the phone's own share menu, or copy link where there is none). Icons only, no worded buttons (Yosef). It sends the **YouTube link** with the button's donate link after it. Yosef wanted it to play inside WhatsApp and Facebook. Sending the video file itself was weighed and dropped: a wait to load it, and apps often drop the text with the donate link. The YouTube link must stay first in the message, since WhatsApp previews the first link. Facebook takes only the link and may open YouTube to play it.
+
+## Addendum: green button with the flame (2026-12-23)
+
+The small button a minimized campaign video leaves behind is now green with the CauseMatch flame, matching the menu's Campaign button, in place of the white one with a heart (#105).

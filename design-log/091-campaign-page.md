@@ -180,3 +180,7 @@ Yosef: this year's video should appear to everyone at a set time, with nothing t
 ## Addendum — share the video (2026-12-22)
 
 On the campaign video, as on the pop-up, in both languages: one small share icon (right-hand corner, since the RCK logo is in the left; it drops below YouTube's title bar once the video plays; the `videoNote` tag moved to the bottom corner to make room) that opens WhatsApp, Facebook and "more" icons. Same component and reasons as the pop-up's (#083, last addendum). The wording is in `ShareVideo.astro`; the links follow `videoId` and `donateUrl`.
+
+## Addendum: leaves and strip wording (2026-12-23)
+
+Through Wednesday, December 30, 2026 the home strip gives the campaign's closing day in both languages instead of `bannerText`, and leaves fall over the headers of the other pages, not this one (#105).

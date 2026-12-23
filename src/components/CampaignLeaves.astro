@@ -1,0 +1,272 @@
+---
+/**
+ * Leaves blowing across the home page's opening picture, and more
+ * sparsely (`short`) across the other pages' headers, during the campaign, each with a word on it and a light shimmer passing over it.
+ * They sit behind the header's words and buttons and drop out of sight below it
+ * (on the home page, behind the moving campaign strip). A leaf with a word opens the CauseMatch page. For the
+ * mouse and fingers only: screen readers and keyboards have the strip and the
+ * Donate buttons. Not shown to visitors who ask for less motion.
+ *
+ * Mostly greens, in several shades, with a few yellow; no orange or red
+ * (Yosef, 2026-12-23). The words are
+ * written into the pictures (public/campaign/leaves/*.webp, 480x212) so they
+ * bend with the leaf and the veins show through; the ones named for a colour alone are blank.
+ */
+import { websiteDonateLink } from "../lib/donate-link";
+
+interface Props {
+	donateUrl: string;
+	/** For the other pages' low headers: fewer, smaller leaves. */
+	short?: boolean;
+}
+const { short = false } = Astro.props;
+const href = websiteDonateLink(Astro.props.donateUrl, "leaves");
+const external = /^https?:/.test(href);
+const src = (l: string) => `/campaign/leaves/${l}.webp`;
+
+// left: where it enters (% of the width); drift: how far the wind carries it;
+// tilt: how it lies. Darker leaves on the left, behind the gold words.
+const leaves: { leaf: string; left: number; drift: number; size: number; fall: number; at: number; tilt: number; phone?: boolean }[] = [
+	{ leaf: "yellow-rck-campaign", left: 34, drift: 34, size: 1.14, fall: 15, at: 0.42, tilt: -14, phone: true },
+	{ leaf: "lime-donate-now", left: 62, drift: 26, size: 1.1, fall: 14, at: 0.2, tilt: 14, phone: true },
+	{ leaf: "forest-together", left: 6, drift: 36, size: 1, fall: 17, at: 0.3, tilt: 16, phone: true },
+	{ leaf: "olive-torah", left: 48, drift: 30, size: 0.92, fall: 16, at: 0.7, tilt: -20, phone: true },
+	{ leaf: "sage-yachdav", left: 74, drift: 22, size: 0.88, fall: 18, at: 0.55, tilt: 12 },
+	{ leaf: "green-community", left: 20, drift: 32, size: 1, fall: 18, at: 0.88, tilt: -10, phone: true },
+	{ leaf: "forest-donate-now", left: -8, drift: 40, size: 1.08, fall: 16, at: 0.62, tilt: -16, phone: true },
+	{ leaf: "yellow-torah-he", left: 56, drift: 28, size: 0.86, fall: 19, at: 0.05, tilt: 20, phone: true },
+	{ leaf: "green-growing", left: 12, drift: 38, size: 0.92, fall: 17, at: 0.48, tilt: 14 },
+	{ leaf: "olive-rck-campaign", left: 66, drift: 24, size: 1.14, fall: 16, at: 0.82, tilt: -8 },
+	{ leaf: "yellow-learning", left: 26, drift: 34, size: 0.94, fall: 20, at: 0.14, tilt: -20 },
+].filter((l) => !short || l.phone);
+// Left out on phones; in the low headers that means the bright ones too, which
+// would drown the white words. Phones don't download the ones they don't show.
+const phoneOff = (l: { leaf: string; phone?: boolean }) =>
+	!l.phone || (short && /^(yellow|lime)/.test(l.leaf));
+const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+// Small, wordless ones further back give the wind some depth.
+const farLeaves = ["forest", "lime", "sage", "yellow", "lime"];
+const far = Array.from({ length: short ? 6 : 10 }, (_, i) => ({
+	leaf: farLeaves[i % 5],
+	left: ((i * 37) % 96) - 6,
+	drift: 30 + ((i * 13) % 22),
+	size: 0.24 + ((i * 7) % 5) * 0.04,
+	fall: 11 + ((i * 5) % 7),
+	at: ((i * 29) % 100) / 100,
+}));
+---
+
+<div class:list={["lv", { "lv-short": short }]} aria-hidden="true" data-leaves>
+	{far.map((l) => (
+		<div class="lv-fall lv-far" style={`--l:${l.left};--d:${l.drift};--s:${l.size};--f:${l.fall}s;--o:${(-l.at * l.fall).toFixed(2)}s`}>
+			<div class="lv-sway">
+				<div class="lv-turn lv-tumble"><img src={src(l.leaf)} alt="" width="480" height="212" fetchpriority="low" decoding="async" /></div>
+			</div>
+		</div>
+	))}
+
+	{leaves.map((l, i) => (
+		<div class:list={["lv-fall", { "lv-wide": phoneOff(l) }]} style={`--l:${l.left};--d:${l.drift};--s:${l.size};--f:${l.fall}s;--o:${(-l.at * l.fall).toFixed(2)}s;--w:${(3.4 + (i % 4) * 0.5).toFixed(1)}s;--t:${i % 2 ? -1 : 1};--r:${l.tilt}deg`}>
+			<div class="lv-sway">
+				<a class="lv-turn" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} tabindex="-1">
+					<picture>
+						{phoneOff(l) && <source media="(max-width: 639px)" srcset={NOTHING} />}
+						<img src={src(l.leaf)} alt="" width="480" height="212" fetchpriority="low" decoding="async" />
+					</picture>
+					<span class="lv-shine" style={`--m:url(${src(l.leaf)})`}></span>
+				</a>
+			</div>
+		</div>
+	))}
+</div>
+
+<style>
+	.lv {
+		position: absolute;
+		inset: 0;
+		z-index: -5; /* over the hero's pictures (-10), under its words */
+		overflow: hidden;
+		pointer-events: none;
+		container-type: size;
+		--unit: clamp(7.4rem, 12cqw, 10.75rem);
+		--up: 14rem;
+		--pace: 1;
+	}
+	.lv-short {
+		--unit: clamp(6.8rem, 10.5cqw, 9.25rem);
+		--up: 5rem;
+		--pace: 0.72;
+	}
+	.lv-fall {
+		position: absolute;
+		top: 0;
+		left: calc(var(--l) * 1%);
+		width: calc(var(--unit) * var(--s));
+		aspect-ratio: 480 / 212;
+		animation: lv-fall calc(var(--f) * var(--pace)) linear calc(var(--o) * var(--pace)) infinite;
+		will-change: transform;
+	}
+	.lv-far {
+		opacity: 0.85;
+	}
+	/* Steady down, uneven across: a gust, a lull, another gust. */
+	@keyframes lv-fall {
+		0% {
+			transform: translate3d(0, calc(var(--up) * -1), 0);
+		}
+		22% {
+			transform: translate3d(calc(var(--d) * 0.34cqw), calc(22cqh - var(--up) * 0.7), 0);
+		}
+		45% {
+			transform: translate3d(calc(var(--d) * 0.45cqw), calc(47cqh - var(--up) * 0.4), 0);
+		}
+		70% {
+			transform: translate3d(calc(var(--d) * 0.86cqw), calc(70cqh - var(--up) * 0.14), 0);
+		}
+		100% {
+			transform: translate3d(calc(var(--d) * 1cqw), calc(100cqh + 4rem), 0);
+		}
+	}
+	.lv-sway {
+		perspective: 700px;
+		height: 100%;
+		animation: lv-sway var(--w, 3s) ease-in-out infinite alternate;
+	}
+	@keyframes lv-sway {
+		from {
+			transform: translateX(-1.4rem) rotate(calc(var(--r, 0deg) + var(--t, 1) * -13deg));
+		}
+		to {
+			transform: translateX(1.4rem) rotate(calc(var(--r, 0deg) + var(--t, 1) * 10deg));
+		}
+	}
+	/* The wind lifts one edge, then the other, never so far that the word is lost. */
+	.lv-turn {
+		position: relative;
+		height: 100%;
+		filter: drop-shadow(0 5px 6px rgb(7 23 58 / 0.4));
+		animation: lv-turn calc(var(--w, 3s) * 1.37) ease-in-out infinite alternate;
+	}
+	@keyframes lv-turn {
+		from {
+			transform: rotateX(30deg) rotateY(-24deg);
+		}
+		to {
+			transform: rotateX(-24deg) rotateY(26deg);
+		}
+	}
+	/* Held still under the mouse, with room around it for a finger. */
+	a.lv-turn {
+		display: block;
+		pointer-events: auto;
+		cursor: pointer;
+	}
+	a.lv-turn::after {
+		content: "";
+		position: absolute;
+		inset: -0.75rem -0.4rem;
+	}
+	@media (hover: hover) {
+		.lv-fall:has(a:hover),
+		.lv-sway:has(a:hover),
+		a.lv-turn:hover {
+			animation-play-state: paused;
+		}
+	}
+	.lv-tumble {
+		filter: none;
+		animation: lv-tumble 5s linear infinite;
+	}
+	@keyframes lv-tumble {
+		to {
+			transform: rotate3d(1, 0.6, 0.4, 360deg);
+		}
+	}
+	.lv-turn picture {
+		display: contents;
+	}
+	.lv-turn img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+	}
+	.lv-shine {
+		position: absolute;
+		inset: 0;
+		-webkit-mask: var(--m) center / 100% 100% no-repeat;
+		mask: var(--m) center / 100% 100% no-repeat;
+		overflow: hidden;
+	}
+	.lv-shine::before {
+		content: "";
+		position: absolute;
+		inset: -20% auto -20% 0;
+		width: 55%;
+		background: linear-gradient(100deg, transparent, rgb(255 246 214 / 0.18) 28%, rgb(255 250 230 / 0.62) 50%, rgb(255 246 214 / 0.18) 72%, transparent);
+		animation: lv-shine calc(var(--w, 3s) * 0.95) ease-in-out var(--o) infinite;
+	}
+	@keyframes lv-shine {
+		0%,
+		25% {
+			transform: translateX(-110%);
+		}
+		85%,
+		100% {
+			transform: translateX(200%);
+		}
+	}
+	.lv.is-away * {
+		animation-play-state: paused;
+	}
+	@media (max-width: 639px) {
+		.lv-wide {
+			display: none;
+		}
+		/* A leaf is nearly a third of a phone's width: shorter paths keep every word on screen. */
+		.lv-fall:not(.lv-far) {
+			left: calc(var(--l) * 0.58%);
+			--unit: clamp(6.6rem, 30cqw, 9rem);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lv {
+			display: none;
+		}
+	}
+</style>
+
+<style is:global>
+	/* The Summer Kollel's photo and shading are layers of their own; the leaves go over them, under the words. */
+	section.skh > [data-leaves] {
+		z-index: 1;
+	}
+	/* Keeps the words clear when a leaf passes behind them. */
+	section:has(> [data-leaves].lv-short) > .container-page {
+		text-shadow: 0 1px 3px rgb(7 23 58 / 0.8), 0 0 14px rgb(7 23 58 / 0.55);
+	}
+	/* The leaves pass behind the header's words, so clicks go through the words to them; the buttons stay buttons. */
+	section:has(> [data-leaves]) > .container-page {
+		pointer-events: none;
+	}
+	section:has(> [data-leaves]) > .container-page a {
+		pointer-events: auto;
+	}
+
+	/* While the leaves fall, the moving strip shares the first screen, so they are seen going behind it. */
+	#welcome:has([data-leaves]) > section {
+		min-height: calc(100vh - 3.4rem);
+		min-height: calc(100svh - 3.4rem);
+	}
+	#welcome:has([data-leaves]) + .cpb {
+		position: relative;
+		z-index: 1;
+		box-shadow: 0 -6px 18px rgb(7 23 58 / 0.4);
+	}
+</style>
+
+<script>
+	// Rest while the hero is scrolled out of view.
+	const el = document.querySelector<HTMLElement>("[data-leaves]");
+	if (el) new IntersectionObserver(([e]) => el.classList.toggle("is-away", !e.isIntersecting)).observe(el);
+</script>

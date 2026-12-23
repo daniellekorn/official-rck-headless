@@ -3,7 +3,7 @@
  * in CauseMatch's donation export (design-log/100). Any other link, or one that
  * already has its own label, comes back unchanged.
  */
-export function websiteDonateLink(href: string, place: "campaign_page" | "popup"): string {
+export function websiteDonateLink(href: string, place: "campaign_page" | "popup" | "leaves"): string {
 	let url: URL;
 	try {
 		url = new URL(href);

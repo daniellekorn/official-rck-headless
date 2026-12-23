@@ -15,6 +15,7 @@
 import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 import { campaignIn } from "../lib/campaign-he";
 import { israelDateStr } from "../lib/flyers";
+import { campaignRunning } from "../lib/campaign-days";
 
 const page = await getCampaignPage();
 const text = page.bannerText.trim();
@@ -27,6 +28,11 @@ const items = dinnerAhead
 	? [
 			{ text: "Join our campaign · Attend the gala dinner!", href: "/campaign#dinner", lang: "en", dir: "ltr" },
 			{ text: "הצטרפו לקמפיין · בואו לדינר החגיגי!", href: "/campaign/he#dinner", lang: "he", dir: "rtl" },
+		]
+	: campaignRunning(Astro.url)
+	? [
+			{ text: "Our campaign is on now, through Wednesday, December 30 · Donate now!", href: "/campaign", lang: "en", dir: "ltr" },
+			{ text: "הקמפיין שלנו בעיצומו, עד יום רביעי, 30 בדצמבר · תרמו עכשיו!", href: "/campaign/he", lang: "he", dir: "rtl" },
 		]
 	: [
 			{ text, href: "/campaign", lang: "en", dir: "ltr" },

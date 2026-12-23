@@ -11,6 +11,8 @@ import SectionPager from "../components/SectionPager.astro";
 import Footer from "../components/Footer.astro";
 import SummerKollelBanner from "../components/SummerKollelBanner.astro";
 import CampaignBanner from "../components/CampaignBanner.astro";
+import CampaignLeaves from "../components/CampaignLeaves.astro";
+import { campaignRunning } from "../lib/campaign-days";
 import { getCampaignPage, campaignVisibleFor } from "../lib/campaign";
 
 // Right-edge section pager (desktop). ids/themes are mirrored onto the
@@ -83,6 +85,8 @@ const imageTextSection2 = {
 
 // While the campaign strip shows, it takes the Summer Kollel strip's place (#091).
 const campaignStrip = campaignVisibleFor(campaign, Astro.locals) && campaign.bannerOnHome !== false && campaign.bannerText.trim().length > 0;
+// Leaves over the hero until the campaign's last night.
+const leaves = campaignStrip && campaignRunning(Astro.url);
 ---
 
 <Layout>
@@ -98,7 +102,9 @@ const campaignStrip = campaignVisibleFor(campaign, Astro.locals) && campaign.ban
 				primaryCtaHref={homepage?.heroPrimaryCtaHref}
 				secondaryCtaLabel={homepage?.heroSecondaryCtaLabel}
 				secondaryCtaHref={homepage?.heroSecondaryCtaHref}
-			/>
+			>
+				{leaves && <CampaignLeaves slot="backdrop" donateUrl={campaign.donateUrl || "/donate"} />}
+			</Hero>
 		</div>
 
 		<CampaignBanner />

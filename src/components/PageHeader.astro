@@ -1,4 +1,8 @@
 ---
+import CampaignLeaves from "./CampaignLeaves.astro";
+import { campaignFor, campaignVisibleFor } from "../lib/campaign";
+import { campaignRunning } from "../lib/campaign-days";
+
 interface Props {
 	eyebrow?: string;
 	/** Optional leading word. Rendered in the same color as the rest of the
@@ -10,6 +14,12 @@ interface Props {
 
 const { eyebrow, titleGold, titleNavy, subtitle } = Astro.props;
 const title = [titleGold, titleNavy].filter(Boolean).join(" ");
+
+// The campaign's falling leaves, as on the home page, until its last night
+// (Yosef, 2026-12-23). The campaign and ambassadors pages don't get
+// them, nor does the private approvals page; the Summer Kollel adds its own.
+const campaign = campaignRunning(Astro.url) && Astro.url.pathname !== "/drafts" ? await campaignFor(Astro.locals) : null;
+const leaves = campaign && campaignVisibleFor(campaign, Astro.locals);
 ---
 
 <section class="relative isolate overflow-hidden pt-28 pb-10 sm:pt-32 sm:pb-12 text-center">
@@ -44,6 +54,7 @@ const title = [titleGold, titleNavy].filter(Boolean).join(" ");
 		aria-hidden="true"
 	>
 	</div>
+	{leaves && <CampaignLeaves donateUrl={campaign.donateUrl || "/donate"} short />}
 	<div class="container-page">
 		{eyebrow && (
 			<p class="eyebrow text-gold-300" data-reveal="up">{eyebrow}</p>
