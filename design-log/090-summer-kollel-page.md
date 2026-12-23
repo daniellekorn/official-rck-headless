@@ -282,3 +282,9 @@ Yosef was asked to hide the whole Summer Kollel page for the next week. `SUMMER_
 ## Addendum — public again (2026-12-03, same evening)
 
 Yosef was then told the page should stay public after all. `SUMMER_KOLLEL_PUBLIC` is `true` again; the page, menu item, banner and sitemap entry are back. Note: while it was hidden, the live site briefly showed the older (public) version for everyone, most likely because someone published from the Wix dashboard while checking the SEO issue. A dashboard publish can put back an earlier headless version; after one, check the live site against `main`.
+
+## Addendum — a second testimonial video (2026-12-23)
+
+Yosef: from the "RCK helped me choose neshama" section, people should be able to click to another video, the 2026 Summer Kollel film (YouTube `5NFfM72wHmk`), with its own quote, "The community was alive!". The section now holds one video at a time, each with its quote; a card ("Another video", with the other video's picture and quote) switches between them in place, and leaving a video stops it. YouTube's player loads only when someone presses play (nocookie), so the page is no heavier.
+
+An entry in `testimonials` can now carry `video` (a YouTube link): it becomes a further video, and entries without one stay cards underneath. No new CMS field, since `testimonials` is already an array of objects. Until an entry has a link, the 2026 video and quote come from the code's fallback, as the main tagline does.

@@ -40,6 +40,8 @@ export interface Quote {
 	quote: string;
 	name?: string;
 	detail?: string;
+	/** YouTube link: the quote then sits beside this video, after the main one. */
+	video?: string;
 }
 export interface ChavrusaSlot {
 	time: string;
