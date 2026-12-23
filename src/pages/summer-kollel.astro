@@ -1343,8 +1343,11 @@ const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSo
 		z-index: -1;
 		mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
 	}
+	/* minmax(0, …): the time boxes don't wrap, and a plain column grew with them
+	   past the right edge of a phone. */
 	.skc-inner {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 2.5rem;
 	}
 	.skc-head {
@@ -1376,10 +1379,12 @@ const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSo
 		font-style: italic;
 		font-weight: 600;
 		font-size: 1.15rem;
+		text-wrap: balance;
 		color: rgb(255 255 255 / 0.9);
 	}
 	.skc-cards {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1.25rem;
 		align-items: stretch;
 	}
@@ -1407,14 +1412,14 @@ const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSo
 	}
 	.skc-slots {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		border-radius: 0.4rem;
 		background: var(--sk-sky-pale);
 	}
 	.skc-slot {
 		display: grid;
 		gap: 0.1rem;
-		padding: 0.85rem 1rem;
+		padding: 0.85rem clamp(0.3rem, 2vw, 1rem);
 		text-align: center;
 	}
 	.skc-slot + .skc-slot {
@@ -1423,7 +1428,7 @@ const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSo
 	.skc-time {
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 1.3rem;
+		font-size: clamp(0.9rem, 5.2vw, 1.3rem);
 		white-space: nowrap;
 	}
 	.skc-days {
@@ -1511,7 +1516,7 @@ const leaves = campaignRunning(Astro.url) && campaignVisibleFor(await campaignSo
 	}
 	@media (min-width: 900px) {
 		.skc-cards {
-			grid-template-columns: 1.35fr 1fr;
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		}
 	}
 	.skl {

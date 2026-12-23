@@ -290,3 +290,5 @@ Yosef: from the "RCK helped me choose neshama" section, people should be able to
 An entry in `testimonials` can now carry `video` (a YouTube link): it shows as a video in the section, and entries without one stay cards underneath. No new CMS field, since `testimonials` is already an array of objects. Until an entry has a link, the 2026 video and quote come from the code's fallback, as the main tagline does.
 
 Same day, Yosef: the 2026 video comes first, and "See next" leads to "RCK helped me choose neshama". Quotes with a video come before the main testimonial.
+
+Same day, Yosef: on phones the "For the community" section ran off the right edge. The two time boxes don't wrap and stretched the grid 16px past the screen; its columns are now `minmax(0, …)` and the times scale with the phone's width.
