@@ -81,9 +81,9 @@ const dayTitle =
 	hl < 0
 		? ["", dayTitleText, "", ""]
 		: ["", dayTitleText.slice(0, hl), dayTitleText.slice(hl, hl + 13), dayTitleText.slice(hl + 13)];
-// The testimonial videos, one at a time with a quote each: the bachur's own
-// clip first, then every quote in the CMS that has a YouTube link. Until the
-// row has one, the 2026 video stands in. Quotes without a link stay cards.
+// The testimonial videos, one at a time with a quote each: first every quote in
+// the CMS that has a YouTube link (until the row has one, the 2026 video stands
+// in), then the bachur's own clip. Quotes without a link stay cards.
 const allQuotes = (page.testimonials ?? []).filter((q) => q?.quote?.trim());
 const ytQuotes = allQuotes.flatMap((q) => {
 	const youtubeId = extractYouTubeId(q.video);
@@ -91,11 +91,11 @@ const ytQuotes = allQuotes.flatMap((q) => {
 });
 const quotes = allQuotes.filter((q) => !extractYouTubeId(q.video));
 const videoSlides: { quote: string; youtubeId?: string; name?: string; poster: string }[] = [
-	{ quote: page.videoTagline ?? "RCK helped me choose neshama", poster: "/summer-kollel/testimonial-poster.jpg" },
 	...(ytQuotes.length ? ytQuotes : [{ quote: "The community was alive!", youtubeId: "5NFfM72wHmk", name: undefined }]).map((q) => ({
 		...q,
 		poster: `https://i.ytimg.com/vi/${q.youtubeId}/maxresdefault.jpg`,
 	})),
+	{ quote: page.videoTagline ?? "RCK helped me choose neshama", poster: "/summer-kollel/testimonial-poster.jpg" },
 ];
 const paid = (page.paidItems ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const roles = (page.roshKollelRoles ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
@@ -350,7 +350,7 @@ const email = page.contactEmail?.trim();
 								{v.name && <footer>{v.name}</footer>}
 							</blockquote>
 							{v.youtubeId ? (
-								<div class="skt-video skt-video--yt" data-skt-yt={v.youtubeId}>
+								<div class="skt-video skt-video--yt" data-skt-yt={v.youtubeId} data-sk-wipe={i === 0 ? "" : undefined}>
 									<button type="button" class="skt-play" data-skt-play aria-label={`Play the video: ${v.quote}`}>
 										<img src={v.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
 										<span aria-hidden="true">
@@ -359,7 +359,7 @@ const email = page.contactEmail?.trim();
 									</button>
 								</div>
 							) : (
-								<div class="skt-video" data-sk-wipe>
+								<div class="skt-video" data-sk-wipe={i === 0 ? "" : undefined}>
 									<video
 										controls
 										playsinline
