@@ -28,7 +28,10 @@ const { pathname } = Astro.props;
 // over the flyer — a second pop-up on top would bury it. The ambassadors'
 // guide (/ambassadors, /ambassadors/he, #099) is a private tool page: no pop-up.
 const noPopup = /^\/events\/[^/]+/.test(pathname) || /^\/ambassadors(\/|$)/.test(pathname);
-const config = noPopup ? null : await siteData(Astro.locals).popup;
+const active = noPopup ? null : await siteData(Astro.locals).popup;
+// No campaign pop-up or Donate tab on the Summer Kollel page (Yosef): its
+// corner is where that page keeps its own Apply button.
+const config = active?.kind === "campaign" && /^\/summer-kollel\/?$/.test(pathname) ? null : active;
 // Someone who lands on the button's own page (/learn for a shiur, /events for
 // an event, or the flyer's `popupLink` page) is already there — don't cover the page, but still count it as
 // this session's first page.

@@ -159,3 +159,7 @@ The small button a minimized campaign video leaves behind is now green with the 
 ## Addendum — steps aside for a page's own video (2026-12-23)
 
 On computers the corner pop-up covered part of the Summer Kollel videos (#090), and both played at once. Now, when someone presses play on either of them, the page sends a `rck:video-play` event and the pop-up does what its × does: a campaign shrinks to its Donate tab, and its video stops. Other videos on the site don't send the event.
+
+## Addendum — no campaign pop-up on /summer-kollel (2026-12-23)
+
+Same day, Yosef: the campaign's Donate tab covered the Summer Kollel page's floating Apply button, and the pop-up caused too many issues there. `PromoPopup` now renders nothing on `/summer-kollel` while the active pop-up is a campaign; every other page is unchanged, and someone who lands on Summer Kollel first still gets it on the next page. A shiur or event pop-up can still open there, and still steps aside when a video plays (the addendum above).
